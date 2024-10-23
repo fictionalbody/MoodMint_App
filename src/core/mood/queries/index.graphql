@@ -1,0 +1,9 @@
+query UserMoodsByPeriodToToday($startDate: DateTimeISO!) {
+  userMoodsByPeriodToToday(startDate: $startDate) {
+    id
+    rating
+    userId
+    createdAt
+    updatedAt
+  }
+}

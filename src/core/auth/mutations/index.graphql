@@ -1,0 +1,47 @@
+mutation EmailConfirmation($token: String!) {
+  emailConfirmation(token: $token) {
+    accessToken
+    refreshToken
+  }
+}
+
+mutation Login($password: String!, $email: String!) {
+  login(password: $password, email: $email) {
+    accessToken
+    refreshToken
+  }
+}
+
+mutation Signup(
+  $password: String!
+  $email: String!
+  $lastName: String!
+  $firstName: String!
+) {
+  createUser(
+    password: $password
+    email: $email
+    lastName: $lastName
+    firstName: $firstName
+  ) {
+    id
+    role
+    firstName
+    lastName
+    email
+    createdAt
+    updatedAt
+  }
+}
+
+mutation RefreshAccessToken($refreshToken: String!) {
+  refreshAccessToken(refreshToken: $refreshToken) {
+    accessToken
+    refreshToken
+    user {
+      id
+      fullName
+      role
+    }
+  }
+}
