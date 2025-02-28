@@ -3,4 +3,5 @@ type = "javascript"
 account_id = "2b99195b7d94bfc4f31ff707d4cefabb"
 workers_dev = true
 compatibility_date = "2025-02-28"
+compatibility_flags = ["nodejs_compat"]
 main = "src/entry-client.tsx"
