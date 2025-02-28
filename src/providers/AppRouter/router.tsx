@@ -1,16 +1,17 @@
-import { DashboardPage, LoginPage, SignupPage } from '@/pages';
-import { InternalLayout, RootLayout } from '@/components';
+import { InternalLayout, RootLayout } from "@/components";
+import { LoginPage, SignupPage, TodayPage } from "@/pages";
 import {
   Navigate,
   createBrowserRouter,
   createMemoryRouter,
-} from 'react-router-dom';
+} from "react-router-dom";
 
-import { APP_URLS } from '@/configs';
-import { EmailConfirmationPage } from '@/pages/EmailConfirmationPage';
-import { PrivateRouter } from './PrivateRouter';
+import { APP_URLS } from "@/configs";
+import { EmailConfirmationPage } from "@/pages/EmailConfirmationPage";
+import { PrivateRouter } from "./PrivateRouter";
+import { ThoughtsPage } from "@/pages/ThoughtsPage";
 
-const isServer = typeof window === 'undefined';
+const isServer = typeof window === "undefined";
 
 const config = [
   {
@@ -19,7 +20,7 @@ const config = [
     children: [
       {
         index: true,
-        element: <Navigate to={APP_URLS.dashboard} replace />,
+        element: <Navigate to={APP_URLS.today} replace />,
       },
       {
         path: APP_URLS.login,
@@ -34,14 +35,22 @@ const config = [
         element: <EmailConfirmationPage />,
       },
       {
-        path: APP_URLS.dashboard,
+        path: "/",
         element: <InternalLayout />,
         children: [
           {
-            index: true,
+            path: APP_URLS.today,
             element: (
               <PrivateRouter>
-                <DashboardPage />
+                <TodayPage />
+              </PrivateRouter>
+            ),
+          },
+          {
+            path: APP_URLS.thoughts,
+            element: (
+              <PrivateRouter>
+                <ThoughtsPage />
               </PrivateRouter>
             ),
           },

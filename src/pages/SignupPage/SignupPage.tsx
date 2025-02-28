@@ -1,7 +1,7 @@
 import { CardHeadLogo } from '@/components';
 import { SignupForm } from './SignupForm';
 import { SuccessSignup } from './SuccessSignup';
-import { User } from '@/__generated__';
+import { User } from '@/__generated__/graphql';
 import { useState } from 'react';
 import { useStyles } from './SignupPage.styles';
 

@@ -4,16 +4,14 @@ import { TProps } from './CardHeadLogo.types';
 import { useStyles } from './CardHeadLogo.styles';
 
 export const CardHeadLogo: React.FC<TProps> = ({ children, ...props }) => {
-  const classes = useStyles();
-
   const HeadLogo = (
-    <Flex justify="center">
-      <Typography.Text className={classes.logo}>LOGO</Typography.Text>
+    <Flex justify="center" style={{ padding: 20 }}>
+      <img width="80px" src="log.png" alt="" />
     </Flex>
   );
 
   return (
-    <Card {...props} title={HeadLogo}>
+    <Card {...props} title={HeadLogo} bordered={false}>
       {children}
     </Card>
   );

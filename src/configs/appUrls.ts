@@ -1,9 +1,11 @@
-const _APP_URL_INDEX = '/';
+const APP_URL_INDEX = "/";
 
 export const APP_URLS = {
-  index: _APP_URL_INDEX,
-  login: `${_APP_URL_INDEX}login`,
-  signup: `${_APP_URL_INDEX}signup`,
-  dashboard: `${_APP_URL_INDEX}dashboard`,
-  confirmation: `${_APP_URL_INDEX}confirmation`,
+  index: APP_URL_INDEX,
+  login: `${APP_URL_INDEX}login`,
+  signup: `${APP_URL_INDEX}signup`,
+  today: `${APP_URL_INDEX}today`,
+  confirmation: `${APP_URL_INDEX}confirmation`,
+  profile: `${APP_URL_INDEX}profile`,
+  thoughts: `${APP_URL_INDEX}thoughts`,
 };

@@ -1,13 +1,13 @@
-import { Button, Flex, Form, Input, Typography } from 'antd';
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { formDefaultValues, loginFormFields } from './LoginForm.constants';
+import { Button, Flex, Form, Input, message, Typography } from "antd";
+import { LockOutlined, UserOutlined } from "@ant-design/icons";
+import { formDefaultValues, loginFormFields } from "./LoginForm.constants";
 
-import { APP_URLS } from '@/configs';
-import { TLoginForm } from './LoginForm.types';
-import { tokenUtils } from '@/utils';
-import { useEffect } from 'react';
-import { useLoginMutation } from '@/__generated__/graphql';
-import { useNavigate } from 'react-router-dom';
+import { APP_URLS } from "@/configs";
+import { TLoginForm } from "./LoginForm.types";
+import { tokenUtils } from "@/utils";
+import { useEffect } from "react";
+import { useLoginMutation } from "@/__generated__/graphql";
+import { useNavigate } from "react-router-dom";
 
 export const LoginForm = () => {
   const navigate = useNavigate();
@@ -16,10 +16,18 @@ export const LoginForm = () => {
 
   useEffect(() => {
     if (tokenUtils.isAuthenticated()) {
-      navigate(APP_URLS.dashboard);
+      navigate(APP_URLS.today);
       return;
     }
   }, []);
+
+  useEffect(() => {
+    if (!error) return;
+    message.open({
+      type: "error",
+      content: error.message,
+    });
+  }, [error]);
 
   const onFinish = async (values: TLoginForm) => {
     const { email, password } = values;
@@ -36,12 +44,11 @@ export const LoginForm = () => {
 
       tokenUtils.login(accessToken, refreshToken);
 
-      navigate(APP_URLS.dashboard);
+      navigate(APP_URLS.today);
     }
   };
 
-  if (loading) return '...loading...';
-  if (error) return <pre>{JSON.stringify(error, null, 2)}</pre>;
+  if (loading) return "...loading...";
   return (
     <Form
       form={form}
