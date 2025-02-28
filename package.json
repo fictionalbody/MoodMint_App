@@ -49,6 +49,7 @@
     "graphql": "^16.9.0",
     "typescript": "^5.5.4",
     "vite": "^5.2.10",
+    "vite-plugin-env-compatible": "^2.0.1",
     "wrangler": "^3.111.0"
   }
 }
