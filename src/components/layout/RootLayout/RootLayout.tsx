@@ -1,5 +1,4 @@
 import { Layout } from 'antd';
-
 import { Outlet } from 'react-router-dom';
 import { useStyles } from './RootLayout.styles';
 

@@ -4,7 +4,9 @@ import { GlobalToken } from 'antd';
 
 declare global {
   namespace Jss {
-    export interface Theme extends GlobalToken {}
+    export interface Theme extends GlobalToken {
+      boxShadowPrimary: string;
+    }
   }
 }
 

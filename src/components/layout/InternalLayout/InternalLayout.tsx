@@ -1,64 +1,34 @@
-import { Button, Col, Flex, Layout, Menu, Row } from 'antd';
-// import {
-//   UploadOutlined,
-//   UserOutlined,
-//   VideoCameraOutlined,
-// } from '@ant-design/icons';
-import { Outlet, useNavigate } from 'react-router-dom';
-import { useStyles } from './InternalLayout.styles';
-import { tokenUtils } from '@/utils';
-import { APP_URLS } from '@/configs';
+import { Flex, Layout, Menu, Typography } from "antd";
 
-const { Header, Sider, Content } = Layout;
+import { Outlet } from "react-router-dom";
+import { useMenu } from "./hooks";
+import { useStyles } from "./InternalLayout.styles";
 
-const items = [
-  {
-    key: 1,
-    // icon: React.createElement(icon),
-    label: `Dashboard`,
-  },
-];
+const { Content } = Layout;
+const { Title } = Typography;
+
 export const InternalLayout: React.FC = () => {
-  const navigate = useNavigate();
+  const { items, activeItems, onClickMenu } = useMenu();
   const classes = useStyles();
+
   return (
-    <>
-      <Header className={classes.mainHeader}>
-        <Row justify="end" align="middle" gutter={[100, 100]}>
-          <Col span={12}>MoodMint</Col>
-          <Col span={12}>
-            <Flex justify="flex-end" align="center">
-              <Button
-                onClick={() => {
-                  navigate(APP_URLS.login);
-                  tokenUtils.logout();
-                  return;
-                }}
-              >
-                Logout
-              </Button>
-            </Flex>
-          </Col>
-        </Row>
-      </Header>
-      <Layout>
-        <Sider className={classes.sider} width={200}>
-          <Menu
-            mode="inline"
-            style={{ height: '100%', borderRight: 0 }}
-            items={items}
-          />
-        </Sider>
-        <Layout>
-          {/* <Breadcrumb
-            className={classes.breadcrumb}
-            items={[{ title: 'dashboard/' }]}
-          /> */}
-          <Content className={classes.mainContent}>
-            <Outlet />
-          </Content>
-        </Layout>
-      </Layout>
-    </>
+    <div className={classes.mainWrap}>
+      <Flex className={classes.header} justify="center" align="center" vertical>
+        <div className={classes.logo_icon}>🐘</div>
+
+        <Title level={4}>MoodPhant</Title>
+      </Flex>
+      <Content>
+        <Outlet />
+      </Content>
+      <Menu
+        className={classes.menu}
+        mode="horizontal"
+        items={items}
+        inlineIndent={3}
+        selectedKeys={activeItems}
+        onClick={onClickMenu}
+      />
+    </div>
   );
 };

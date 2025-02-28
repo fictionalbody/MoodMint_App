@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
 import Big from 'big.js';
-import { isToday } from 'date-fns';
+import dayjs from 'dayjs';
 import { useUserMoodsByPeriodToTodayQuery } from '@/__generated__/graphql';
 
 export const useUserAveragePeriodMood = (startDate: Date) => {
   const [averageMood, setAverageMood] = useState<null | number>(null);
-  const [isMoodToday, setIsMoodToday] = useState(false);
+  const [moodToday, setMoodToday] = useState<null | number>(null);
   const { data: moods, ...userMoodsQuery } = useUserMoodsByPeriodToTodayQuery({
     variables: { startDate },
   });
@@ -14,30 +14,35 @@ export const useUserAveragePeriodMood = (startDate: Date) => {
   useEffect(() => {
     if (!moods?.userMoodsByPeriodToToday) return;
 
-    const accAverageMood = moods.userMoodsByPeriodToToday.reduce(
+    const totalRatingMood = moods.userMoodsByPeriodToToday.reduce(
       (acc, mood) => {
         const a = new Big(acc);
         const b = new Big(mood.rating);
 
         acc = a.plus(b).toNumber();
 
-        !isMoodToday && isToday(mood.createdAt) && setIsMoodToday(true);
+        moodToday === null &&
+          dayjs().isSame(mood.createdAt, 'day') &&
+          setMoodToday(mood.rating);
 
         return acc;
       },
       0
     );
 
-    const a = new Big(accAverageMood);
+    const a = new Big(totalRatingMood);
     const b = new Big(moods.userMoodsByPeriodToToday.length);
-    setAverageMood(new Big(a.div(b).toFixed(1)).toNumber());
+    const sumAverageMood =
+      totalRatingMood === 0 ? null : new Big(a.div(b).toFixed(1)).toNumber();
+
+    setAverageMood(sumAverageMood);
   }, [moods]);
 
   return {
     ...userMoodsQuery,
     data: {
       rating: averageMood,
-      isMoodToday,
+      today: moodToday,
     },
   };
 };

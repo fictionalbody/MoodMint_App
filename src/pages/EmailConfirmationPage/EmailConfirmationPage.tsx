@@ -32,7 +32,7 @@ export const EmailConfirmationPage: React.FC = () => {
 
       const { accessToken, refreshToken } = response.data.emailConfirmation;
       tokenUtils.login(accessToken, refreshToken);
-      return navigate(APP_URLS.dashboard);
+      return navigate(APP_URLS.today);
     };
 
     searchParams && validateEmailToken();

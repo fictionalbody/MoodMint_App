@@ -1,0 +1,45 @@
+import { formsTypes } from "@/core";
+import { TThoughtForm } from "./ThoughtForm.types";
+
+export const loginFormFields = {
+  id: {
+    name: "id",
+    noStyle: true,
+  },
+  date: {
+    name: "date",
+    rules: [
+      {
+        required: true,
+      },
+    ],
+  },
+  title: {
+    name: "title",
+    rules: [
+      { min: 2 },
+      { max: 50 },
+      {
+        required: true,
+      },
+    ],
+  },
+  // isAssignedToMood: {
+  //   name: 'isAssignedToMood',
+  //   label: 'Assign to mood',
+  //   required: false,
+  //   rules: [
+  //     {
+  //       required: true,
+  //     },
+  //   ],
+  // },
+  content: {
+    name: "content",
+    rules: [
+      {
+        required: true,
+      },
+    ],
+  },
+} as const satisfies formsTypes.TFormFields<keyof TThoughtForm>;

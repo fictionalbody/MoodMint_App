@@ -1,5 +1,5 @@
-import { Navigate } from 'react-router-dom';
 import { APP_URLS } from '@/configs';
+import { Navigate } from 'react-router-dom';
 import { tokenUtils } from '@/utils';
 
 export const PrivateRouter: React.FC<{ children: React.ReactNode }> = ({

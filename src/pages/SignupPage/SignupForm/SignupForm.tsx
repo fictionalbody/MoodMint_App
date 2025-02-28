@@ -12,7 +12,7 @@ const { Text } = Typography;
 
 export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
   const [form] = Form.useForm();
-  const [signupMutation, { error }] = useSignupMutation();
+  const [signupMutation, { error, loading }] = useSignupMutation();
 
   const onFinish = async (values: TRegisterForm) => {
     const { firstName, lastName, email, password } = values;
@@ -60,7 +60,7 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
         </Checkbox>
       </Form.Item>
       <Form.Item {...tailFormItemLayout}>
-        <Button type="primary" htmlType="submit">
+        <Button type="primary" htmlType="submit" disabled={loading}>
           Register
         </Button>
       </Form.Item>

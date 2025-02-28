@@ -32,8 +32,8 @@ export type AuthUser = {
   role: Scalars['String']['output'];
 };
 
-export type Mood = {
-  __typename?: 'Mood';
+export type MoodModel = {
+  __typename?: 'MoodModel';
   createdAt: Scalars['DateTimeISO']['output'];
   id: Scalars['ID']['output'];
   rating: Scalars['Int']['output'];
@@ -43,16 +43,23 @@ export type Mood = {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  createMood: Mood;
-  createUser: User;
+  createMood: MoodModel;
+  createThought: ThoughtModel;
+  createUser: UserModel;
   emailConfirmation: AuthResponse;
   login: AuthResponse;
   refreshAccessToken: AuthResponse;
+  updThought: ThoughtModel;
 };
 
 
 export type MutationCreateMoodArgs = {
   rating: Scalars['Float']['input'];
+};
+
+
+export type MutationCreateThoughtArgs = {
+  thought: ThoughtInput;
 };
 
 
@@ -79,12 +86,25 @@ export type MutationRefreshAccessTokenArgs = {
   refreshToken: Scalars['String']['input'];
 };
 
+
+export type MutationUpdThoughtArgs = {
+  thought: UpdThoughtInput;
+};
+
 export type Query = {
   __typename?: 'Query';
-  me: User;
-  user: User;
-  userMoodsByPeriodToToday: Array<Mood>;
-  users: Array<User>;
+  me: UserModel;
+  thoughtById: ThoughtModel;
+  user: UserModel;
+  userMoodsByPeriodToToday: Array<MoodModel>;
+  userThoughtsByPeriodToToday: Array<ThoughtModel>;
+  userTodayThought: ThoughtModel;
+  users: Array<UserModel>;
+};
+
+
+export type QueryThoughtByIdArgs = {
+  id: Scalars['String']['input'];
 };
 
 
@@ -97,8 +117,38 @@ export type QueryUserMoodsByPeriodToTodayArgs = {
   startDate: Scalars['DateTimeISO']['input'];
 };
 
-export type User = {
-  __typename?: 'User';
+
+export type QueryUserThoughtsByPeriodToTodayArgs = {
+  startDate: Scalars['DateTimeISO']['input'];
+};
+
+export type ThoughtInput = {
+  content: Scalars['String']['input'];
+  date: Scalars['DateTimeISO']['input'];
+  title: Scalars['String']['input'];
+};
+
+export type ThoughtModel = {
+  __typename?: 'ThoughtModel';
+  appearedAt: Scalars['DateTimeISO']['output'];
+  /** Markdown content */
+  content: Scalars['String']['output'];
+  createdAt: Scalars['DateTimeISO']['output'];
+  id: Scalars['ID']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTimeISO']['output'];
+  userId: Scalars['ID']['output'];
+};
+
+export type UpdThoughtInput = {
+  content: Scalars['String']['input'];
+  date: Scalars['DateTimeISO']['input'];
+  id: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
+};
+
+export type UserModel = {
+  __typename?: 'UserModel';
   createdAt: Scalars['DateTimeISO']['output'];
   email: Scalars['String']['output'];
   firstName: Scalars['String']['output'];
@@ -131,7 +181,7 @@ export type SignupMutationVariables = Exact<{
 }>;
 
 
-export type SignupMutation = { __typename?: 'Mutation', createUser: { __typename?: 'User', id: string, role: string, firstName: string, lastName: string, email: string, createdAt: any, updatedAt: any } };
+export type SignupMutation = { __typename?: 'Mutation', createUser: { __typename?: 'UserModel', id: string, role: string, firstName: string, lastName: string, email: string, createdAt: any, updatedAt: any } };
 
 export type RefreshAccessTokenMutationVariables = Exact<{
   refreshToken: Scalars['String']['input'];
@@ -145,14 +195,47 @@ export type MoodByRatingMutationVariables = Exact<{
 }>;
 
 
-export type MoodByRatingMutation = { __typename?: 'Mutation', createMood: { __typename?: 'Mood', id: string, rating: number, userId: string, createdAt: any, updatedAt: any } };
+export type MoodByRatingMutation = { __typename?: 'Mutation', createMood: { __typename?: 'MoodModel', id: string, rating: number, userId: string, createdAt: any, updatedAt: any } };
 
 export type UserMoodsByPeriodToTodayQueryVariables = Exact<{
   startDate: Scalars['DateTimeISO']['input'];
 }>;
 
 
-export type UserMoodsByPeriodToTodayQuery = { __typename?: 'Query', userMoodsByPeriodToToday: Array<{ __typename?: 'Mood', id: string, rating: number, userId: string, createdAt: any, updatedAt: any }> };
+export type UserMoodsByPeriodToTodayQuery = { __typename?: 'Query', userMoodsByPeriodToToday: Array<{ __typename?: 'MoodModel', id: string, rating: number, userId: string, createdAt: any, updatedAt: any }> };
+
+export type ThoughtMutationVariables = Exact<{
+  thought: ThoughtInput;
+}>;
+
+
+export type ThoughtMutation = { __typename?: 'Mutation', createThought: { __typename?: 'ThoughtModel', id: string, userId: string, title: string, content: string, appearedAt: any, createdAt: any, updatedAt: any } };
+
+export type UpdThoughtMutationVariables = Exact<{
+  thought: UpdThoughtInput;
+}>;
+
+
+export type UpdThoughtMutation = { __typename?: 'Mutation', updThought: { __typename?: 'ThoughtModel', id: string, userId: string, title: string, content: string, appearedAt: any, createdAt: any, updatedAt: any } };
+
+export type UserThoughtsByPeriodToTodayQueryVariables = Exact<{
+  startDate: Scalars['DateTimeISO']['input'];
+}>;
+
+
+export type UserThoughtsByPeriodToTodayQuery = { __typename?: 'Query', userThoughtsByPeriodToToday: Array<{ __typename?: 'ThoughtModel', id: string, userId: string, title: string, content: string, appearedAt: any, createdAt: any, updatedAt: any }> };
+
+export type UserTodayThoughtQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type UserTodayThoughtQuery = { __typename?: 'Query', userTodayThought: { __typename?: 'ThoughtModel', id: string, userId: string, title: string, content: string, appearedAt: any, createdAt: any, updatedAt: any } };
+
+export type ThoughtByIdQueryVariables = Exact<{
+  thoughtByIdId: Scalars['String']['input'];
+}>;
+
+
+export type ThoughtByIdQuery = { __typename?: 'Query', thoughtById: { __typename?: 'ThoughtModel', id: string, userId: string, title: string, content: string, appearedAt: any, createdAt: any, updatedAt: any } };
 
 
 export const EmailConfirmationDocument = gql`
@@ -391,3 +474,218 @@ export type UserMoodsByPeriodToTodayQueryHookResult = ReturnType<typeof useUserM
 export type UserMoodsByPeriodToTodayLazyQueryHookResult = ReturnType<typeof useUserMoodsByPeriodToTodayLazyQuery>;
 export type UserMoodsByPeriodToTodaySuspenseQueryHookResult = ReturnType<typeof useUserMoodsByPeriodToTodaySuspenseQuery>;
 export type UserMoodsByPeriodToTodayQueryResult = Apollo.QueryResult<UserMoodsByPeriodToTodayQuery, UserMoodsByPeriodToTodayQueryVariables>;
+export const ThoughtDocument = gql`
+    mutation Thought($thought: ThoughtInput!) {
+  createThought(thought: $thought) {
+    id
+    userId
+    title
+    content
+    appearedAt
+    createdAt
+    updatedAt
+  }
+}
+    `;
+export type ThoughtMutationFn = Apollo.MutationFunction<ThoughtMutation, ThoughtMutationVariables>;
+
+/**
+ * __useThoughtMutation__
+ *
+ * To run a mutation, you first call `useThoughtMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useThoughtMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [thoughtMutation, { data, loading, error }] = useThoughtMutation({
+ *   variables: {
+ *      thought: // value for 'thought'
+ *   },
+ * });
+ */
+export function useThoughtMutation(baseOptions?: Apollo.MutationHookOptions<ThoughtMutation, ThoughtMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<ThoughtMutation, ThoughtMutationVariables>(ThoughtDocument, options);
+      }
+export type ThoughtMutationHookResult = ReturnType<typeof useThoughtMutation>;
+export type ThoughtMutationResult = Apollo.MutationResult<ThoughtMutation>;
+export type ThoughtMutationOptions = Apollo.BaseMutationOptions<ThoughtMutation, ThoughtMutationVariables>;
+export const UpdThoughtDocument = gql`
+    mutation UpdThought($thought: UpdThoughtInput!) {
+  updThought(thought: $thought) {
+    id
+    userId
+    title
+    content
+    appearedAt
+    createdAt
+    updatedAt
+  }
+}
+    `;
+export type UpdThoughtMutationFn = Apollo.MutationFunction<UpdThoughtMutation, UpdThoughtMutationVariables>;
+
+/**
+ * __useUpdThoughtMutation__
+ *
+ * To run a mutation, you first call `useUpdThoughtMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdThoughtMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updThoughtMutation, { data, loading, error }] = useUpdThoughtMutation({
+ *   variables: {
+ *      thought: // value for 'thought'
+ *   },
+ * });
+ */
+export function useUpdThoughtMutation(baseOptions?: Apollo.MutationHookOptions<UpdThoughtMutation, UpdThoughtMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdThoughtMutation, UpdThoughtMutationVariables>(UpdThoughtDocument, options);
+      }
+export type UpdThoughtMutationHookResult = ReturnType<typeof useUpdThoughtMutation>;
+export type UpdThoughtMutationResult = Apollo.MutationResult<UpdThoughtMutation>;
+export type UpdThoughtMutationOptions = Apollo.BaseMutationOptions<UpdThoughtMutation, UpdThoughtMutationVariables>;
+export const UserThoughtsByPeriodToTodayDocument = gql`
+    query UserThoughtsByPeriodToToday($startDate: DateTimeISO!) {
+  userThoughtsByPeriodToToday(startDate: $startDate) {
+    id
+    userId
+    title
+    content
+    appearedAt
+    createdAt
+    updatedAt
+  }
+}
+    `;
+
+/**
+ * __useUserThoughtsByPeriodToTodayQuery__
+ *
+ * To run a query within a React component, call `useUserThoughtsByPeriodToTodayQuery` and pass it any options that fit your needs.
+ * When your component renders, `useUserThoughtsByPeriodToTodayQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useUserThoughtsByPeriodToTodayQuery({
+ *   variables: {
+ *      startDate: // value for 'startDate'
+ *   },
+ * });
+ */
+export function useUserThoughtsByPeriodToTodayQuery(baseOptions: Apollo.QueryHookOptions<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables> & ({ variables: UserThoughtsByPeriodToTodayQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables>(UserThoughtsByPeriodToTodayDocument, options);
+      }
+export function useUserThoughtsByPeriodToTodayLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables>(UserThoughtsByPeriodToTodayDocument, options);
+        }
+export function useUserThoughtsByPeriodToTodaySuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables>(UserThoughtsByPeriodToTodayDocument, options);
+        }
+export type UserThoughtsByPeriodToTodayQueryHookResult = ReturnType<typeof useUserThoughtsByPeriodToTodayQuery>;
+export type UserThoughtsByPeriodToTodayLazyQueryHookResult = ReturnType<typeof useUserThoughtsByPeriodToTodayLazyQuery>;
+export type UserThoughtsByPeriodToTodaySuspenseQueryHookResult = ReturnType<typeof useUserThoughtsByPeriodToTodaySuspenseQuery>;
+export type UserThoughtsByPeriodToTodayQueryResult = Apollo.QueryResult<UserThoughtsByPeriodToTodayQuery, UserThoughtsByPeriodToTodayQueryVariables>;
+export const UserTodayThoughtDocument = gql`
+    query UserTodayThought {
+  userTodayThought {
+    id
+    userId
+    title
+    content
+    appearedAt
+    createdAt
+    updatedAt
+  }
+}
+    `;
+
+/**
+ * __useUserTodayThoughtQuery__
+ *
+ * To run a query within a React component, call `useUserTodayThoughtQuery` and pass it any options that fit your needs.
+ * When your component renders, `useUserTodayThoughtQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useUserTodayThoughtQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useUserTodayThoughtQuery(baseOptions?: Apollo.QueryHookOptions<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>(UserTodayThoughtDocument, options);
+      }
+export function useUserTodayThoughtLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>(UserTodayThoughtDocument, options);
+        }
+export function useUserTodayThoughtSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>(UserTodayThoughtDocument, options);
+        }
+export type UserTodayThoughtQueryHookResult = ReturnType<typeof useUserTodayThoughtQuery>;
+export type UserTodayThoughtLazyQueryHookResult = ReturnType<typeof useUserTodayThoughtLazyQuery>;
+export type UserTodayThoughtSuspenseQueryHookResult = ReturnType<typeof useUserTodayThoughtSuspenseQuery>;
+export type UserTodayThoughtQueryResult = Apollo.QueryResult<UserTodayThoughtQuery, UserTodayThoughtQueryVariables>;
+export const ThoughtByIdDocument = gql`
+    query ThoughtById($thoughtByIdId: String!) {
+  thoughtById(id: $thoughtByIdId) {
+    id
+    userId
+    title
+    content
+    appearedAt
+    createdAt
+    updatedAt
+  }
+}
+    `;
+
+/**
+ * __useThoughtByIdQuery__
+ *
+ * To run a query within a React component, call `useThoughtByIdQuery` and pass it any options that fit your needs.
+ * When your component renders, `useThoughtByIdQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useThoughtByIdQuery({
+ *   variables: {
+ *      thoughtByIdId: // value for 'thoughtByIdId'
+ *   },
+ * });
+ */
+export function useThoughtByIdQuery(baseOptions: Apollo.QueryHookOptions<ThoughtByIdQuery, ThoughtByIdQueryVariables> & ({ variables: ThoughtByIdQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<ThoughtByIdQuery, ThoughtByIdQueryVariables>(ThoughtByIdDocument, options);
+      }
+export function useThoughtByIdLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ThoughtByIdQuery, ThoughtByIdQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<ThoughtByIdQuery, ThoughtByIdQueryVariables>(ThoughtByIdDocument, options);
+        }
+export function useThoughtByIdSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<ThoughtByIdQuery, ThoughtByIdQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<ThoughtByIdQuery, ThoughtByIdQueryVariables>(ThoughtByIdDocument, options);
+        }
+export type ThoughtByIdQueryHookResult = ReturnType<typeof useThoughtByIdQuery>;
+export type ThoughtByIdLazyQueryHookResult = ReturnType<typeof useThoughtByIdLazyQuery>;
+export type ThoughtByIdSuspenseQueryHookResult = ReturnType<typeof useThoughtByIdSuspenseQuery>;
+export type ThoughtByIdQueryResult = Apollo.QueryResult<ThoughtByIdQuery, ThoughtByIdQueryVariables>;

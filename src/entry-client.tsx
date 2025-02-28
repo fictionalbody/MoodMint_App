@@ -1,16 +1,22 @@
-import 'reset-css';
+import "reset-css";
 
 import {
   AntDThemeProvider,
   AppApolloProvider,
   AppRouterProvider,
   AppThemeProvider,
-} from './providers';
+} from "./providers";
 
-import React from 'react';
-import ReactDOM from 'react-dom/client';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import dayjs from "dayjs";
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+import "dayjs/locale/uk";
+
+const browserLocale = navigator.language;
+dayjs.locale(browserLocale);
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AppApolloProvider>
       <AntDThemeProvider>
