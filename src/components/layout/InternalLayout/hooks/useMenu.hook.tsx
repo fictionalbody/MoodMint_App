@@ -6,11 +6,11 @@ import { APP_URLS } from "@/configs";
 import { MenuProps } from "antd";
 
 const items = [
-  {
-    key: APP_URLS.index,
-    icon: <HomeOutlined />,
-    label: `Home`,
-  },
+  // {
+  //   key: APP_URLS.index,
+  //   icon: <HomeOutlined />,
+  //   label: `Home`,
+  // },
   {
     key: APP_URLS.today,
     icon: <BookOutlined />,

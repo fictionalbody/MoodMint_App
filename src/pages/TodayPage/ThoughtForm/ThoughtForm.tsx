@@ -4,21 +4,17 @@ import {
   Flex,
   Form,
   Input,
-  message,
   Typography,
+  message,
 } from "antd";
 import { TThoughtForm, TThoughtFormProps } from "./ThoughtForm.types";
-import { useEffect, useMemo, useState } from "react";
 
 import { EditorMdAntFormItem } from "@/components";
 import { dateFormats } from "@/configs";
 import dayjs from "dayjs";
 import { loginFormFields } from "./ThoughtForm.constants";
-import {
-  useThoughtByIdQuery,
-  useThoughtMutation,
-  useUpdThoughtMutation,
-} from "@/__generated__/graphql";
+import { thoughtsMutations } from "@/core/entities/thoughts";
+import { useEffect } from "react";
 
 const { Title, Text } = Typography;
 const savingThoughtKeyMessage = "savingThought";
@@ -27,89 +23,62 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
   onFinish,
   onCancel,
   error,
-  thoughtId,
+  defaultValues,
 }) => {
   const [form] = Form.useForm<TThoughtForm>();
   const title = Form.useWatch("title", form);
-
-  const [today] = useState(dayjs());
-  const [initialValues] = useState<TThoughtForm>({
-    date: today,
-    title: `New Title`,
-    content: "",
-  });
-
-  const [thoughtMutation, { loading: loadingThoughtMutation }] =
-    useThoughtMutation();
-  const [updThoughtMutation, { loading: loadingPpdThoughtMutation }] =
-    useUpdThoughtMutation();
-
-  const variablesThoughtById = useMemo(
-    () => (thoughtId ? { thoughtByIdId: thoughtId } : undefined),
-    [thoughtId]
-  );
-
-  const { data: thought } = useThoughtByIdQuery({
-    variables: variablesThoughtById,
-    skip: !variablesThoughtById,
-  });
+  const {
+    isSuccess: isSuccessThoughtMutation,
+    isPending: loadingThoughtMutation,
+    mutate: thoughtMutation,
+  } = thoughtsMutations.useThoughtMutation();
+  const {
+    isSuccess: isSuccessUpdThoughtMutation,
+    isPending: loadingUpdThoughtMutation,
+    mutate: updThoughtMutation,
+  } = thoughtsMutations.useThoughtUpdMutation();
 
   useEffect(() => {
-    if (thoughtId && thought) {
-      form.setFieldsValue({
-        date: dayjs(thought.thoughtById.appearedAt),
-        title: thought.thoughtById.title,
-        content: thought.thoughtById.content,
+    if (loadingThoughtMutation || loadingUpdThoughtMutation)
+      message.open({
+        type: "loading",
+        key: savingThoughtKeyMessage,
+        content: "In progress...",
+        duration: 0,
       });
-    }
-  }, [thought, form]);
 
-  const onSubmitForm = async (thought: TThoughtForm) => {
-    const formDate = thought.date.toDate();
+    if (!loadingThoughtMutation && !loadingUpdThoughtMutation)
+      message.destroy(savingThoughtKeyMessage);
+  }, [loadingThoughtMutation, loadingUpdThoughtMutation]);
 
-    message.open({
-      type: "loading",
-      key: savingThoughtKeyMessage,
-      content: "In progress...",
-      duration: 0,
-    });
-
-    try {
-      if (thoughtId) {
-        await updThoughtMutation({
-          variables: {
-            thought: {
-              id: thoughtId,
-              content: thought.content,
-              date: formDate,
-              title: thought.title,
-            },
-          },
-        });
-      } else {
-        await thoughtMutation({
-          variables: {
-            thought: {
-              content: thought.content,
-              date: formDate,
-              title: thought.title,
-            },
-          },
-        });
-      }
+  useEffect(() => {
+    if (isSuccessThoughtMutation || isSuccessUpdThoughtMutation) {
       message.open({
         type: "success",
         content: "Saved.",
       });
+      onFinish();
+    }
+  }, [isSuccessThoughtMutation, isSuccessUpdThoughtMutation]);
 
-      onFinish(thought);
-    } catch (err: any) {
-      message.open({
-        type: "error",
-        content: err?.message,
+  const onSubmitForm = async (thought: TThoughtForm) => {
+    const formDate = thought.date.toDate();
+
+    if (thought.id) {
+      await updThoughtMutation({
+        id: thought.id,
+        thought: {
+          content: thought.content,
+          appearedAt: formDate.toISOString(),
+          title: thought.title,
+        },
       });
-    } finally {
-      message.destroy(savingThoughtKeyMessage);
+    } else {
+      await thoughtMutation({
+        content: thought.content,
+        appearedAt: formDate.toISOString(),
+        title: thought.title,
+      });
     }
   };
 
@@ -118,7 +87,7 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
       <Form<TThoughtForm>
         form={form}
         name="thought"
-        initialValues={initialValues}
+        initialValues={defaultValues}
         onFinish={onSubmitForm}
       >
         <Form.Item<TThoughtForm> {...loginFormFields.id}>
@@ -144,9 +113,10 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
               placeholder="Select Date"
               format={dateFormats.date}
               value
-              onChange={(date, dateString) => {
-                console.log(date, dateString);
-                // setThoughtDate(date);
+              disabledDate={(current) => {
+                const today = dayjs().endOf("day");
+                const sevenDaysAgo = dayjs().subtract(7, "day").startOf("day");
+                return current && (current > today || current < sevenDaysAgo);
               }}
             />
           </Form.Item>
@@ -174,7 +144,7 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
               type="primary"
               size="large"
               htmlType="submit"
-              disabled={loadingThoughtMutation || loadingPpdThoughtMutation}
+              disabled={loadingThoughtMutation || loadingUpdThoughtMutation}
             >
               Remember It
             </Button>

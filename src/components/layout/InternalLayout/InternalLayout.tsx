@@ -13,6 +13,7 @@ export const InternalLayout: React.FC = () => {
 
   return (
     <div className={classes.mainWrap}>
+      {/*TODO: Add a Logo*/}
       <Flex className={classes.header} justify="center" align="center" vertical>
         <div className={classes.logo_icon}>🐘</div>
 

@@ -25,7 +25,7 @@ export const useStyles = createUseStyles((theme) => {
       fontSize: 40,
     },
     menu: {
-      display: "block",
+      // display: "block",
       position: "fixed",
       left: "50%",
       bottom: theme.marginLG,

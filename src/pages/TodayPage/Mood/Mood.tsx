@@ -1,51 +1,37 @@
-import {
-  Card,
-  Col,
-  Flex,
-  // Radio,
-  // RadioChangeEvent,
-  Rate,
-  Row,
-  Statistic,
-  Typography,
-} from "antd";
+import { Card, Col, Flex, Rate, Row, Statistic, Typography } from "antd";
 import { MAX_RATE_MOOD, customIcons } from "./Mood.constants";
+import { moodsHooks, moodsMutations } from "@/core/entities/mood";
+import { useContext, useEffect } from "react";
 
 import Big from "big.js";
+import { IntitTourContext } from "../providers";
 import dayjs from "dayjs";
-import { moodsHooks } from "@/core/mood";
-import { useMoodByRatingMutation } from "@/__generated__/graphql";
 
 const { useUserAveragePeriodMood } = moodsHooks;
 const { Paragraph } = Typography;
-
+const tourId = "moodTour1";
 export const Mood = () => {
+  const tourCtx = useContext(IntitTourContext);
   const {
-    loading: averageMoodLoading,
+    isLoading: averageMoodLoading,
     data: averageMood,
-    refetch: refetchMoods,
-    networkStatus: averageMoodStatus,
-  } = useUserAveragePeriodMood(dayjs().startOf("week").toDate());
-
-  const [moodByRatingMutation, { loading: moodMutationLoading }] =
-    useMoodByRatingMutation({
-      onCompleted: async () => await refetchMoods(),
-    });
-
-  // const onChangeRadio = (e: RadioChangeEvent) => {
-  //   moodByRatingMutation({
-  //     variables: { rating: parseInt(e.target.value) },
-  //   });
-  // };
-
+    isSuccess: isSuccessAverageMood,
+  } = useUserAveragePeriodMood(dayjs().startOf("week").toISOString());
+  const { isPending: isPendingMoodMutation, mutate: mutateMood } =
+    moodsMutations.useMoodMutation();
   const onChangeMood = (val: number) => {
-    moodByRatingMutation({
-      variables: { rating: new Big(val).times(2).toNumber() },
-    });
+    mutateMood({ rating: new Big(val).times(2).toNumber() });
   };
 
-  const isShowTodayMood = averageMoodStatus > 6 && averageMood.today !== null;
-  const isShowWeekMood = averageMoodStatus > 6 && averageMood.rating !== null;
+  useEffect(() => {
+    if (!tourCtx || !isSuccessAverageMood) return;
+    if (typeof averageMood.rating !== "number") {
+      tourCtx.addStep("mood", tourId);
+    }
+  }, [tourCtx, averageMood]);
+
+  const isShowTodayMood = isSuccessAverageMood && averageMood.today !== null;
+  const isShowWeekMood = isSuccessAverageMood && averageMood.rating !== null;
   const isShowMoodTracker = !isShowTodayMood;
   const isFullMoodTracker = !isShowWeekMood;
 
@@ -56,8 +42,8 @@ export const Mood = () => {
           <Col span={isFullMoodTracker ? 24 : 12}>
             <Card
               title="Mood Tracker"
-              bordered={false}
-              loading={averageMoodLoading || moodMutationLoading}
+              loading={averageMoodLoading || isPendingMoodMutation}
+              id={tourId}
             >
               <Paragraph>How Are You Feeling Today?</Paragraph>
 
@@ -75,11 +61,11 @@ export const Mood = () => {
 
         {isShowTodayMood && (
           <Col span={12}>
-            <Card bordered={false}>
+            <Card>
               <Statistic
                 title="Today's Mood"
                 value={averageMood.today || undefined}
-                prefix="🌈"
+                prefix="🌟"
                 suffix={`/ ${MAX_RATE_MOOD}`}
                 loading={averageMoodLoading}
               />
@@ -89,11 +75,11 @@ export const Mood = () => {
 
         {isShowWeekMood && (
           <Col span={12}>
-            <Card bordered={false}>
+            <Card>
               <Statistic
                 title="Week's Mood"
                 value={averageMood.rating || undefined}
-                prefix="🌟"
+                prefix="🌈"
                 suffix={`/ ${MAX_RATE_MOOD}`}
                 loading={averageMoodLoading}
               />
@@ -101,17 +87,6 @@ export const Mood = () => {
           </Col>
         )}
       </Row>
-
-      {/* {!averageMood.isMoodToday && !averageMoodLoading && ( */}
-      {/* <Paragraph>
-        Your average mood score for the week: {averageMood.rating}
-      </Paragraph> */}
-      {/* <Radio.Group
-        options={moodCounts}
-        optionType="button"
-        onChange={onChangeRadio}
-      /> */}
-      {/* )} */}
     </div>
   );
 };

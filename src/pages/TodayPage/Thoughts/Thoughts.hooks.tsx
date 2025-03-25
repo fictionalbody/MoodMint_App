@@ -1,24 +1,49 @@
-import { useUserThoughtsByPeriodToTodayQuery } from "@/__generated__/graphql";
+import { ThoughtDto } from "@/generated-base-api/data-contracts";
 import { dateFormats } from "@/configs";
 import dayjs from "dayjs";
+import { thoughtsQueries } from "@/core/entities/thoughts";
 import { useMemo } from "react";
 
-export const useUserPeriodThoughtsList = (startDate: Date) => {
-  const { data: thoughts, ...userThoughtsQuery } =
-    useUserThoughtsByPeriodToTodayQuery({
-      variables: { startDate },
+type TFormattedThought = {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+};
+
+export const useThoughtsWithToday = (startDate: string) => {
+  const { data, ...queryMeta } = thoughtsQueries.useThoughtsQuery({
+    from: startDate,
+    sortBy: "appearedAt",
+  });
+
+  const { formattedThoughts, todayThought } = useMemo(() => {
+    const result: {
+      formattedThoughts: TFormattedThought[];
+      todayThought: ThoughtDto | null;
+    } = {
+      formattedThoughts: [],
+      todayThought: null,
+    };
+
+    if (!data) return result;
+
+    result.formattedThoughts = data.thoughts.map((thought) => {
+      const isToday = dayjs(thought.appearedAt).isSame(dayjs(), "day");
+      if (isToday) result.todayThought = thought;
+
+      return {
+        id: thought.id,
+        label: dayjs(thought.appearedAt).format(dateFormats.date),
+        children: thought.title,
+      };
     });
-  const thoughtsList = useMemo(() => {
-    if (!thoughts?.userThoughtsByPeriodToToday) return;
-    return thoughts.userThoughtsByPeriodToToday.map((thought) => ({
-      id: thought.id,
-      label: dayjs(thought.appearedAt).format(dateFormats.date),
-      children: thought.title,
-    }));
-  }, [thoughts]);
+
+    return result;
+  }, [data]);
 
   return {
-    ...userThoughtsQuery,
-    thoughts: thoughtsList,
+    ...queryMeta,
+    thoughts: formattedThoughts,
+    todayThought,
   };
 };

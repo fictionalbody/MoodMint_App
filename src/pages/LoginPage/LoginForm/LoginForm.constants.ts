@@ -1,29 +1,29 @@
-import { formsTypes } from '@/core';
-import { TLoginForm } from './LoginForm.types';
+import { formsTypes } from "@/core/shared/forms";
+import { TLoginForm } from "./LoginForm.types";
 
 export const formDefaultValues: TLoginForm = {
-  email: '',
-  password: '',
+  email: "",
+  password: "",
 };
 
 export const loginFormFields = {
   email: {
-    name: 'email',
-    label: 'E-mail',
+    name: "email",
+    label: "E-mail",
     rules: [
       {
-        type: 'email',
-        message: 'The input is not valid E-mail!',
+        type: "email",
+        message: "The input is not valid E-mail!",
       },
       {
         required: true,
-        message: 'Please input your E-mail!',
+        message: "Please input your E-mail!",
       },
     ],
   },
   password: {
-    name: 'password',
-    label: 'Password',
+    name: "password",
+    label: "Password",
     rules: [
       { min: 8 },
       {

@@ -1,31 +1,39 @@
-import { Button, Checkbox, Form, Input, Typography } from 'antd';
-import { TProps, TRegisterForm } from './SignupForm.types';
+import { Button, Checkbox, Form, Input } from "antd";
+import { TProps, TRegisterForm } from "./SignupForm.types";
 import {
   formItemLayout,
   registerFormRules,
   tailFormItemLayout,
-} from './SignupForm.constants';
+} from "./SignupForm.constants";
 
-import { useSignupMutation } from '@/__generated__/graphql';
-
-const { Text } = Typography;
+import { authMutations } from "@/core/shared/auth";
+import { useEffect } from "react";
+import { tokenUtils } from "@/utils";
 
 export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
   const [form] = Form.useForm();
-  const [signupMutation, { error, loading }] = useSignupMutation();
+  const { data, isPending, mutate } = authMutations.useRegisterMutation();
+
+  useEffect(() => {
+    if (!data) return;
+
+    //TODO get user in tokenUtils, not use decode
+    const user = tokenUtils.decodeToken(data.access_token);
+
+    //TODO: GENERATE TYPE FOR USER
+    //@ts-ignore
+    cbSubmit && cbSubmit(user.email);
+  }, [data]);
 
   const onFinish = async (values: TRegisterForm) => {
     const { firstName, lastName, email, password } = values;
 
-    const response = await signupMutation({
-      variables: {
-        firstName,
-        lastName,
-        email,
-        password,
-      },
+    mutate({
+      email,
+      firstName,
+      lastName,
+      password,
     });
-    response.data && cbSubmit && cbSubmit(response.data.createUser);
   };
 
   return (
@@ -60,11 +68,10 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
         </Checkbox>
       </Form.Item>
       <Form.Item {...tailFormItemLayout}>
-        <Button type="primary" htmlType="submit" disabled={loading}>
+        <Button type="primary" htmlType="submit" disabled={isPending}>
           Register
         </Button>
       </Form.Item>
-      <Text type="danger">{error?.message}</Text>
     </Form>
   );
 };

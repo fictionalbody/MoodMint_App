@@ -10,13 +10,16 @@
     "build:server": "vite build --ssr src/entry-server.tsx --outDir dist/server",
     "preview": "cross-env NODE_ENV=production node server",
     "codegen": "graphql-codegen",
-    "codegen:watch": "graphql-codegen -w"
+    "codegen:watch": "graphql-codegen -w",
+    "gen": "npx swagger-typescript-api -p http://localhost:3000/api/docs-json -o ./src/generated-base-api -n generated-api.ts --modular --axios"
   },
   "dependencies": {
     "@ant-design/icons": "^5.3.7",
-    "@apollo/client": "^3.11.3",
+    "@apollo/client": "^3.13.5",
     "@mdxeditor/editor": "^3.14.0",
+    "@tanstack/react-query": "^5.68.0",
     "antd": "^5.17.3",
+    "axios": "^1.8.2",
     "big.js": "^6.2.2",
     "clsx": "^2.1.1",
     "compression": "^1.7.4",
@@ -32,13 +35,10 @@
     "react-router-dom": "^6.23.1",
     "reset-css": "^5.0.2",
     "sirv": "^2.0.4",
-    "sort-by": "^1.2.0"
+    "sort-by": "^1.2.0",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^5.0.2",
-    "@graphql-codegen/client-preset": "^4.3.3",
-    "@graphql-codegen/typescript-react-apollo": "^4.3.0",
-    "@graphql-typed-document-node/core": "^3.2.0",
     "@types/big.js": "^6.2.2",
     "@types/express": "^4.17.21",
     "@types/node": "^20.12.7",
@@ -46,10 +46,10 @@
     "@types/react-dom": "^18.2.25",
     "@vitejs/plugin-react": "^4.2.1",
     "cross-env": "^7.0.3",
-    "graphql": "^16.9.0",
+    "swagger-typescript-api": "^13.0.23",
+    "ts-node": "^10.9.2",
     "typescript": "^5.5.4",
     "vite": "^5.2.10",
-    "vite-plugin-env-compatible": "^2.0.1",
-    "wrangler": "^3.111.0"
+    "vite-plugin-env-compatible": "^2.0.1"
   }
 }

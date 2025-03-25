@@ -1,9 +1,0 @@
-mutation MoodByRating($rating: Float!) {
-  createMood(rating: $rating) {
-    id
-    rating
-    userId
-    createdAt
-    updatedAt
-  }
-}
