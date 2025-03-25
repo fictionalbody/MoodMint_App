@@ -10,7 +10,10 @@ import {
 
 import React from "react";
 import ReactDOM from "react-dom/client";
+import ReactGA from "react-ga4";
 import dayjs from "dayjs";
+
+ReactGA.initialize(import.meta.env.VITE_G_ANALITICS);
 
 const browserLocale = navigator.language;
 dayjs.locale(browserLocale);
