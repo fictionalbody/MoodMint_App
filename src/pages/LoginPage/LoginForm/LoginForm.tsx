@@ -1,54 +1,23 @@
-import { Button, Flex, Form, Input, message, Typography } from "antd";
+import { Button, Flex, Form, Input, Typography } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./LoginForm.constants";
 
 import { APP_URLS } from "@/configs";
 import { TLoginForm } from "./LoginForm.types";
-import { tokenUtils } from "@/utils";
-import { useEffect } from "react";
-import { useLoginMutation } from "@/__generated__/graphql";
-import { useNavigate } from "react-router-dom";
+import { authMutations } from "@/core/shared/auth";
 
 export const LoginForm = () => {
-  const navigate = useNavigate();
   const [form] = Form.useForm();
-  const [loginMutation, { loading, error }] = useLoginMutation();
-
-  useEffect(() => {
-    if (tokenUtils.isAuthenticated()) {
-      navigate(APP_URLS.today);
-      return;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!error) return;
-    message.open({
-      type: "error",
-      content: error.message,
-    });
-  }, [error]);
+  const { isPending, mutate } = authMutations.useLoginMutation({
+    redirectUrl: APP_URLS.today,
+  });
 
   const onFinish = async (values: TLoginForm) => {
     const { email, password } = values;
 
-    const response = await loginMutation({
-      variables: {
-        email,
-        password,
-      },
-    });
-
-    if (response.data?.login) {
-      const { accessToken, refreshToken } = response.data.login;
-
-      tokenUtils.login(accessToken, refreshToken);
-
-      navigate(APP_URLS.today);
-    }
+    mutate({ email, password });
   };
 
-  if (loading) return "...loading...";
   return (
     <Form
       form={form}
@@ -75,7 +44,7 @@ export const LoginForm = () => {
         </Flex>
       </Form.Item>
       <Form.Item>
-        <Button type="primary" htmlType="submit" block>
+        <Button type="primary" htmlType="submit" block disabled={isPending}>
           Log in
         </Button>
       </Form.Item>

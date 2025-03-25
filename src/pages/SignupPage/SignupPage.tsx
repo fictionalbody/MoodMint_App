@@ -1,17 +1,16 @@
-import { CardHeadLogo } from '@/components';
-import { SignupForm } from './SignupForm';
-import { SuccessSignup } from './SuccessSignup';
-import { User } from '@/__generated__/graphql';
-import { useState } from 'react';
-import { useStyles } from './SignupPage.styles';
+import { CardHeadLogo } from "@/components";
+import { SignupForm } from "./SignupForm";
+import { SuccessSignup } from "./SuccessSignup";
+import { useState } from "react";
+import { useStyles } from "./SignupPage.styles";
 
 export const SignupPage: React.FC = () => {
   const classes = useStyles();
 
   const [signupEmail, setSignupEmail] = useState<null | string>(null);
 
-  const cbSubmitSignupForm = (user: User) => {
-    setSignupEmail(user.email);
+  const cbSubmitSignupForm = (email: string) => {
+    setSignupEmail(email);
   };
 
   return (

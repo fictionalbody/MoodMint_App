@@ -1,5 +1,5 @@
-import { TProps } from './SuccessSignup.types';
-import { Typography } from 'antd';
+import { TProps } from "./SuccessSignup.types";
+import { Typography } from "antd";
 
 const { Title, Paragraph, Text } = Typography;
 

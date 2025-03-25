@@ -1,0 +1,365 @@
+/* eslint-disable */
+/* tslint:disable */
+/*
+ * ---------------------------------------------------------------
+ * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
+ * ##                                                           ##
+ * ## AUTHOR: acacode                                           ##
+ * ## SOURCE: https://github.com/acacode/swagger-typescript-api ##
+ * ---------------------------------------------------------------
+ */
+
+import {
+  AuthResponseDto,
+  CreateMoodDto,
+  CreateThoughtDto,
+  CreateUserDto,
+  LoginUserDto,
+  MoodDto,
+  MoodFindAllDto,
+  RefreshResponseDto,
+  RegisterUserDto,
+  ThoughtDto,
+  ThoughtListDto,
+  UpdatePasswordDto,
+  UpdateThoughtDto,
+  UpdateUserDto,
+} from "./data-contracts";
+import { ContentType, HttpClient, RequestParams } from "./http-client";
+
+export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name CreateUser
+   * @request POST:/api/v1.0/users
+   * @secure
+   */
+  createUser = (data: CreateUserDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/users`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name GetUsers
+   * @request GET:/api/v1.0/users
+   * @secure
+   */
+  getUsers = (params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/users`,
+      method: "GET",
+      secure: true,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name GetUserById
+   * @request GET:/api/v1.0/users/{id}
+   * @secure
+   */
+  getUserById = (id: string, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/users/${id}`,
+      method: "GET",
+      secure: true,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UpdUserById
+   * @request PATCH:/api/v1.0/users/{id}
+   * @secure
+   */
+  updUserById = (id: string, data: UpdateUserDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/users/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name DeleteUserById
+   * @request DELETE:/api/v1.0/users/{id}
+   * @secure
+   */
+  deleteUserById = (id: string, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/users/${id}`,
+      method: "DELETE",
+      secure: true,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Moods
+   * @name CreateMood
+   * @request POST:/api/v1.0/moods
+   * @secure
+   */
+  createMood = (data: CreateMoodDto, params: RequestParams = {}) =>
+    this.request<MoodDto, any>({
+      path: `/api/v1.0/moods`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Moods
+   * @name GetAllMoods
+   * @request GET:/api/v1.0/moods
+   * @secure
+   */
+  getAllMoods = (
+    query?: {
+      /** Page number to retrieve (starts from 1) */
+      page?: number;
+      /**
+       * Number of records per page (max 50)
+       * @max 50
+       */
+      pageSize?: number;
+      /** Field name to sort by (e.g. "createdAt") */
+      sortBy?: string;
+      /** Sorting direction: ASC (ascending) or DESC (descending) */
+      sortOrder?: "ASC" | "DESC";
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
+      from?: string;
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
+      to?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<MoodFindAllDto, any>({
+      path: `/api/v1.0/moods`,
+      method: "GET",
+      query: query,
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Moods
+   * @name GetMoodById
+   * @request GET:/api/v1.0/moods/{id}
+   * @secure
+   */
+  getMoodById = (id: string, params: RequestParams = {}) =>
+    this.request<MoodDto, any>({
+      path: `/api/v1.0/moods/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Auth
+   * @name Register
+   * @request POST:/api/v1.0/auth/register
+   */
+  register = (data: RegisterUserDto, params: RequestParams = {}) =>
+    this.request<AuthResponseDto, any>({
+      path: `/api/v1.0/auth/register`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Auth
+   * @name Login
+   * @request POST:/api/v1.0/auth/login
+   */
+  login = (data: LoginUserDto, params: RequestParams = {}) =>
+    this.request<AuthResponseDto, any>({
+      path: `/api/v1.0/auth/login`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Auth
+   * @name RefreshToken
+   * @request POST:/api/v1.0/auth/refresh
+   */
+  refreshToken = (params: RequestParams = {}) =>
+    this.request<RefreshResponseDto, any>({
+      path: `/api/v1.0/auth/refresh`,
+      method: "POST",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Auth
+   * @name Logout
+   * @request POST:/api/v1.0/auth/logout
+   */
+  logout = (params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/auth/logout`,
+      method: "POST",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Auth
+   * @name VerifyEmail
+   * @request POST:/api/v1.0/auth/verify-email
+   */
+  verifyEmail = (
+    data: {
+      token?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<AuthResponseDto, any>({
+      path: `/api/v1.0/auth/verify-email`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Auth
+   * @name UpdatePassword
+   * @request PATCH:/api/v1.0/auth/update-password
+   * @secure
+   */
+  updatePassword = (data: UpdatePasswordDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/auth/update-password`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Thoughts
+   * @name CreateThought
+   * @request POST:/api/v1.0/thoughts
+   * @secure
+   */
+  createThought = (data: CreateThoughtDto, params: RequestParams = {}) =>
+    this.request<ThoughtDto, any>({
+      path: `/api/v1.0/thoughts`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Thoughts
+   * @name GetAllThoughts
+   * @request GET:/api/v1.0/thoughts
+   * @secure
+   */
+  getAllThoughts = (
+    query?: {
+      /** Page number to retrieve (starts from 1) */
+      page?: number;
+      /**
+       * Number of records per page (max 50)
+       * @max 50
+       */
+      pageSize?: number;
+      /** Field name to sort by (e.g. "createdAt") */
+      sortBy?: string;
+      /** Sorting direction: ASC (ascending) or DESC (descending) */
+      sortOrder?: "ASC" | "DESC";
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
+      from?: string;
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
+      to?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<ThoughtListDto, any>({
+      path: `/api/v1.0/thoughts`,
+      method: "GET",
+      query: query,
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Thoughts
+   * @name UpdThought
+   * @request PATCH:/api/v1.0/thoughts/{id}
+   * @secure
+   */
+  updThought = (id: string, data: UpdateThoughtDto, params: RequestParams = {}) =>
+    this.request<ThoughtDto, any>({
+      path: `/api/v1.0/thoughts/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Thoughts
+   * @name GetThoughtById
+   * @request GET:/api/v1.0/thoughts/{id}
+   * @secure
+   */
+  getThoughtById = (id: string, params: RequestParams = {}) =>
+    this.request<ThoughtDto, any>({
+      path: `/api/v1.0/thoughts/${id}`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+}
