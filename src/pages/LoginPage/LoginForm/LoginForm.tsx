@@ -3,6 +3,7 @@ import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./LoginForm.constants";
 
 import { APP_URLS } from "@/configs";
+import ReactGA from "react-ga4";
 import { TLoginForm } from "./LoginForm.types";
 import { authMutations } from "@/core/shared/auth";
 
@@ -14,7 +15,11 @@ export const LoginForm = () => {
 
   const onFinish = async (values: TLoginForm) => {
     const { email, password } = values;
-
+    ReactGA.event({
+      category: "Auth",
+      action: "Submit",
+      label: "Login form",
+    });
     mutate({ email, password });
   };
 
