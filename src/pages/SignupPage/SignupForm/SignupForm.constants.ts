@@ -1,98 +1,107 @@
-import { TFormFields } from '@/core/forms/forms.types';
-import { TRegisterForm } from './SignupForm.types';
+import { VALIDATE_PATTERNS } from "@/core/constants";
+import { TRegisterForm } from "./SignupForm.types";
+import { formsTypes } from "@/core/shared/forms";
 
 export const formDefaultValues: TRegisterForm = {
-  firstName: '',
-  lastName: '',
-  email: '',
-  password: '',
-  confirmPassword: '',
-  agreement: '',
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+  agreement: "",
 };
 
 export const registerFormRules = {
   firstName: {
-    name: 'firstName',
-    label: 'First Name',
+    name: "firstName",
+    label: "First Name",
     rules: [
       {
         required: true,
-        message: 'Please input your First Name!',
+        message: "Please input your First Name!",
       },
     ],
   },
   lastName: {
-    name: 'lastName',
-    label: 'Last Name',
+    name: "lastName",
+    label: "Last Name",
     rules: [
       {
         required: true,
-        message: 'Please input your Last Name!',
+        message: "Please input your Last Name!",
       },
     ],
   },
   email: {
-    name: 'email',
-    label: 'E-mail',
+    name: "email",
+    label: "E-mail",
     rules: [
       {
-        type: 'email',
-        message: 'The input is not valid E-mail!',
+        type: "email",
+        message: "The input is not valid E-mail!",
       },
       {
         required: true,
-        message: 'Please input your E-mail!',
+        message: "Please input your E-mail!",
       },
     ],
   },
   password: {
-    name: 'password',
-    label: 'Password',
+    name: "password",
+    label: "Password",
     rules: [
       {
         required: true,
-        message: 'Please input your password!',
+        pattern: VALIDATE_PATTERNS.PASSWORD,
+        message:
+          "Password must contain at least one number, one uppercase letter, and one special character",
       },
+
       { min: 8 },
     ],
+    extra:
+      "Must be at least 8 characters, and include uppercase, lowercase, number, and special character.",
     hasFeedback: true,
   },
   confirmPassword: {
-    name: 'confirmPassword',
-    label: 'Confirm Password',
-    dependencies: ['password'],
+    name: "confirmPassword",
+    label: "Confirm Password",
+    dependencies: ["password"],
     hasFeedback: true,
+    validateTrigger: "onBlur",
     rules: [
       {
         required: true,
-        message: 'Please confirm your password!',
+        pattern: VALIDATE_PATTERNS.PASSWORD,
+        message:
+          "Password must contain at least one number, one uppercase letter, and one special character",
       },
       { min: 8 },
       ({ getFieldValue }) => ({
         validator(_, value) {
-          if (!value || getFieldValue('password') === value) {
+          if (!value || getFieldValue("password") === value) {
             return Promise.resolve();
           }
           return Promise.reject(
-            new Error('The new password that you entered do not match!')
+            new Error("The new password that you entered do not match!")
           );
         },
       }),
     ],
   },
   agreement: {
-    name: 'agreement',
-    valuePropName: 'checked',
+    name: "agreement",
+    valuePropName: "checked",
     rules: [
       {
         validator: (_, value) =>
           value
             ? Promise.resolve()
-            : Promise.reject(new Error('Should accept agreement')),
+            : Promise.reject(new Error("Should accept agreement")),
       },
     ],
   },
-} as const satisfies TFormFields<keyof TRegisterForm>;
+} as const satisfies formsTypes.TFormFields<keyof TRegisterForm>;
 
 export const formItemLayout = {
   labelCol: {

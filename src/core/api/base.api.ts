@@ -8,9 +8,14 @@ interface CustomAxiosRequestConfig extends AxiosRequestConfig {
   _retry?: boolean;
 }
 
+const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export const baseAPI = new Api({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
+  headers: {
+    ["X-Timezone"]: timezone,
+  },
 });
 
 let isRefreshing = false;

@@ -15,7 +15,7 @@ export const SignupPage: React.FC = () => {
 
   return (
     <div className={classes.root}>
-      <CardHeadLogo style={{ width: 500 }}>
+      <CardHeadLogo className={classes.card}>
         {!signupEmail && <SignupForm cbSubmit={cbSubmitSignupForm} />}
         {signupEmail && <SuccessSignup email={signupEmail} />}
       </CardHeadLogo>

@@ -3,6 +3,7 @@ import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./LoginForm.constants";
 
 import { APP_URLS } from "@/configs";
+import { Link } from "react-router-dom";
 import ReactGA from "react-ga4";
 import { TLoginForm } from "./LoginForm.types";
 import { authMutations } from "@/core/shared/auth";
@@ -30,18 +31,16 @@ export const LoginForm = () => {
       initialValues={formDefaultValues}
       layout="vertical"
       variant="filled"
-      size="large"
+      // size="large"
       requiredMark={false}
       onFinish={onFinish}
+      validateTrigger="onFinish"
     >
       <Form.Item<TLoginForm> {...loginFormFields.email}>
-        <Input prefix={<UserOutlined />} placeholder="Type your email" />
+        <Input prefix={<UserOutlined />} placeholder="Email" />
       </Form.Item>
       <Form.Item<TLoginForm> {...loginFormFields.password}>
-        <Input.Password
-          prefix={<LockOutlined />}
-          placeholder="Type your password"
-        />
+        <Input.Password prefix={<LockOutlined />} placeholder="Password" />
       </Form.Item>
       <Form.Item>
         <Flex gap="middle" justify="flex-end">
@@ -54,7 +53,8 @@ export const LoginForm = () => {
         </Button>
       </Form.Item>
       <Flex gap="middle" justify="center">
-        <Typography.Link href={APP_URLS.signup}>SIGN UP</Typography.Link>
+        <Link to={APP_URLS.signup}>Sign up</Link>
+        {/* <Typography.Link href={APP_URLS.signup}>Sign up</Typography.Link> */}
       </Flex>
     </Form>
   );
