@@ -1,11 +1,11 @@
-import { Flex, Layout, Menu, Typography } from "antd";
+import { Layout, Menu } from "antd";
 
+import { Logo } from "../Logo";
 import { Outlet } from "react-router-dom";
 import { useMenu } from "./hooks";
 import { useStyles } from "./InternalLayout.styles";
 
 const { Content } = Layout;
-const { Title } = Typography;
 
 export const InternalLayout: React.FC = () => {
   const { items, activeItems, onClickMenu } = useMenu();
@@ -13,12 +13,9 @@ export const InternalLayout: React.FC = () => {
 
   return (
     <div className={classes.mainWrap}>
-      {/*TODO: Add a Logo*/}
-      <Flex className={classes.header} justify="center" align="center" vertical>
-        <div className={classes.logo_icon}>🐘</div>
-
-        <Title level={4}>MoodPhant</Title>
-      </Flex>
+      <div className={classes.header}>
+        <Logo />
+      </div>
       <Content>
         <Outlet />
       </Content>

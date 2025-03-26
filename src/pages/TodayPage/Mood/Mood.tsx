@@ -6,11 +6,14 @@ import { useContext, useEffect } from "react";
 import Big from "big.js";
 import { IntitTourContext } from "../providers";
 import dayjs from "dayjs";
+import { useStyles } from "./Mood.styles";
 
 const { useUserAveragePeriodMood } = moodsHooks;
 const { Paragraph } = Typography;
-const tourId = "moodTour1";
+const tourId = "moodTour";
+
 export const Mood = () => {
+  const classes = useStyles();
   const tourCtx = useContext(IntitTourContext);
   const {
     isLoading: averageMoodLoading,
@@ -39,7 +42,7 @@ export const Mood = () => {
     <div className="">
       <Row gutter={[16, 16]}>
         {isShowMoodTracker && (
-          <Col span={isFullMoodTracker ? 24 : 12}>
+          <Col sm={isFullMoodTracker ? 24 : 12} xs={24}>
             <Card
               title="Mood Tracker"
               loading={averageMoodLoading || isPendingMoodMutation}
@@ -63,6 +66,7 @@ export const Mood = () => {
           <Col span={12}>
             <Card>
               <Statistic
+                className={classes.statistic}
                 title="Today's Mood"
                 value={averageMood.today || undefined}
                 prefix="🌟"
@@ -77,6 +81,7 @@ export const Mood = () => {
           <Col span={12}>
             <Card>
               <Statistic
+                className={classes.statistic}
                 title="Week's Mood"
                 value={averageMood.rating || undefined}
                 prefix="🌈"

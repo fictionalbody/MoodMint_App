@@ -1,4 +1,4 @@
-import { Button, Checkbox, Form, Input } from "antd";
+import { Button, Checkbox, Form, Input, Typography } from "antd";
 import { TProps, TRegisterForm } from "./SignupForm.types";
 import {
   formItemLayout,
@@ -7,8 +7,8 @@ import {
 } from "./SignupForm.constants";
 
 import { authMutations } from "@/core/shared/auth";
-import { useEffect } from "react";
 import { tokenUtils } from "@/utils";
+import { useEffect } from "react";
 
 export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
   const [form] = Form.useForm();
@@ -43,6 +43,8 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
       name="register"
       onFinish={onFinish}
       scrollToFirstError
+      validateTrigger="onFinish"
+      size="small"
     >
       <Form.Item {...registerFormRules.firstName}>
         <Input />
@@ -63,10 +65,29 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
       </Form.Item>
 
       <Form.Item {...registerFormRules.agreement} {...tailFormItemLayout}>
-        <Checkbox>
-          I have read the <a href="">agreement</a>
-        </Checkbox>
+        <Checkbox />
+        <Typography.Text>
+          {" "}
+          I have read and accept the{" "}
+          <Typography.Link
+            href="/MoodPhant_User_Agreement.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            User Agreement
+          </Typography.Link>{" "}
+          and{" "}
+          <Typography.Link
+            href="/MoodPhant_Privacy_Policy.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Privacy Policy
+          </Typography.Link>
+          .
+        </Typography.Text>
       </Form.Item>
+
       <Form.Item {...tailFormItemLayout}>
         <Button type="primary" htmlType="submit" disabled={isPending}>
           Register

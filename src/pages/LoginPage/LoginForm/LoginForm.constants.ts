@@ -1,5 +1,6 @@
 import { formsTypes } from "@/core/shared/forms";
 import { TLoginForm } from "./LoginForm.types";
+import { VALIDATE_PATTERNS } from "@/core/constants";
 
 export const formDefaultValues: TLoginForm = {
   email: "",
@@ -9,7 +10,6 @@ export const formDefaultValues: TLoginForm = {
 export const loginFormFields = {
   email: {
     name: "email",
-    label: "E-mail",
     rules: [
       {
         type: "email",
@@ -23,14 +23,13 @@ export const loginFormFields = {
   },
   password: {
     name: "password",
-    label: "Password",
     rules: [
       { min: 8 },
       {
         required: true,
-        // pattern: /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
-        // message:
-        //   'Password must contain at least one number, one uppercase letter, and one special character',
+        pattern: VALIDATE_PATTERNS.PASSWORD,
+        message:
+          "Password must contain at least one number, one uppercase letter, and one special character",
       },
     ],
   },
