@@ -28,6 +28,8 @@ export const MoodEstimate = () => {
             max={10}
             step={1}
             value={moodRate}
+            dots
+            autoFocus
             onChange={(val) => setMoodRate(val)}
           />
         </div>
