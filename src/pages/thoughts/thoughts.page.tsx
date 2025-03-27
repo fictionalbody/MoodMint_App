@@ -49,9 +49,7 @@ export const ThoughtsPage: React.FC = () => {
   return (
     <>
       <Divider orientation="center">
-        <Title level={3} style={{ marginBottom: 0 }}>
-          💡 Thoughts
-        </Title>
+        <Title level={3}>💡 Thoughts</Title>
       </Divider>
       {allThoughts.length === 0 && (
         <Flex align="center" vertical>
