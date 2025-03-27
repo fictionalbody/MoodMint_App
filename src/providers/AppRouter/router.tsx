@@ -1,5 +1,12 @@
+import {
+  EmailConfirmationPage,
+  LoginPage,
+  ProfilePage,
+  SignupPage,
+  ThoughtsPage,
+  TodayPage,
+} from "@/pages";
 import { InternalLayout, RootLayout } from "@/components";
-import { LoginPage, SignupPage, TodayPage } from "@/pages";
 import {
   Navigate,
   createBrowserRouter,
@@ -7,9 +14,7 @@ import {
 } from "react-router-dom";
 
 import { APP_URLS } from "@/configs";
-import { EmailConfirmationPage } from "@/pages/EmailConfirmationPage";
 import { PrivateRouter } from "./PrivateRouter";
-import { ThoughtsPage } from "@/pages/ThoughtsPage";
 
 const isServer = typeof window === "undefined";
 
@@ -51,6 +56,14 @@ const config = [
             element: (
               <PrivateRouter>
                 <ThoughtsPage />
+              </PrivateRouter>
+            ),
+          },
+          {
+            path: APP_URLS.profile,
+            element: (
+              <PrivateRouter>
+                <ProfilePage />
               </PrivateRouter>
             ),
           },
