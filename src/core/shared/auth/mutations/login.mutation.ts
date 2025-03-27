@@ -18,7 +18,6 @@ export const useLoginMutation = ({ redirectUrl }: TParams) => {
       authApi.login(...payload),
     onSuccess: (data) => {
       tokenUtils.login(data.access_token);
-      console.log(tokenUtils.getToken());
       navigate(redirectUrl);
     },
     onError: (error) => {

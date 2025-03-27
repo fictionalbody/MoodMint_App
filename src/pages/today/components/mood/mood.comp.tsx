@@ -1,15 +1,14 @@
-import { Card, Col, Flex, Rate, Row, Statistic, Typography } from "antd";
-import { MAX_RATE_MOOD, customIcons } from "./mood.comp.const";
-import { moodsHooks, moodsMutations } from "@/core/entities/mood";
+import { Card, Col, Row, Statistic } from "antd";
 import { useContext, useEffect } from "react";
 
-import Big from "big.js";
 import { IntitTourContext } from "../../providers";
+import { MAX_RATE_MOOD } from "./mood.comp.const";
+import { MoodEstimate } from "../mood-estimate";
 import dayjs from "dayjs";
+import { moodsHooks } from "@/core/entities/mood";
 import { useStyles } from "./mood.comp.styles";
 
 const { useUserAveragePeriodMood } = moodsHooks;
-const { Paragraph } = Typography;
 const tourId = "moodTour";
 
 export const Mood = () => {
@@ -20,11 +19,6 @@ export const Mood = () => {
     data: averageMood,
     isSuccess: isSuccessAverageMood,
   } = useUserAveragePeriodMood(dayjs().startOf("week").toISOString());
-  const { isPending: isPendingMoodMutation, mutate: mutateMood } =
-    moodsMutations.useMoodMutation();
-  const onChangeMood = (val: number) => {
-    mutateMood({ rating: new Big(val).times(2).toNumber() });
-  };
 
   useEffect(() => {
     if (!tourCtx || !isSuccessAverageMood) return;
@@ -36,29 +30,13 @@ export const Mood = () => {
   const isShowTodayMood = isSuccessAverageMood && averageMood.today !== null;
   const isShowWeekMood = isSuccessAverageMood && averageMood.rating !== null;
   const isShowMoodTracker = !isShowTodayMood;
-  const isFullMoodTracker = !isShowWeekMood;
 
   return (
     <div className="">
       <Row gutter={[16, 16]}>
         {isShowMoodTracker && (
-          <Col sm={isFullMoodTracker ? 24 : 12} xs={24}>
-            <Card
-              title="Mood Tracker"
-              loading={averageMoodLoading || isPendingMoodMutation}
-              id={tourId}
-            >
-              <Paragraph>How Are You Feeling Today?</Paragraph>
-
-              <Flex justify="center">
-                <Rate
-                  style={{ fontSize: 28, color: "#48a9c5" }}
-                  character={({ index = 0 }) => customIcons[index + 1]}
-                  allowHalf
-                  onChange={onChangeMood}
-                />
-              </Flex>
-            </Card>
+          <Col span={24} id={tourId}>
+            <MoodEstimate />
           </Col>
         )}
 

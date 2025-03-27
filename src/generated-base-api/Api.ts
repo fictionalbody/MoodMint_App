@@ -1,5 +1,6 @@
 /* eslint-disable */
 /* tslint:disable */
+// @ts-nocheck
 /*
  * ---------------------------------------------------------------
  * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
@@ -266,12 +267,13 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    * @secure
    */
   updatePassword = (data: UpdatePasswordDto, params: RequestParams = {}) =>
-    this.request<void, any>({
+    this.request<AuthResponseDto, any>({
       path: `/api/v1.0/auth/update-password`,
       method: "PATCH",
       body: data,
       secure: true,
       type: ContentType.Json,
+      format: "json",
       ...params,
     });
   /**

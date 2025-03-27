@@ -11,7 +11,7 @@
     "preview": "cross-env NODE_ENV=production node server",
     "codegen": "graphql-codegen",
     "codegen:watch": "graphql-codegen -w",
-    "gen": "npx swagger-typescript-api -p http://localhost:3000/api/docs-json -o ./src/generated-base-api -n generated-api.ts --modular --axios"
+    "gen": "npx swagger-typescript-api generate -p http://localhost:3000/api/docs-json -o ./src/generated-base-api -n generated-api.ts --modular --axios"
   },
   "dependencies": {
     "@ant-design/icons": "^5.3.7",

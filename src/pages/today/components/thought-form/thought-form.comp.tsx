@@ -146,13 +146,12 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
         <Form.Item>
           <Flex gap="small" justify="center">
             {onCancel && (
-              <Button size="large" type="text" onClick={onCancel}>
+              <Button type="text" onClick={onCancel}>
                 Cancel
               </Button>
             )}
             <Button
               type="primary"
-              size="large"
               htmlType="submit"
               disabled={loadingThoughtMutation || loadingUpdThoughtMutation}
             >

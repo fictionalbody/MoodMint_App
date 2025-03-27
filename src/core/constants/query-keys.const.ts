@@ -8,4 +8,6 @@ export const QUERY_KEYS = {
   thoughts: "thoughts",
   thoughtMutation: "thoughtMutation",
   thoughtUpdMutation: "thoughtUpdMutation",
+  logout: "logout",
+  changePassword: "changePassword",
 };

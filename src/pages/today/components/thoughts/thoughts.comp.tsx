@@ -126,10 +126,10 @@ export const Thoughts = () => {
             </motion.div>
           </AnimatePresence>
         </Col>
-        <Col span={24} style={{ paddingTop: 18 }}>
+        <Col span={24}>
           <Timeline
             className={classes.timeline}
-            mode="alternate"
+            mode="left"
             items={thoughtsList}
           />
         </Col>
