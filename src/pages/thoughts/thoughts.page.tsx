@@ -4,6 +4,7 @@ import {
   Divider,
   Flex,
   Modal,
+  Skeleton,
   Space,
   Tag,
   Typography,
@@ -60,6 +61,7 @@ export const ThoughtsPage: React.FC = () => {
         </Flex>
       )}
       <Space className={classes.cardList} size="middle" direction="vertical">
+        <Skeleton loading={isFetching} active />
         {allThoughts.map((item) => (
           <Card
             loading={isFetching}
