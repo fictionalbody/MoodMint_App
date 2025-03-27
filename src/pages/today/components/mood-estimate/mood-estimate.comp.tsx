@@ -10,14 +10,17 @@ export const MoodEstimate = () => {
   const classes = useStyles();
   const [moodRate, setMoodRate] = useState(6);
 
-  const { isPending: isPendingMoodMutation, mutate: mutateMood } =
-    moodsMutations.useMoodMutation();
+  const {
+    isSuccess,
+    isPending: isPendingMoodMutation,
+    mutate: mutateMood,
+  } = moodsMutations.useMoodMutation();
 
   const saveMood = () => {
     mutateMood({ rating: moodRate });
   };
   return (
-    <Card>
+    <Card loading={isPendingMoodMutation || isSuccess}>
       <Title level={4}>How are you feeling today?</Title>
 
       <Flex align="center" vertical>
@@ -38,6 +41,7 @@ export const MoodEstimate = () => {
           type="primary"
           onClick={saveMood}
           loading={isPendingMoodMutation}
+          disabled={isPendingMoodMutation || isSuccess}
         >
           Save mood
         </Button>
