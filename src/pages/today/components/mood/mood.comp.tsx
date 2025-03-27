@@ -27,8 +27,8 @@ export const Mood = () => {
     }
   }, [tourCtx, averageMood]);
 
-  const isShowTodayMood = isSuccessAverageMood && averageMood.today !== null;
-  const isShowWeekMood = isSuccessAverageMood && averageMood.rating !== null;
+  const isShowTodayMood = averageMood.today !== null;
+  const isShowWeekMood = averageMood.rating !== null;
   const isShowMoodTracker = isSuccessAverageMood && !isShowTodayMood;
 
   return (
@@ -41,14 +41,13 @@ export const Mood = () => {
         )}
         {isShowTodayMood && (
           <Col span={12}>
-            <Card>
+            <Card loading={averageMoodLoading}>
               <Statistic
                 className={classes.statistic}
                 title="Today's Mood"
                 value={averageMood.today || undefined}
                 prefix="🌟"
                 suffix={`/ ${MAX_RATE_MOOD}`}
-                loading={averageMoodLoading}
               />
             </Card>
           </Col>
@@ -56,7 +55,7 @@ export const Mood = () => {
 
         {isShowWeekMood && (
           <Col span={12}>
-            <Card>
+            <Card loading={averageMoodLoading}>
               <Statistic
                 className={classes.statistic}
                 title="Week's Mood"

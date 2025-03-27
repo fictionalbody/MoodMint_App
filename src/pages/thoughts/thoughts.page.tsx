@@ -23,7 +23,7 @@ export const ThoughtsPage: React.FC = () => {
   const classes = useStyles();
   const [selectedThought, setSelectedThought] = useState<any | null>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } =
     thoughtsQueries.useInfiniteThoughtsQuery({
       baseParams: {
         pageSize: PAGE_SIZE,
@@ -51,7 +51,7 @@ export const ThoughtsPage: React.FC = () => {
       <Divider orientation="center">
         <Title level={3}>💡 Thoughts</Title>
       </Divider>
-      {allThoughts.length === 0 && (
+      {allThoughts.length === 0 && !isFetching && (
         <Flex align="center" vertical>
           <Title level={4} type="secondary">
             No thoughts yet
@@ -62,10 +62,10 @@ export const ThoughtsPage: React.FC = () => {
       <Space className={classes.cardList} size="middle" direction="vertical">
         {allThoughts.map((item) => (
           <Card
+            loading={isFetching}
             key={item.id}
             className={classes.cardListItem}
             onClick={() => {
-              console.log(item);
               setSelectedThought(item);
             }}
           >
