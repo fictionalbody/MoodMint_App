@@ -29,7 +29,7 @@ export const Mood = () => {
 
   const isShowTodayMood = isSuccessAverageMood && averageMood.today !== null;
   const isShowWeekMood = isSuccessAverageMood && averageMood.rating !== null;
-  const isShowMoodTracker = !isShowTodayMood;
+  const isShowMoodTracker = isSuccessAverageMood && !isShowTodayMood;
 
   return (
     <div className="">
@@ -39,7 +39,6 @@ export const Mood = () => {
             <MoodEstimate />
           </Col>
         )}
-
         {isShowTodayMood && (
           <Col span={12}>
             <Card>
