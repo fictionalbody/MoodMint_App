@@ -43,7 +43,7 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
       name="register"
       onFinish={onFinish}
       scrollToFirstError
-      validateTrigger="onFinish"
+      validateTrigger="onSubmit"
       size="small"
     >
       <Form.Item {...registerFormRules.firstName}>

@@ -25,7 +25,6 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
   error,
   defaultValues,
 }) => {
-  console.log("defaultValues", defaultValues);
   const [form] = Form.useForm<TThoughtForm>();
   const title = Form.useWatch("title", form);
   const {
