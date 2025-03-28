@@ -1,18 +1,40 @@
-import { Button, Flex, Form, Input, Typography } from "antd";
+import { Button, Flex, Form, Input, notification } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./login-form.comp.const";
+import { useCallback, useState } from "react";
 
 import { APP_URLS } from "@/configs";
 import { Link } from "react-router-dom";
 import ReactGA from "react-ga4";
+import { ResetPasswordFormModal } from "./components";
 import { TLoginForm } from "./login-form.comp.types";
 import { authMutations } from "@/core/shared/auth";
 
 export const LoginForm = () => {
-  const [form] = Form.useForm();
+  const [isModalOpen, setModalOpen] = useState(false);
+  const [form] = Form.useForm<TLoginForm>();
   const { isPending, mutate } = authMutations.useLoginMutation({
     redirectUrl: APP_URLS.today,
   });
+  const { isPending: isPendingOtp, mutate: mutateOtp } =
+    authMutations.useOtpMutation();
+
+  const handleForgotPass = useCallback(async () => {
+    const values = await form.validateFields(["email"]);
+    mutateOtp(
+      { email: values.email },
+      {
+        onSuccess: () => {
+          setModalOpen(true);
+          notification.success({
+            message: "Check your email",
+            description: "OTP code sent to your email.",
+            placement: "bottomRight",
+          });
+        },
+      }
+    );
+  }, [form]);
 
   const onFinish = async (values: TLoginForm) => {
     const { email, password } = values;
@@ -24,38 +46,53 @@ export const LoginForm = () => {
     mutate({ email, password });
   };
 
+  const userEmail = form.getFieldValue("email");
+
   return (
-    <Form
-      form={form}
-      name="login"
-      initialValues={formDefaultValues}
-      layout="vertical"
-      variant="filled"
-      // size="large"
-      requiredMark={false}
-      onFinish={onFinish}
-      validateTrigger="onFinish"
-    >
-      <Form.Item<TLoginForm> {...loginFormFields.email}>
-        <Input prefix={<UserOutlined />} placeholder="Email" />
-      </Form.Item>
-      <Form.Item<TLoginForm> {...loginFormFields.password}>
-        <Input.Password prefix={<LockOutlined />} placeholder="Password" />
-      </Form.Item>
-      <Form.Item>
-        <Flex gap="middle" justify="flex-end">
-          <Typography.Link href="">Forgot password</Typography.Link>
+    <>
+      <Form
+        form={form}
+        name="login"
+        initialValues={formDefaultValues}
+        layout="vertical"
+        variant="filled"
+        // size="large"
+        requiredMark={false}
+        onFinish={onFinish}
+        validateTrigger="onSubmit"
+      >
+        <Form.Item<TLoginForm> {...loginFormFields.email}>
+          <Input prefix={<UserOutlined />} placeholder="Email" />
+        </Form.Item>
+        <Form.Item<TLoginForm> {...loginFormFields.password}>
+          <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+        </Form.Item>
+        <Form.Item>
+          <Flex gap="middle" justify="flex-end">
+            <Button
+              type="link"
+              onClick={handleForgotPass}
+              loading={isPendingOtp}
+            >
+              Forgot password
+            </Button>
+          </Flex>
+        </Form.Item>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" block disabled={isPending}>
+            Log in
+          </Button>
+        </Form.Item>
+        <Flex gap="middle" justify="center">
+          <Link to={APP_URLS.signup}>Sign up</Link>
+          {/* <Typography.Link href={APP_URLS.signup}>Sign up</Typography.Link> */}
         </Flex>
-      </Form.Item>
-      <Form.Item>
-        <Button type="primary" htmlType="submit" block disabled={isPending}>
-          Log in
-        </Button>
-      </Form.Item>
-      <Flex gap="middle" justify="center">
-        <Link to={APP_URLS.signup}>Sign up</Link>
-        {/* <Typography.Link href={APP_URLS.signup}>Sign up</Typography.Link> */}
-      </Flex>
-    </Form>
+      </Form>
+      <ResetPasswordFormModal
+        open={isModalOpen && userEmail}
+        onCancel={() => setModalOpen(false)}
+        email={userEmail}
+      />
+    </>
   );
 };

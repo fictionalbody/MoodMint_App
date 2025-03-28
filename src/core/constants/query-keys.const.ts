@@ -10,4 +10,6 @@ export const QUERY_KEYS = {
   thoughtUpdMutation: "thoughtUpdMutation",
   logout: "logout",
   changePassword: "changePassword",
+  resetPassword: "resetPassword",
+  otpMutation: "otpMutation",
 };

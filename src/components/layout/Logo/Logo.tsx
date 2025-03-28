@@ -9,12 +9,14 @@ const { Title } = Typography;
 export const Logo: React.FC = () => {
   const classes = useStyles();
   return (
-    <Flex justify="center" align="center" vertical>
+    <Flex className={classes.root} justify="center" align="center" vertical>
       <Link to={APP_URLS.index}>
         <div className={classes.logo_icon}>🐘</div>
       </Link>
       <Link to={APP_URLS.index}>
-        <Title level={4}>MoodPhant</Title>
+        <Title className={classes.logo_title} level={4}>
+          MoodPhant
+        </Title>
       </Link>
     </Flex>
   );
