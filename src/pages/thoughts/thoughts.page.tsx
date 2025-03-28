@@ -61,10 +61,8 @@ export const ThoughtsPage: React.FC = () => {
         </Flex>
       )}
       <Space className={classes.cardList} size="middle" direction="vertical">
-        <Skeleton loading={isFetching} active />
         {allThoughts.map((item) => (
           <Card
-            loading={isFetching}
             key={item.id}
             className={classes.cardListItem}
             onClick={() => {
@@ -79,6 +77,7 @@ export const ThoughtsPage: React.FC = () => {
             </Flex>
           </Card>
         ))}
+        <Skeleton loading={isFetching} active />
       </Space>
 
       <Flex align="center" vertical>
