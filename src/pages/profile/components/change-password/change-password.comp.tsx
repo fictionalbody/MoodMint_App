@@ -1,27 +1,31 @@
-import { Button, Flex, Form, Input } from "antd";
+import { Button, Flex, Form, Input, notification } from "antd";
 import { TChangePasswordForm, TProps } from "./change-password.comp.types";
 
 import { authMutations } from "@/core/shared/auth";
 import { changePasswordFormRules } from "./change-password.comp.const";
-import { useEffect } from "react";
 
-export const ChangePasswordForm: React.FC<TProps> = ({ cbSubmit }) => {
+export const ChangePasswordForm: React.FC<TProps> = () => {
   const [form] = Form.useForm();
-  const { data, isPending, mutate } = authMutations.useChangePasswordMutation();
-
-  useEffect(() => {
-    if (!data) return;
-
-    cbSubmit && cbSubmit();
-  }, [data, cbSubmit]);
+  const { isPending, mutate } = authMutations.useChangePasswordMutation();
 
   const onFinish = async (values: TChangePasswordForm) => {
     const { currentPassword, newPassword } = values;
 
-    mutate({
-      currentPassword,
-      newPassword,
-    });
+    mutate(
+      {
+        currentPassword,
+        newPassword,
+      },
+      {
+        onSuccess: () => {
+          notification.success({
+            message: "Password changed successfully",
+            placement: "bottomRight",
+          });
+          form.resetFields();
+        },
+      }
+    );
   };
 
   return (
@@ -30,9 +34,9 @@ export const ChangePasswordForm: React.FC<TProps> = ({ cbSubmit }) => {
       name="change-password"
       onFinish={onFinish}
       scrollToFirstError
-      validateTrigger="onFinish"
       size="small"
       layout="vertical"
+      validateTrigger="onSubmit"
     >
       <Form.Item {...changePasswordFormRules.currentPassword}>
         <Input.Password />

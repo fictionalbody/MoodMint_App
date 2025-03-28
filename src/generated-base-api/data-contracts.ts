@@ -122,3 +122,13 @@ export interface UpdateThoughtDto {
    */
   appearedAt?: string;
 }
+
+export interface CreateOtpDto {
+  email: string;
+}
+
+export interface VerifyOtpDto {
+  email: string;
+  code: string;
+  newPassword: string;
+}

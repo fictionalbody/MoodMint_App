@@ -6,16 +6,7 @@ export const formDefaultValues: TChangePasswordForm = {
   currentPassword: "",
   newPassword: "",
 };
-export const formItemLayout = {
-  labelCol: {
-    xs: { span: 24 },
-    sm: { span: 8 },
-  },
-  wrapperCol: {
-    xs: { span: 24 },
-    sm: { span: 16 },
-  },
-};
+
 const passwordRules = [
   {
     required: true,
@@ -33,13 +24,10 @@ export const changePasswordFormRules = {
     rules: passwordRules,
     extra:
       "Must be at least 8 characters, and include uppercase, lowercase, number, and special character.",
-    hasFeedback: true,
   },
   newPassword: {
     name: "newPassword",
     label: "New password",
-    dependencies: ["password"],
-    hasFeedback: true,
     validateTrigger: "onBlur",
     rules: passwordRules,
   },

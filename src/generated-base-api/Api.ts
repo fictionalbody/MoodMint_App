@@ -13,6 +13,7 @@
 import {
   AuthResponseDto,
   CreateMoodDto,
+  CreateOtpDto,
   CreateThoughtDto,
   CreateUserDto,
   LoginUserDto,
@@ -25,6 +26,7 @@ import {
   UpdatePasswordDto,
   UpdateThoughtDto,
   UpdateUserDto,
+  VerifyOtpDto,
 } from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
 
@@ -362,6 +364,36 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
       method: "GET",
       secure: true,
       format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Otp
+   * @name CreateOtp
+   * @request POST:/api/v1.0/auth/otp
+   */
+  createOtp = (data: CreateOtpDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/auth/otp`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Otp
+   * @name ResetPassword
+   * @request POST:/api/v1.0/auth/otp/reset-password
+   */
+  resetPassword = (data: VerifyOtpDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/auth/otp/reset-password`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
       ...params,
     });
 }

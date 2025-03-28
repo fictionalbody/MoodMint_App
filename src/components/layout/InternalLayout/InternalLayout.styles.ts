@@ -15,7 +15,6 @@ export const useStyles = createUseStyles((theme) => {
     },
     header: {
       marginBottom: theme.marginLG,
-      padding: theme.paddingSM,
       background: theme.colorBgContainer,
       boxShadow: theme.boxShadowPrimary,
       borderRadius: theme.borderRadiusLG,

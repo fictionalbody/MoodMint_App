@@ -34,7 +34,7 @@ baseAPI.instance.interceptors.response.use(
     if (!originalRequest) return Promise.reject(error);
 
     if (
-      originalRequest.method === "POST" &&
+      // originalRequest.method === "POST" &&
       originalRequest.url?.includes("/auth/")
     )
       return Promise.reject(error);

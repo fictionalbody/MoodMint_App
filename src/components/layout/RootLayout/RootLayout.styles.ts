@@ -1,8 +1,8 @@
-import { createUseStyles } from 'react-jss';
+import { createUseStyles } from "react-jss";
 
 export const useStyles = createUseStyles((theme) => ({
   layoutRoot: {
-    minHeight: '100vh',
+    minHeight: "100vh",
     // display: 'flex',
     // alignItems: 'center',
     // justifyContent: 'center',
