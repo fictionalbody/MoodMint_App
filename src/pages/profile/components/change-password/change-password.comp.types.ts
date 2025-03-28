@@ -3,6 +3,4 @@ export type TChangePasswordForm = {
   newPassword: string;
 };
 
-export type TProps = {
-  cbSubmit?: () => void;
-};
+export type TProps = {};
