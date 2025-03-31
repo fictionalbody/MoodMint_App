@@ -1,5 +1,6 @@
 import "reset-css";
 import "dayjs/locale/uk";
+import "./global.css";
 
 import {
   AntDThemeProvider,
@@ -14,9 +15,7 @@ import ReactGA from "react-ga4";
 import dayjs from "dayjs";
 
 ReactGA.initialize(import.meta.env.VITE_G_ANALITICS);
-
-const browserLocale = navigator.language;
-dayjs.locale(browserLocale);
+dayjs.locale("uk");
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
