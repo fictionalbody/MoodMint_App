@@ -24,6 +24,8 @@ export const useStyles = createUseStyles((theme) => ({
   },
 }));
 
+const LOCAL_STORAGE_KEY = "isCompleatedTour";
+
 export const IntitTourProvider = ({
   children,
 }: {
@@ -37,7 +39,10 @@ export const IntitTourProvider = ({
   useEffect(() => {
     const stepsEntries = Object.entries(stepsMap);
     const allReady = stepsEntries.every(([, val]) => val);
-    if (allReady && tourStatus === "idle") {
+    const localFlag = JSON.parse(
+      localStorage.getItem(LOCAL_STORAGE_KEY) || "false"
+    );
+    if (!localFlag && allReady && tourStatus === "idle") {
       setSteps([
         {
           title: "Welcome!",
@@ -74,14 +79,19 @@ export const IntitTourProvider = ({
     [setStepsMap]
   );
 
-  const open = tourStatus === "ready";
+  const onCloseTour = () => {
+    localStorage.setItem(LOCAL_STORAGE_KEY, "true");
+    setTourStatus("finished");
+  };
 
+  const open = tourStatus === "ready";
   return (
     <IntitTourContext.Provider value={{ addStep }}>
       {children}
       <Tour
         open={open}
-        onClose={() => setTourStatus("finished")}
+        onClose={onCloseTour}
+        onFinish={onCloseTour}
         steps={steps}
         prefixCls={classes.tour}
       />
