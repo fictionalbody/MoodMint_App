@@ -1,5 +1,6 @@
 import { Button, Card, Flex, Slider, Typography } from "antd";
 
+import { EmotionsList } from "../emotions-list";
 import { MOOD_ICONS } from "@/core/constants";
 import { moodsMutations } from "@/core/entities/mood";
 import { useState } from "react";
@@ -9,6 +10,23 @@ const { Title } = Typography;
 export const MoodEstimate = () => {
   const classes = useStyles();
   const [moodRate, setMoodRate] = useState(6);
+  const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
+
+  const toggleEmotion = (id: string) => {
+    const isSelected = selectedEmotions.includes(id);
+    let newSelected;
+
+    if (isSelected) {
+      newSelected = selectedEmotions.filter((item) => item !== id);
+    } else {
+      if (selectedEmotions.length >= 3) {
+        return;
+      }
+      newSelected = [...selectedEmotions, id];
+    }
+
+    setSelectedEmotions(newSelected);
+  };
 
   const {
     isSuccess,
@@ -36,14 +54,21 @@ export const MoodEstimate = () => {
             onChange={(val) => setMoodRate(val)}
           />
         </div>
+        <EmotionsList
+          isDisabled={selectedEmotions.length >= 3}
+          onToggle={toggleEmotion}
+          selected={selectedEmotions}
+        />
         <Button
           className={classes.btn}
           type="primary"
           onClick={saveMood}
           loading={isPendingMoodMutation}
-          disabled={isPendingMoodMutation || isSuccess}
+          disabled={
+            isPendingMoodMutation || isSuccess || !selectedEmotions.length
+          }
         >
-          Save mood
+          Apply
         </Button>
       </Flex>
     </Card>
