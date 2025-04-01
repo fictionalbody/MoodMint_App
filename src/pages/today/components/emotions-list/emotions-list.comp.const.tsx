@@ -1,0 +1,17 @@
+export const EMOJI_MAP: Record<string, string> = {
+  Calm: "🧘‍♂️",
+  Happy: "😄",
+  Energetic: "🏃‍♂️",
+  Frisky: "😋",
+  "Mood swings": "🌪️",
+  Irritated: "😤",
+  Sad: "😢",
+  Anxious: "😰",
+  Depressed: "🥀",
+  "Feeling guilty": "🙇‍♂️",
+  "Obsessive thoughts": "🔁",
+  "Low energy": "😩",
+  Apathetic: "😶",
+  Confused: "🤔",
+  "Very self-critical": "😖",
+};

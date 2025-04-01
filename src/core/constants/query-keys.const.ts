@@ -12,4 +12,5 @@ export const QUERY_KEYS = {
   changePassword: "changePassword",
   resetPassword: "resetPassword",
   otpMutation: "otpMutation",
+  emotionsDict: "emotionsDict",
 };

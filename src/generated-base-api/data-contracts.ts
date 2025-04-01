@@ -132,3 +132,28 @@ export interface VerifyOtpDto {
   code: string;
   newPassword: string;
 }
+
+export interface CreateEmotionDto {
+  emotions: string[];
+}
+
+export interface DictionaryDto {
+  id: string;
+  name: string;
+}
+
+export interface EmotionDto {
+  id: string;
+  userId: string;
+  emotionId: string;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+  emotion_dict: DictionaryDto;
+}
+
+export interface EmotionFindAllDto {
+  emotions: EmotionDto[];
+  total: number;
+}
