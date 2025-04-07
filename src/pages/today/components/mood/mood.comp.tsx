@@ -1,15 +1,18 @@
-import { Card, Col, Row, Statistic } from "antd";
-import { useContext, useEffect } from "react";
+import { Card, Col, Row, Space, Statistic, Typography } from "antd";
+import { useContext, useEffect, useMemo } from "react";
 
+import { EMOJI_MAP } from "@/core/constants";
 import { IntitTourContext } from "../../providers";
 import { MAX_RATE_MOOD } from "./mood.comp.const";
 import { MoodEstimate } from "../mood-estimate";
 import dayjs from "dayjs";
+import { emotionsQueries } from "@/core/entities/emotions";
 import { moodsHooks } from "@/core/entities/mood";
 import { useStyles } from "./mood.comp.styles";
 
 const { useUserAveragePeriodMood } = moodsHooks;
 const tourId = "moodTour";
+const { Text } = Typography;
 
 export const Mood = () => {
   const classes = useStyles();
@@ -19,6 +22,18 @@ export const Mood = () => {
     data: averageMood,
     isSuccess: isSuccessAverageMood,
   } = useUserAveragePeriodMood(dayjs().startOf("week").toISOString());
+
+  const params = useMemo(
+    () => ({ from: dayjs().startOf("day").toISOString() }),
+    []
+  );
+  const {
+    isLoading: emotionsLoading,
+    data: emotions,
+    // isSuccess: isSuccessEmotions,
+  } = emotionsQueries.useEmotionsQuery({
+    params,
+  });
 
   useEffect(() => {
     if (!tourCtx || !isSuccessAverageMood) return;
@@ -64,6 +79,21 @@ export const Mood = () => {
                 suffix={`/ ${MAX_RATE_MOOD}`}
                 loading={averageMoodLoading}
               />
+            </Card>
+          </Col>
+        )}
+        {emotions && (
+          <Col span={24}>
+            <Card loading={emotionsLoading}>
+              <Text type="secondary">Emotions: </Text>
+              <Space wrap>
+                {emotions.emotions.map(
+                  (emotion) =>
+                    `${EMOJI_MAP[emotion.emotion_dict.name]} ${
+                      emotion.emotion_dict.name
+                    }`
+                )}
+              </Space>
             </Card>
           </Col>
         )}

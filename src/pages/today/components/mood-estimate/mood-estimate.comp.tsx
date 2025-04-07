@@ -2,6 +2,7 @@ import { Button, Card, Flex, Slider, Typography } from "antd";
 
 import { EmotionsList } from "../emotions-list";
 import { MOOD_ICONS } from "@/core/constants";
+import { emotionsMutations } from "@/core/entities/emotions";
 import { moodsMutations } from "@/core/entities/mood";
 import { useState } from "react";
 import { useStyles } from "./mood-estimate.comp.styles";
@@ -29,6 +30,12 @@ export const MoodEstimate = () => {
   };
 
   const {
+    isSuccess: isSuccessEmotions,
+    isPending: isPendingEmotions,
+    mutate: mutateEmotions,
+  } = emotionsMutations.useEmotionsMutation();
+
+  const {
     isSuccess,
     isPending: isPendingMoodMutation,
     mutate: mutateMood,
@@ -36,6 +43,7 @@ export const MoodEstimate = () => {
 
   const saveMood = () => {
     mutateMood({ rating: moodRate });
+    mutateEmotions({ emotions: selectedEmotions });
   };
   return (
     <Card loading={isPendingMoodMutation || isSuccess}>
@@ -63,9 +71,12 @@ export const MoodEstimate = () => {
           className={classes.btn}
           type="primary"
           onClick={saveMood}
-          loading={isPendingMoodMutation}
+          loading={isPendingMoodMutation || isPendingEmotions}
           disabled={
-            isPendingMoodMutation || isSuccess || !selectedEmotions.length
+            isPendingMoodMutation ||
+            isSuccess ||
+            isSuccessEmotions ||
+            !selectedEmotions.length
           }
         >
           Apply

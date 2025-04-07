@@ -1,8 +1,9 @@
 import { Space, Tag } from "antd";
 
-import { EMOJI_MAP } from "./emotions-list.comp.const";
+import { EMOJI_MAP } from "@/core/constants";
 import clsx from "clsx";
 import { emotionsQueries } from "@/core/entities/emotions";
+import { useMemo } from "react";
 import { useStyles } from "./emotions-list.comp.styles";
 
 interface Props {
@@ -22,27 +23,26 @@ export const EmotionsList: React.FC<Props> = ({
       data?.map((item) => ({ ...item, emoji: EMOJI_MAP[item.name] })),
   });
 
-  return (
-    <Space wrap>
-      {/*TODO: OPTIMAZE!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/}
-      {emotions?.map(({ id, name, emoji }) => {
-        const isActive = selected.includes(id);
+  const emotionsRender = useMemo(() => {
+    return emotions?.map(({ id, name, emoji }) => {
+      const isActive = selected.includes(id);
 
-        return (
-          <Tag.CheckableTag
-            className={clsx(classes.tag, {
-              [classes.tag_disable]: !isActive && isDisabled,
-            })}
-            key={id}
-            data-id={id}
-            checked={isActive}
-            onChange={() => onToggle(id)}
-          >
-            <span>{emoji}</span>
-            <span>{name}</span>
-          </Tag.CheckableTag>
-        );
-      })}
-    </Space>
-  );
+      return (
+        <Tag.CheckableTag
+          className={clsx(classes.tag, {
+            [classes.tag_disable]: !isActive && isDisabled,
+          })}
+          key={id}
+          data-id={id}
+          checked={isActive}
+          onChange={() => onToggle(id)}
+        >
+          <span>{emoji}</span>
+          <span>{name}</span>
+        </Tag.CheckableTag>
+      );
+    });
+  }, [emotions, selected]);
+
+  return <Space wrap>{emotionsRender}</Space>;
 };
