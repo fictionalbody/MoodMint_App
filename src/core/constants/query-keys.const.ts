@@ -15,4 +15,7 @@ export const QUERY_KEYS = {
   emotionsDict: "emotionsDict",
   emotionsMutation: "emotionsMutation",
   emotions: "emotions",
+  feelingsDict: "feelingsDict",
+  feelingsMutation: "feelingsMutation",
+  feelings: "feelings",
 };

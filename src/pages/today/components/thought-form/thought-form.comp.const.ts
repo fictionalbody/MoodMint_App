@@ -1,6 +1,6 @@
 import { formsTypes } from "@/core/shared/forms";
 import { TThoughtForm } from "./thought-form.comp.types";
-
+export const MAX_LENGTH_CONTENT = 1000;
 export const loginFormFields = {
   id: {
     name: "id",
@@ -36,10 +36,6 @@ export const loginFormFields = {
   // },
   content: {
     name: "content",
-    rules: [
-      {
-        required: true,
-      },
-    ],
+    rules: [{ required: true, message: "Please enter content" }],
   },
 } as const satisfies formsTypes.TFormFields<keyof TThoughtForm>;

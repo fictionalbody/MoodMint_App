@@ -1,4 +1,4 @@
-export const EMOJI_MAP: Record<string, string> = {
+export const EMOJI_EMOTIONS_MAP: Record<string, string> = {
   Calm: "🧘‍♂️",
   Happy: "😄",
   Energetic: "🏃‍♂️",
