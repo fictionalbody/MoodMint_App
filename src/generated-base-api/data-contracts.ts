@@ -157,3 +157,23 @@ export interface EmotionFindAllDto {
   emotions: EmotionDto[];
   total: number;
 }
+
+export interface CreateFeelingsDto {
+  feelings: string[];
+}
+
+export interface FeelingDto {
+  id: string;
+  userId: string;
+  feelingId: string;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+  feeling_dict: DictionaryDto;
+}
+
+export interface FeelingFindAllDto {
+  feelings: FeelingDto[];
+  total: number;
+}

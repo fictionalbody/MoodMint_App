@@ -13,6 +13,7 @@
 import {
   AuthResponseDto,
   CreateEmotionDto,
+  CreateFeelingsDto,
   CreateMoodDto,
   CreateOtpDto,
   CreateThoughtDto,
@@ -20,6 +21,8 @@ import {
   DictionaryDto,
   EmotionDto,
   EmotionFindAllDto,
+  FeelingDto,
+  FeelingFindAllDto,
   LoginUserDto,
   MoodDto,
   MoodFindAllDto,
@@ -379,7 +382,7 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    * @secure
    */
   createEmotions = (data: CreateEmotionDto, params: RequestParams = {}) =>
-    this.request<EmotionDto, any>({
+    this.request<EmotionDto[], any>({
       path: `/api/v1.0/emotions`,
       method: "POST",
       body: data,
@@ -436,6 +439,76 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
     this.request<DictionaryDto[], any>({
       path: `/api/v1.0/dictionaries/emotions`,
       method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Dictionaries
+   * @name GetFeelingsDict
+   * @request GET:/api/v1.0/dictionaries/feelings
+   * @secure
+   */
+  getFeelingsDict = (params: RequestParams = {}) =>
+    this.request<DictionaryDto[], any>({
+      path: `/api/v1.0/dictionaries/feelings`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Feelings
+   * @name CreateFeelings
+   * @request POST:/api/v1.0/feelings
+   * @secure
+   */
+  createFeelings = (data: CreateFeelingsDto, params: RequestParams = {}) =>
+    this.request<FeelingDto[], any>({
+      path: `/api/v1.0/feelings`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Feelings
+   * @name GetAllFeelings
+   * @request GET:/api/v1.0/feelings
+   * @secure
+   */
+  getAllFeelings = (
+    query?: {
+      /** Page number to retrieve (starts from 1) */
+      page?: number;
+      /**
+       * Number of records per page (max 50)
+       * @max 50
+       */
+      pageSize?: number;
+      /** Field name to sort by (e.g. "createdAt") */
+      sortBy?: string;
+      /** Sorting direction: ASC (ascending) or DESC (descending) */
+      sortOrder?: "ASC" | "DESC";
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
+      from?: string;
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
+      to?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<FeelingFindAllDto, any>({
+      path: `/api/v1.0/feelings`,
+      method: "GET",
+      query: query,
       secure: true,
       format: "json",
       ...params,

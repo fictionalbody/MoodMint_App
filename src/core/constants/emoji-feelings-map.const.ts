@@ -1,0 +1,17 @@
+export const EMOJI_FEELINGS_MAP: Record<string, string> = {
+  "Clenched jaw": "😬",
+  "Tense shoulders": "💪",
+  "Racing heartbeat": "❤️‍🔥",
+  "Lump in throat": "😶‍🌫️",
+  "Butterflies in stomach": "🦋",
+  "Warmth in chest": "🧡",
+  "Flushed face": "🥵",
+  "Deep breathing": "🌬️",
+  Weakness: "🫠",
+  Sleepiness: "😪",
+  Shivering: "🥶",
+  Smile: "🙂",
+  "Lightness in body": "🕊️",
+  "Warm hands": "🔥",
+  "Muscle pain": "🤕",
+};

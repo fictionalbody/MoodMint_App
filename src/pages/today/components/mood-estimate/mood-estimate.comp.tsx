@@ -1,8 +1,10 @@
-import { Button, Card, Flex, Slider, Typography } from "antd";
+import { Button, Card, Flex, Slider, Space, Typography } from "antd";
+import { useEmotionsList, useFeelingsList } from "./hooks";
 
-import { EmotionsList } from "../emotions-list";
 import { MOOD_ICONS } from "@/core/constants";
+import { TagsList } from "@/components";
 import { emotionsMutations } from "@/core/entities/emotions";
+import { feelingsMutations } from "@/core/entities/feelings";
 import { moodsMutations } from "@/core/entities/mood";
 import { useState } from "react";
 import { useStyles } from "./mood-estimate.comp.styles";
@@ -11,23 +13,8 @@ const { Title } = Typography;
 export const MoodEstimate = () => {
   const classes = useStyles();
   const [moodRate, setMoodRate] = useState(6);
-  const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
-
-  const toggleEmotion = (id: string) => {
-    const isSelected = selectedEmotions.includes(id);
-    let newSelected;
-
-    if (isSelected) {
-      newSelected = selectedEmotions.filter((item) => item !== id);
-    } else {
-      if (selectedEmotions.length >= 3) {
-        return;
-      }
-      newSelected = [...selectedEmotions, id];
-    }
-
-    setSelectedEmotions(newSelected);
-  };
+  const { feelings, selectedFeelings, toggleFeeling } = useFeelingsList();
+  const { emotions, selectedEmotions, toggleEmotion } = useEmotionsList();
 
   const {
     isSuccess: isSuccessEmotions,
@@ -36,18 +23,31 @@ export const MoodEstimate = () => {
   } = emotionsMutations.useEmotionsMutation();
 
   const {
+    isSuccess: isSuccessFeelings,
+    isPending: isPendingFeelings,
+    mutate: mutateFeelings,
+  } = feelingsMutations.useFeelingsMutation();
+
+  const {
     isSuccess,
     isPending: isPendingMoodMutation,
     mutate: mutateMood,
   } = moodsMutations.useMoodMutation();
 
   const saveMood = () => {
-    mutateMood({ rating: moodRate });
-    mutateEmotions({ emotions: selectedEmotions });
+    mutateMood(
+      { rating: moodRate },
+      {
+        onSuccess: () => {
+          mutateEmotions({ emotions: selectedEmotions });
+          mutateFeelings({ feelings: selectedFeelings });
+        },
+      }
+    );
   };
   return (
     <Card loading={isPendingMoodMutation || isSuccess}>
-      <Title level={4}>How are you feeling today?</Title>
+      <Title level={4}>What's your mood like today?</Title>
 
       <Flex align="center" vertical>
         <div className={classes.iconMood}>{MOOD_ICONS[moodRate]}</div>
@@ -62,21 +62,45 @@ export const MoodEstimate = () => {
             onChange={(val) => setMoodRate(val)}
           />
         </div>
-        <EmotionsList
-          isDisabled={selectedEmotions.length >= 3}
-          onToggle={toggleEmotion}
-          selected={selectedEmotions}
-        />
+        <Space direction="vertical" size="middle">
+          {emotions && (
+            <div>
+              <Title level={5}>Emotions</Title>
+              <TagsList
+                data={emotions}
+                isDisabled={selectedEmotions.length >= 3}
+                onToggle={toggleEmotion}
+                selected={selectedEmotions}
+              />
+            </div>
+          )}
+          {feelings && (
+            <div>
+              <Title level={5}>Feelings</Title>
+              <TagsList
+                data={feelings}
+                isDisabled={selectedFeelings.length >= 3}
+                onToggle={toggleFeeling}
+                selected={selectedFeelings}
+              />
+            </div>
+          )}
+        </Space>
+
         <Button
           className={classes.btn}
           type="primary"
           onClick={saveMood}
-          loading={isPendingMoodMutation || isPendingEmotions}
+          loading={
+            isPendingMoodMutation || isPendingEmotions || isPendingFeelings
+          }
           disabled={
             isPendingMoodMutation ||
             isSuccess ||
             isSuccessEmotions ||
-            !selectedEmotions.length
+            !selectedEmotions.length ||
+            isSuccessFeelings ||
+            !selectedFeelings.length
           }
         >
           Apply

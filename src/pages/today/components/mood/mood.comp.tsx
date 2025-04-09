@@ -1,12 +1,13 @@
 import { Card, Col, Row, Space, Statistic, Typography } from "antd";
+import { EMOJI_EMOTIONS_MAP, EMOJI_FEELINGS_MAP } from "@/core/constants";
 import { useContext, useEffect, useMemo } from "react";
 
-import { EMOJI_MAP } from "@/core/constants";
 import { IntitTourContext } from "../../providers";
 import { MAX_RATE_MOOD } from "./mood.comp.const";
 import { MoodEstimate } from "../mood-estimate";
 import dayjs from "dayjs";
 import { emotionsQueries } from "@/core/entities/emotions";
+import { feelingsQueries } from "@/core/entities/feelings";
 import { moodsHooks } from "@/core/entities/mood";
 import { useStyles } from "./mood.comp.styles";
 
@@ -32,6 +33,13 @@ export const Mood = () => {
     data: emotions,
     // isSuccess: isSuccessEmotions,
   } = emotionsQueries.useEmotionsQuery({
+    params,
+  });
+  const {
+    isLoading: feelingsLoading,
+    data: feelings,
+    // isSuccess: isSuccessEmotions,
+  } = feelingsQueries.useFeelingsQuery({
     params,
   });
 
@@ -82,15 +90,30 @@ export const Mood = () => {
             </Card>
           </Col>
         )}
-        {emotions && (
+        {!!emotions?.emotions.length && (
           <Col span={24}>
             <Card loading={emotionsLoading}>
               <Text type="secondary">Emotions: </Text>
               <Space wrap>
                 {emotions.emotions.map(
                   (emotion) =>
-                    `${EMOJI_MAP[emotion.emotion_dict.name]} ${
+                    `${EMOJI_EMOTIONS_MAP[emotion.emotion_dict.name] || ""} ${
                       emotion.emotion_dict.name
+                    }`
+                )}
+              </Space>
+            </Card>
+          </Col>
+        )}
+        {!!feelings?.feelings.length && (
+          <Col span={24}>
+            <Card loading={feelingsLoading}>
+              <Text type="secondary">Feelings: </Text>
+              <Space wrap>
+                {feelings.feelings.map(
+                  (feelings) =>
+                    `${EMOJI_FEELINGS_MAP[feelings.feeling_dict.name] || ""} ${
+                      feelings.feeling_dict.name
                     }`
                 )}
               </Space>

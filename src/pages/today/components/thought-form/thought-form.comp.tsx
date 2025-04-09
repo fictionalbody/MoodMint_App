@@ -7,12 +7,12 @@ import {
   Typography,
   message,
 } from "antd";
+import { EditorFormItem, EditorMdAntFormItem } from "@/components";
+import { MAX_LENGTH_CONTENT, loginFormFields } from "./thought-form.comp.const";
 import { TThoughtForm, TThoughtFormProps } from "./thought-form.comp.types";
 
-import { EditorMdAntFormItem } from "@/components";
 import { dateFormats } from "@/configs";
 import dayjs from "dayjs";
-import { loginFormFields } from "./thought-form.comp.const";
 import { thoughtsMutations } from "@/core/entities/thoughts";
 import { useEffect } from "react";
 
@@ -134,9 +134,10 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
           </Form.Item> */}
         </Flex>
 
-        <Form.Item<TThoughtForm> {...loginFormFields.content}>
-          <EditorMdAntFormItem />
-        </Form.Item>
+        <EditorFormItem
+          maxLength={MAX_LENGTH_CONTENT}
+          {...loginFormFields.content}
+        />
         {error && (
           <Form.Item>
             <Text type="danger">{error}</Text>
