@@ -3,6 +3,7 @@ const primaryColorHEX = "#48a9c5",
 
 export const themeAntD = {
   token: {
+    fontFamily: "Montserrat, sans-serif",
     // colorPrimary: '#8bc34a',
     // colorPrimary: '#4caf50',
     // colorPrimary: '#00bfa5',
@@ -14,6 +15,7 @@ export const themeAntD = {
     // colorSplit: 'red',
     // boxShadowPrimary: 'rgba(72, 169, 197, 0.2) 0px 8px 24px;',
     boxShadowPrimary: `rgba(${primaryColorRGB}, 0.2) 0px 2px 8px 0px`,
+    colorLink: "#2563eb",
   },
   components: {
     Form: {
