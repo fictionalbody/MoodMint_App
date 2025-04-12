@@ -26,7 +26,13 @@ export const getUser = () => {
   return payload;
 };
 
-export const decodeToken = (token: string) => jwtDecode<Payload>(token) || null;
+export const decodeToken = (token: string) => {
+  try {
+    return jwtDecode<Payload>(token);
+  } catch {
+    return null;
+  }
+};
 
 export const getToken = () => localStorage.getItem(LOCAL_STORAGE_TOKEN_KEY);
 export const setToken = (token: string) =>
