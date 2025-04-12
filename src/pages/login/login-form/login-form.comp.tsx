@@ -1,4 +1,4 @@
-import { Button, Flex, Form, Input, notification } from "antd";
+import { Button, Divider, Flex, Form, Input, notification } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./login-form.comp.const";
 import { useCallback, useState } from "react";
@@ -9,6 +9,12 @@ import ReactGA from "react-ga4";
 import { ResetPasswordFormModal } from "./components";
 import { TLoginForm } from "./login-form.comp.types";
 import { authMutations } from "@/core/shared/auth";
+
+const redirectURL =
+  import.meta.env.VITE_API_URL +
+  "api/v1.0/auth/oauth/google/init?redirect_uri=" +
+  document.location.origin +
+  APP_URLS.today;
 
 export const LoginForm = () => {
   const [isModalOpen, setModalOpen] = useState(false);
@@ -83,6 +89,19 @@ export const LoginForm = () => {
             Log in
           </Button>
         </Form.Item>
+        <Divider plain>or continue with</Divider>
+
+        <Form.Item>
+          <Button type="default" href={redirectURL} block>
+            <img
+              src="https://developers.google.com/identity/images/g-logo.png"
+              alt="Google logo"
+              style={{ width: 18, height: 18 }}
+            />
+            Sign in with Google
+          </Button>
+        </Form.Item>
+
         <Flex gap="middle" justify="center">
           <Link to={APP_URLS.signup}>Sign up</Link>
           {/* <Typography.Link href={APP_URLS.signup}>Sign up</Typography.Link> */}

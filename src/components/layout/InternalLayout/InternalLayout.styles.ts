@@ -11,7 +11,19 @@ export const useStyles = createUseStyles((theme) => {
         right: theme.paddingLG,
         bottom: 100,
       },
-      margin: [0, "auto"],
+      margin: "0 auto",
+      background: "#f5f5f5",
+      borderRadius: theme.borderRadiusLG,
+      [`@media (max-width: ${theme.screenMD}px)`]: {
+        margin: [0, "auto"],
+        borderRadius: 0,
+        padding: {
+          top: theme.paddingMD,
+          left: theme.paddingSM,
+          right: theme.paddingSM,
+          bottom: 100,
+        },
+      },
     },
     header: {
       marginBottom: theme.marginLG,
