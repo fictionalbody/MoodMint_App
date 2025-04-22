@@ -51,6 +51,7 @@
     "reset-css": "^5.0.2",
     "sirv": "^2.0.4",
     "sort-by": "^1.2.0",
+    "workbox-precaching": "^7.3.0",
     "workbox-window": "^7.3.0",
     "zod": "^3.24.2"
   },
