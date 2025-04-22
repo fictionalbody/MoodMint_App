@@ -17,7 +17,6 @@ import {
   CreateMoodDto,
   CreateOtpDto,
   CreateThoughtDto,
-  CreateUserDto,
   DictionaryDto,
   EmotionDto,
   EmotionFindAllDto,
@@ -26,6 +25,7 @@ import {
   LoginUserDto,
   MoodDto,
   MoodFindAllDto,
+  PushSubscriptionDto,
   RefreshResponseDto,
   RegisterUserDto,
   ThoughtDto,
@@ -38,23 +38,6 @@ import {
 import { ContentType, HttpClient, RequestParams } from "./http-client";
 
 export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
-  /**
-   * No description
-   *
-   * @tags Users
-   * @name CreateUser
-   * @request POST:/api/v1.0/users
-   * @secure
-   */
-  createUser = (data: CreateUserDto, params: RequestParams = {}) =>
-    this.request<void, any>({
-      path: `/api/v1.0/users`,
-      method: "POST",
-      body: data,
-      secure: true,
-      type: ContentType.Json,
-      ...params,
-    });
   /**
    * No description
    *
@@ -253,6 +236,71 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
       secure: true,
       type: ContentType.Json,
       format: "json",
+      ...params,
+    });
+  /**
+   * @description Stores the frontend redirect URI in a secure cookie and initiates Google OAuth login flow.
+   *
+   * @tags OAuth
+   * @name OAuthControllerGoogleInit
+   * @summary Initialize Google OAuth
+   * @request GET:/api/v1.0/auth/oauth/google/init
+   */
+  oAuthControllerGoogleInit = (
+    query: {
+      redirect_uri: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<any, void>({
+      path: `/api/v1.0/auth/oauth/google/init`,
+      method: "GET",
+      query: query,
+      ...params,
+    });
+  /**
+   * @description Intermediate endpoint that triggers the Google OAuth authentication flow using Passport strategy.
+   *
+   * @tags OAuth
+   * @name OAuthControllerGoogleLogin
+   * @summary Redirect to Google OAuth
+   * @request GET:/api/v1.0/auth/oauth/google
+   */
+  oAuthControllerGoogleLogin = (params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/auth/oauth/google`,
+      method: "GET",
+      ...params,
+    });
+  /**
+   * @description Handles the OAuth callback from Google, issues access and refresh tokens, stores refresh token in a cookie, and redirects the user back to the frontend.
+   *
+   * @tags OAuth
+   * @name OAuthControllerGoogleCallback
+   * @summary Google OAuth Callback
+   * @request GET:/api/v1.0/auth/oauth/google/callback
+   */
+  oAuthControllerGoogleCallback = (params: RequestParams = {}) =>
+    this.request<any, void>({
+      path: `/api/v1.0/auth/oauth/google/callback`,
+      method: "GET",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Push
+   * @name PushSubscribe
+   * @request POST:/api/v1.0/notification/push/subscribe
+   * @secure
+   */
+  pushSubscribe = (data: PushSubscriptionDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/notification/push/subscribe`,
+      method: "POST",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
       ...params,
     });
   /**

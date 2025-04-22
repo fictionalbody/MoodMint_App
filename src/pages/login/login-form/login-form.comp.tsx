@@ -90,7 +90,7 @@ export const LoginForm = () => {
           </Button>
         </Form.Item>
         <Divider plain>or continue with</Divider>
-
+        //TODO: ADD CLEAR STORE
         <Form.Item>
           <Button type="default" href={redirectURL} block>
             <img
@@ -101,7 +101,6 @@ export const LoginForm = () => {
             Sign in with Google
           </Button>
         </Form.Item>
-
         <Flex gap="middle" justify="center">
           <Link to={APP_URLS.signup}>Sign up</Link>
           {/* <Typography.Link href={APP_URLS.signup}>Sign up</Typography.Link> */}

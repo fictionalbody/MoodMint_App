@@ -10,14 +10,6 @@
  * ---------------------------------------------------------------
  */
 
-export interface CreateUserDto {
-  firstName: string;
-  lastName: string;
-  password: string;
-  email: string;
-  role: "admin" | "user" | "user_premium" | "guest";
-}
-
 export interface UpdateUserDto {
   firstName?: string;
   lastName?: string;
@@ -84,6 +76,13 @@ export interface RefreshResponseDto {
 export interface UpdatePasswordDto {
   currentPassword: string;
   newPassword: string;
+}
+
+export interface PushSubscriptionDto {
+  endpoint: string;
+  expirationTime?: number;
+  /** @example {"p256dh":"string","auth":"string"} */
+  keys: object;
 }
 
 export interface CreateThoughtDto {
