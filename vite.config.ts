@@ -17,7 +17,7 @@ export default defineConfig({
     VitePWA({
       // injectRegister: "auto",
       strategies: "injectManifest",
-      srcDir: "public",
+      srcDir: "src",
       filename: "sw.js",
       registerType: "autoUpdate",
       devOptions: {
