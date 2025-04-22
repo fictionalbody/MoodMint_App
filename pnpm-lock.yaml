@@ -119,6 +119,9 @@ importers:
       sort-by:
         specifier: ^1.2.0
         version: 1.2.0
+      workbox-precaching:
+        specifier: ^7.3.0
+        version: 7.3.0
       workbox-window:
         specifier: ^7.3.0
         version: 7.3.0
