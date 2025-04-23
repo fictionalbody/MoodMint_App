@@ -65,27 +65,19 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
       </Form.Item>
 
       <Form.Item {...registerFormRules.agreement} {...tailFormItemLayout}>
-        <Checkbox />
-        <Typography.Text>
-          {" "}
-          I have read and accept the{" "}
-          <Typography.Link
-            href="/MoodPhant_User_Agreement.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            User Agreement
-          </Typography.Link>{" "}
-          and{" "}
-          <Typography.Link
-            href="/MoodPhant_Privacy_Policy.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Privacy Policy
-          </Typography.Link>
-          .
-        </Typography.Text>
+        <Checkbox>
+          <Typography.Text>
+            {" "}
+            I have read and accept the{" "}
+            <Typography.Link
+              href="/MoodPhant_Agreement_and_Privacy_Policy.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              User Agreement.
+            </Typography.Link>
+          </Typography.Text>
+        </Checkbox>
       </Form.Item>
 
       <Form.Item {...tailFormItemLayout}>

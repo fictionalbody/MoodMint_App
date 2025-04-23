@@ -14,7 +14,7 @@ export const EmailConfirmationPage: React.FC = () => {
 
   useEffect(() => {
     if (!data) return;
-    return navigate(APP_URLS.today);
+    navigate(APP_URLS.today);
   }, [data]);
 
   useEffect(() => {
