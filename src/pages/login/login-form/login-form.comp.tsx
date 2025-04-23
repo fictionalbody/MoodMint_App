@@ -12,7 +12,7 @@ import { authMutations } from "@/core/shared/auth";
 
 const redirectURL =
   import.meta.env.VITE_API_URL +
-  "api/v1.0/auth/oauth/google/init?redirect_uri=" +
+  "/api/v1.0/auth/oauth/google/init?redirect_uri=" +
   document.location.origin +
   APP_URLS.today;
 
@@ -90,7 +90,7 @@ export const LoginForm = () => {
           </Button>
         </Form.Item>
         <Divider plain>or continue with</Divider>
-        //TODO: ADD CLEAR STORE
+        {/*TODO: ADD CLEAR STORE*/}
         <Form.Item>
           <Button type="default" href={redirectURL} block>
             <img
