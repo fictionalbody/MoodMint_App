@@ -18,7 +18,6 @@ export const SuccessSignup: React.FC<TProps> = ({ email }) => {
         If you don't see the email, check your spam folder or try resending the
         confirmation email.
       </Paragraph>
-      `
     </>
   );
 };

@@ -64,6 +64,12 @@ async function getOrCreateSubscription(
       return { subscription: existingSub, newlyCreated: false };
     }
 
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      console.warn("Push notification permission not granted.");
+      return null;
+    }
+
     const newSub = await serviceWorkerReg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(PUBLIC_VAPID_KEY),
