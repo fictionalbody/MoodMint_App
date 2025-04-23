@@ -1,14 +1,17 @@
+import { BellFilled, BellOutlined } from "@ant-design/icons";
 import { Button, Divider, Flex, Typography } from "antd";
+import React, { useEffect, useState } from "react";
 
 import { APP_URLS } from "@/configs";
 import { ChangePasswordForm } from "./components";
 import { authMutations } from "@/core/shared/auth";
-import { useEffect } from "react";
+import { baseAPI } from "@/core/api";
 import { useNavigate } from "react-router-dom";
 
 const { Title } = Typography;
 
 export const ProfilePage: React.FC = () => {
+  const [isSubscribed, setIsSubscribed] = useState(false);
   const navigate = useNavigate();
   const { isSuccess: logoutIsSuccess, mutate: logoutMutation } =
     authMutations.useLogoutMutation();
@@ -16,8 +19,65 @@ export const ProfilePage: React.FC = () => {
   useEffect(() => {
     logoutIsSuccess && navigate(APP_URLS.login);
   }, [logoutIsSuccess]);
+
+  useEffect(() => {
+    checkSubscriptionStatus();
+  }, []);
+
+  const checkSubscriptionStatus = async () => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    setIsSubscribed(!!sub);
+  };
+
+  const toggleNotificationSubscription = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const existing = await reg.pushManager.getSubscription();
+
+    if (existing) {
+      await existing.unsubscribe();
+      setIsSubscribed(false);
+    } else {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        return console.warn("Permission not granted");
+      }
+
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(
+          import.meta.env.VITE_VAPID_KEY!
+        ),
+      });
+
+      setIsSubscribed(true);
+
+      try {
+        await baseAPI.pushSubscribe({
+          endpoint: sub.endpoint,
+          expirationTime: sub.expirationTime || undefined,
+          keys: sub.toJSON().keys!,
+        });
+      } catch (err) {
+        console.warn("Subscribing on server failed", err);
+      }
+    }
+  };
+
   return (
     <div>
+      <Divider orientation="center">
+        <Title level={4}>Notifications</Title>
+      </Divider>
+      <Flex justify="center" gap={16}>
+        <Button
+          icon={isSubscribed ? <BellFilled /> : <BellOutlined />}
+          onClick={toggleNotificationSubscription}
+        >
+          {isSubscribed ? "Disable Notifications" : "Enable Notifications"}
+        </Button>
+      </Flex>
       <Divider orientation="center">
         <Title level={4}>Change password</Title>
       </Divider>
@@ -25,11 +85,18 @@ export const ProfilePage: React.FC = () => {
       <Divider orientation="center">
         <Title level={4}>Session</Title>
       </Divider>
-      <Flex justify="center">
-        <Button onClick={() => logoutMutation()} color="danger" variant="solid">
+      <Flex justify="center" gap={16}>
+        <Button onClick={() => logoutMutation()} danger>
           Logout
         </Button>
       </Flex>
     </div>
   );
 };
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  return new Uint8Array([...rawData].map((char) => char.charCodeAt(0)));
+}

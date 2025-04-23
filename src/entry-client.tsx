@@ -7,7 +7,6 @@ import {
   AppQueryProvider,
   AppRouterProvider,
   AppThemeProvider,
-  ServiceWorkerProvider,
 } from "./providers";
 
 import React from "react";
@@ -19,17 +18,17 @@ ReactGA.initialize(import.meta.env.VITE_G_ANALITICS);
 dayjs.locale("uk");
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <ServiceWorkerProvider>
-    <React.StrictMode>
-      <AppQueryProvider>
-        <AntDThemeProvider>
-          <AppThemeProvider>
-            <AppRouterProvider />
-          </AppThemeProvider>
-        </AntDThemeProvider>
-      </AppQueryProvider>
-    </React.StrictMode>
-  </ServiceWorkerProvider>
+  // <ServiceWorkerProvider>
+  <React.StrictMode>
+    <AppQueryProvider>
+      <AntDThemeProvider>
+        <AppThemeProvider>
+          <AppRouterProvider />
+        </AppThemeProvider>
+      </AntDThemeProvider>
+    </AppQueryProvider>
+  </React.StrictMode>
+  // </ServiceWorkerProvider>
 );
 // ReactDOM.hydrateRoot(
 //   document.getElementById('root') as HTMLElement,
