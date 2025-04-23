@@ -106,7 +106,7 @@ export const registerFormRules = {
 export const formItemLayout = {
   labelCol: {
     xs: { span: 24 },
-    sm: { span: 8 },
+    sm: { span: 10 },
   },
   wrapperCol: {
     xs: { span: 24 },
