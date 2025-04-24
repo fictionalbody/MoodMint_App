@@ -2,11 +2,11 @@ import {
   Button,
   Flex,
   Form,
+  Progress,
   Radio,
   Result,
   Space,
   Spin,
-  Steps,
   Typography,
 } from "antd";
 import { Link, useParams } from "react-router-dom";
@@ -17,8 +17,7 @@ import { SolutionOutlined } from "@ant-design/icons";
 import { useAssessmentById } from "../hooks/assessment-by-id.hook";
 import { useStyles } from "./assessment.page.styles";
 
-const { Step } = Steps;
-const { Title } = Typography;
+const { Title, Text } = Typography;
 const ANSWER_ITEM = {
   name: "answer",
   rules: [{ required: true, message: "Please select an option!" }],
@@ -88,11 +87,18 @@ export const AssessmentPage: React.FC = () => {
         <Title level={4} style={{ textAlign: "center" }}>
           {assessment.title}
         </Title>
-        <Steps current={currentStep} size="small">
-          {assessment.questions.map((_, index) => (
-            <Step key={index} />
-          ))}
-        </Steps>
+        <Flex vertical align="center" gap="small">
+          <Text type="secondary">
+            Question {currentStep + 1} of {assessment.questions.length}
+          </Text>
+          <Progress
+            percent={Math.round(
+              (currentStep / assessment.questions.length) * 100
+            )}
+            showInfo={false}
+            size={"small"}
+          />
+        </Flex>
         <div>
           <Space direction="vertical">
             <h2>{currentQuestion.text}</h2>

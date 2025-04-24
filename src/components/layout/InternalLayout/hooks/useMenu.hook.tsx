@@ -15,17 +15,17 @@ const items = [
   //   icon: <HomeOutlined />,
   //   label: `Home`,
   // },
-
-  {
-    key: APP_URLS.today,
-    icon: <BookOutlined />,
-    label: `Today`,
-  },
   {
     key: APP_URLS.assessments,
     icon: <BarChartOutlined />,
     label: `Quiz`,
   },
+  {
+    key: APP_URLS.today,
+    icon: <BookOutlined />,
+    label: `Today`,
+  },
+
   {
     key: APP_URLS.profile,
     icon: <UserOutlined />,
