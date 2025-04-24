@@ -36,6 +36,9 @@ export const themeAntD = {
       textTextColor: primaryColorHEX,
       textTextHoverColor: primaryColorHEX,
     },
+    Progress: {
+      defaultColor: primaryColorHEX,
+    },
   },
 };
 

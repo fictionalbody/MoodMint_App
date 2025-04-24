@@ -24,8 +24,9 @@ export const AssessmentsPage: React.FC = () => {
                     alt={assessment.title}
                     src={assessment.thumbnail}
                     style={{
-                      height: 270,
+                      height: 300,
                       objectFit: "cover",
+                      objectPosition: "top",
                     }}
                   />
                 }
