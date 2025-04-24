@@ -1,4 +1,4 @@
-import { Button, Divider, Flex, Form, Input, notification } from "antd";
+import { Alert, Button, Divider, Flex, Form, Input, notification } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./login-form.comp.const";
 import { useCallback, useState } from "react";
@@ -9,14 +9,18 @@ import ReactGA from "react-ga4";
 import { ResetPasswordFormModal } from "./components";
 import { TLoginForm } from "./login-form.comp.types";
 import { authMutations } from "@/core/shared/auth";
+import { generalHooks } from "@/core/shared/general";
 
 const redirectURL =
   import.meta.env.VITE_API_URL +
   "/api/v1.0/auth/oauth/google/init?redirect_uri=" +
   document.location.origin +
   APP_URLS.today;
+const { useInAppBrowser } = generalHooks;
 
 export const LoginForm = () => {
+  const { isInAppBrowser, browser } = useInAppBrowser();
+  console.log(isInAppBrowser, browser);
   const [isModalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm<TLoginForm>();
   const { isPending, mutate } = authMutations.useLoginMutation({
@@ -92,14 +96,31 @@ export const LoginForm = () => {
         <Divider plain>or continue with</Divider>
         {/*TODO: ADD CLEAR STORE*/}
         <Form.Item>
-          <Button type="default" href={redirectURL} block>
-            <img
-              src="https://developers.google.com/identity/images/g-logo.png"
-              alt="Google logo"
-              style={{ width: 18, height: 18 }}
+          {isInAppBrowser ? (
+            <Alert
+              type="warning"
+              showIcon
+              message="Limited functionality"
+              description={
+                <>
+                  It looks like you’re using an in-app browser (
+                  <strong>{browser}</strong>). For the best experience, please
+                  open this page in your default browser such as Safari or
+                  Chrome.
+                </>
+              }
+              style={{ marginBottom: 16 }}
             />
-            Sign in with Google
-          </Button>
+          ) : (
+            <Button type="default" href={redirectURL} block>
+              <img
+                src="https://developers.google.com/identity/images/g-logo.png"
+                alt="Google logo"
+                style={{ width: 18, height: 18 }}
+              />
+              Sign in with Google
+            </Button>
+          )}
         </Form.Item>
         <Flex gap="middle" justify="center">
           <Link to={APP_URLS.signup}>Sign up</Link>
