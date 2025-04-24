@@ -1,4 +1,8 @@
-import { BookOutlined, HomeOutlined, UserOutlined } from "@ant-design/icons";
+import {
+  BarChartOutlined,
+  BookOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -11,10 +15,16 @@ const items = [
   //   icon: <HomeOutlined />,
   //   label: `Home`,
   // },
+
   {
     key: APP_URLS.today,
     icon: <BookOutlined />,
     label: `Today`,
+  },
+  {
+    key: APP_URLS.assessments,
+    icon: <BarChartOutlined />,
+    label: `Assessment`,
   },
   {
     key: APP_URLS.profile,

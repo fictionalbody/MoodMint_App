@@ -8,4 +8,6 @@ export const APP_URLS = {
   confirmation: `${APP_URL_INDEX}confirmation`,
   profile: `${APP_URL_INDEX}profile`,
   thoughts: `${APP_URL_INDEX}thoughts`,
+  assessments: `${APP_URL_INDEX}assessments`,
+  assessment: `${APP_URL_INDEX}assessments/:assessmentId`,
 };

@@ -1,4 +1,6 @@
 import {
+  AssessmentPage,
+  AssessmentsPage,
   EmailConfirmationPage,
   LoginPage,
   ProfilePage,
@@ -64,6 +66,22 @@ const config = [
             element: (
               <PrivateRouter>
                 <ProfilePage />
+              </PrivateRouter>
+            ),
+          },
+          {
+            path: APP_URLS.assessments,
+            element: (
+              <PrivateRouter>
+                <AssessmentsPage />
+              </PrivateRouter>
+            ),
+          },
+          {
+            path: APP_URLS.assessment,
+            element: (
+              <PrivateRouter>
+                <AssessmentPage />
               </PrivateRouter>
             ),
           },
