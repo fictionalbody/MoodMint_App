@@ -1,0 +1,421 @@
+[
+  {
+    "id": "emotional-stability",
+    "title": "Your Emotional Style",
+    "description": "This assessment helps you understand how you typically react to life events and regulate your emotions.",
+    "thumbnail": "/assessments/thumbnails/emotional-stability.png",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "When something goes wrong, I usually...",
+        "options": [
+          { "label": "Quickly regain my balance.", "value": 3 },
+          { "label": "Need some time to calm down.", "value": 2 },
+          { "label": "Struggle to move on.", "value": 1 }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "In a new group of people, I...",
+        "options": [
+          { "label": "Easily connect and communicate.", "value": 3 },
+          { "label": "Feel a bit awkward at first.", "value": 2 },
+          { "label": "Avoid interactions if possible.", "value": 1 }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "How do you typically handle conflict?",
+        "options": [
+          {
+            "label": "I approach it calmly and try to resolve it.",
+            "value": 3
+          },
+          { "label": "I express emotions but stay in control.", "value": 2 },
+          { "label": "I get overwhelmed or shut down.", "value": 1 }
+        ]
+      },
+      {
+        "id": "q4",
+        "text": "When someone criticizes me...",
+        "options": [
+          { "label": "I see it as an opportunity to grow.", "value": 3 },
+          { "label": "It stings, but I try to learn from it.", "value": 2 },
+          { "label": "I take it personally.", "value": 1 }
+        ]
+      },
+      {
+        "id": "q5",
+        "text": "Do you consider yourself an emotional person?",
+        "options": [
+          { "label": "Yes, but I manage it well.", "value": 3 },
+          { "label": "Sometimes emotions get the best of me.", "value": 2 },
+          { "label": "I often feel out of control emotionally.", "value": 1 }
+        ]
+      }
+    ],
+    "resultLogic": {
+      "type": "score_range",
+      "ranges": [
+        {
+          "min": 0,
+          "max": 8,
+          "label": "Sensitive Emotional Style",
+          "description": "You may find it challenging to regulate emotions effectively. Developing emotional resilience could help you feel more balanced."
+        },
+        {
+          "min": 9,
+          "max": 12,
+          "label": "Moderately Sensitive Style",
+          "description": "You handle emotions fairly well, though stressful situations might still be hard to manage. There’s room for building more emotional tools."
+        },
+        {
+          "min": 13,
+          "max": 15,
+          "label": "Stable Emotional Style",
+          "description": "You exhibit high emotional intelligence and resilience. You manage stress and emotions with ease and adaptability."
+        }
+      ]
+    }
+  },
+  {
+    "id": "self-confidence",
+    "title": "Self-Confidence Check",
+    "description": "A quick check-in to see how you feel about yourself and your abilities.",
+    "thumbnail": "/assessments/thumbnails/self-confidence.png",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "I often trust my decisions.",
+        "options": [
+          { "label": "Always", "value": 3 },
+          { "label": "Sometimes", "value": 2 },
+          { "label": "Rarely", "value": 1 }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "When facing a challenge, I...",
+        "options": [
+          { "label": "Feel capable and take action", "value": 3 },
+          { "label": "Feel nervous but try anyway", "value": 2 },
+          { "label": "Avoid it altogether", "value": 1 }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "I feel proud of myself...",
+        "options": [
+          { "label": "Often", "value": 3 },
+          { "label": "Occasionally", "value": 2 },
+          { "label": "Seldom", "value": 1 }
+        ]
+      },
+      {
+        "id": "q4",
+        "text": "I compare myself to others...",
+        "options": [
+          { "label": "Rarely – I focus on my own journey", "value": 3 },
+          { "label": "Sometimes – it depends on the context", "value": 2 },
+          { "label": "Often – I feel I'm not doing enough", "value": 1 }
+        ]
+      },
+      {
+        "id": "q5",
+        "text": "When I make a mistake, I...",
+        "options": [
+          { "label": "Learn from it and move on", "value": 3 },
+          { "label": "Feel upset but eventually recover", "value": 2 },
+          { "label": "Feel like a failure", "value": 1 }
+        ]
+      },
+      {
+        "id": "q6",
+        "text": "When receiving a compliment, I...",
+        "options": [
+          { "label": "Accept it confidently", "value": 3 },
+          { "label": "Smile but feel unsure", "value": 2 },
+          { "label": "Doubt if it's true", "value": 1 }
+        ]
+      }
+    ],
+    "resultLogic": {
+      "type": "score_range",
+      "ranges": [
+        {
+          "min": 0,
+          "max": 6,
+          "label": "Low Confidence",
+          "description": "You might benefit from affirming your achievements and taking small steps to build trust in yourself."
+        },
+        {
+          "min": 7,
+          "max": 12,
+          "label": "Growing Confidence",
+          "description": "You're on your way. Keep practicing self-affirmation and confidence-building habits."
+        },
+        {
+          "min": 13,
+          "max": 18,
+          "label": "Strong Confidence",
+          "description": "You seem to believe in yourself and your abilities. Keep it up!"
+        }
+      ]
+    }
+  },
+  {
+    "id": "stress-level",
+    "title": "Stress Level Snapshot",
+    "description": "Discover how much stress you're currently experiencing and how it may be affecting you.",
+    "thumbnail": "/assessments/thumbnails/stress-level.png",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Lately I feel overwhelmed by my responsibilities...",
+        "options": [
+          { "label": "Often", "value": 1 },
+          { "label": "Sometimes", "value": 2 },
+          { "label": "Rarely", "value": 3 }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "My sleep is...",
+        "options": [
+          { "label": "Poor and disturbed", "value": 1 },
+          { "label": "Sometimes interrupted", "value": 2 },
+          { "label": "Mostly restful", "value": 3 }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "I feel in control of my daily tasks...",
+        "options": [
+          { "label": "Seldom", "value": 1 },
+          { "label": "Sometimes", "value": 2 },
+          { "label": "Mostly", "value": 3 }
+        ]
+      },
+      {
+        "id": "q4",
+        "text": "I experience physical symptoms (e.g. headaches, tension) related to stress...",
+        "options": [
+          { "label": "Frequently", "value": 1 },
+          { "label": "Occasionally", "value": 2 },
+          { "label": "Rarely", "value": 3 }
+        ]
+      },
+      {
+        "id": "q5",
+        "text": "My mood throughout the day is...",
+        "options": [
+          { "label": "Often anxious or irritable", "value": 1 },
+          { "label": "Up and down", "value": 2 },
+          { "label": "Mostly calm and stable", "value": 3 }
+        ]
+      },
+      {
+        "id": "q6",
+        "text": "I find it easy to relax and unwind...",
+        "options": [
+          { "label": "Rarely", "value": 1 },
+          { "label": "Sometimes", "value": 2 },
+          { "label": "Easily", "value": 3 }
+        ]
+      }
+    ],
+    "resultLogic": {
+      "type": "score_range",
+      "ranges": [
+        {
+          "min": 0,
+          "max": 8,
+          "label": "High Stress",
+          "description": "You're likely under significant stress. Consider setting boundaries, taking breaks, and seeking support if needed."
+        },
+        {
+          "min": 9,
+          "max": 13,
+          "label": "Moderate Stress",
+          "description": "You're managing, but watch for signs of burnout. Self-care and prioritizing rest may help."
+        },
+        {
+          "min": 14,
+          "max": 18,
+          "label": "Low Stress",
+          "description": "You're likely well-balanced and managing stress effectively. Keep up the good habits!"
+        }
+      ]
+    }
+  },
+  {
+    "id": "optimism-level",
+    "title": "Optimism Outlook",
+    "description": "How positively do you tend to view the future? This test explores your optimistic tendencies.",
+    "thumbnail": "/assessments/thumbnails/optimism-level.png",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "When thinking about the future, I feel...",
+        "options": [
+          { "label": "Excited and hopeful", "value": 3 },
+          { "label": "Cautiously optimistic", "value": 2 },
+          { "label": "Worried or uncertain", "value": 1 }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "I usually expect good things to happen...",
+        "options": [
+          { "label": "Yes, most of the time", "value": 3 },
+          { "label": "Sometimes", "value": 2 },
+          { "label": "Not really", "value": 1 }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "I focus on solutions more than problems...",
+        "options": [
+          { "label": "Often", "value": 3 },
+          { "label": "Occasionally", "value": 2 },
+          { "label": "Rarely", "value": 1 }
+        ]
+      },
+      {
+        "id": "q4",
+        "text": "In difficult situations, I tend to believe...",
+        "options": [
+          { "label": "Things will work out eventually", "value": 3 },
+          { "label": "It might get better, but I’m unsure", "value": 2 },
+          { "label": "It will probably stay bad or get worse", "value": 1 }
+        ]
+      },
+      {
+        "id": "q5",
+        "text": "When plans change unexpectedly, I...",
+        "options": [
+          { "label": "Adapt and look for a new opportunity", "value": 3 },
+          { "label": "Feel uneasy but try to adjust", "value": 2 },
+          { "label": "Get frustrated or discouraged", "value": 1 }
+        ]
+      },
+      {
+        "id": "q6",
+        "text": "I believe that setbacks...",
+        "options": [
+          { "label": "Are temporary and part of growth", "value": 3 },
+          { "label": "Sometimes mean I should change direction", "value": 2 },
+          { "label": "Mean I’ve failed", "value": 1 }
+        ]
+      }
+    ],
+    "resultLogic": {
+      "type": "score_range",
+      "ranges": [
+        {
+          "min": 0,
+          "max": 8,
+          "label": "Low Optimism",
+          "description": "You might benefit from consciously focusing on the positives in life. A shift in perspective could help reduce unnecessary worry."
+        },
+        {
+          "min": 9,
+          "max": 13,
+          "label": "Balanced View",
+          "description": "You tend to be realistic with a moderate level of optimism. You're open to good outcomes, but you stay grounded."
+        },
+        {
+          "min": 14,
+          "max": 18,
+          "label": "Highly Optimistic",
+          "description": "You naturally look on the bright side and that can be a strength. Your outlook may help you bounce back from challenges more easily."
+        }
+      ]
+    }
+  },
+  {
+    "id": "social-energy",
+    "title": "Social Energy Meter",
+    "description": "Are you more of an introvert, ambivert, or extrovert today? Find out with this quick check.",
+    "thumbnail": "/assessments/thumbnails/social-energy.png",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Spending time with others makes me feel...",
+        "options": [
+          { "label": "Energized and uplifted", "value": 3 },
+          { "label": "Neutral, depends on the day", "value": 2 },
+          { "label": "Drained and tired", "value": 1 }
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "I usually prefer to...",
+        "options": [
+          { "label": "Go out and meet people", "value": 3 },
+          { "label": "Mix social and solo time", "value": 2 },
+          { "label": "Stay in and recharge alone", "value": 1 }
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "When invited to a group event, I...",
+        "options": [
+          { "label": "Usually accept", "value": 3 },
+          { "label": "Sometimes go", "value": 2 },
+          { "label": "Often decline", "value": 1 }
+        ]
+      },
+      {
+        "id": "q4",
+        "text": "Small talk with new people feels...",
+        "options": [
+          { "label": "Fun and easy", "value": 3 },
+          { "label": "Okay but takes effort", "value": 2 },
+          { "label": "Uncomfortable or tiring", "value": 1 }
+        ]
+      },
+      {
+        "id": "q5",
+        "text": "After a busy social weekend, I usually...",
+        "options": [
+          { "label": "Still feel energized", "value": 3 },
+          { "label": "Need a bit of downtime", "value": 2 },
+          { "label": "Feel completely wiped out", "value": 1 }
+        ]
+      },
+      {
+        "id": "q6",
+        "text": "My ideal way to recharge is...",
+        "options": [
+          { "label": "Being with people I enjoy", "value": 3 },
+          { "label": "A mix of company and quiet", "value": 2 },
+          { "label": "Spending time alone", "value": 1 }
+        ]
+      }
+    ],
+    "resultLogic": {
+      "type": "score_range",
+      "ranges": [
+        {
+          "min": 0,
+          "max": 8,
+          "label": "Low Social Energy",
+          "description": "You might need some quiet alone time, and that’s totally okay. You're likely recharged by solitude and calm environments."
+        },
+        {
+          "min": 9,
+          "max": 13,
+          "label": "Balanced Energy",
+          "description": "You enjoy a healthy mix of solitude and social time. You might be an ambivert, adapting based on mood and context."
+        },
+        {
+          "min": 14,
+          "max": 18,
+          "label": "High Social Energy",
+          "description": "You're likely energized by social interactions and connection. Being around others fuels your energy and positivity."
+        }
+      ]
+    }
+  }
+]
