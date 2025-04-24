@@ -24,7 +24,7 @@ const items = [
   {
     key: APP_URLS.assessments,
     icon: <BarChartOutlined />,
-    label: `Assessment`,
+    label: `Quiz`,
   },
   {
     key: APP_URLS.profile,

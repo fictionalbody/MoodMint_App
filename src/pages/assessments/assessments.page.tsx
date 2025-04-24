@@ -25,6 +25,7 @@ export const AssessmentsPage: React.FC = () => {
                     src={assessment.thumbnail}
                     style={{
                       height: 270,
+                      objectFit: "cover",
                     }}
                   />
                 }
