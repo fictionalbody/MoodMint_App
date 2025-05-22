@@ -48,6 +48,8 @@ export const useStyles = createUseStyles((theme) => {
       justifyContent: "center",
       // background: ,
       borderTop: `2px solid ${theme.colorPrimary}`,
+      lineHeight: "52px",
+      paddingBottom: 12,
       "& .ant-menu-title-content": {
         display: "none",
       },
@@ -61,7 +63,7 @@ export const useStyles = createUseStyles((theme) => {
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -76%)",
-          fontSize: 55,
+          fontSize: 70,
         },
       },
       "& .ant-menu-item": {
