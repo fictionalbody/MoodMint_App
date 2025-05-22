@@ -78,14 +78,12 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
         id: thought.id,
         thought: {
           content: thought.content,
-          appearedAt: formDate.toISOString(),
           title: thought.title,
         },
       });
     } else {
       await thoughtMutation({
         content: thought.content,
-        appearedAt: formDate.toISOString(),
         title: thought.title,
       });
     }

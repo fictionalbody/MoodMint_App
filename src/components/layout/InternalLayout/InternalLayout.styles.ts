@@ -5,46 +5,73 @@ export const useStyles = createUseStyles((theme) => {
     mainWrap: {
       maxWidth: 600,
       width: "100%",
-      padding: {
-        top: theme.paddingLG,
-        left: theme.paddingLG,
-        right: theme.paddingLG,
-        bottom: 100,
-      },
-      margin: [25, "auto"],
-      background: "#f5f5f5",
+      paddingBottom: 70,
+      // padding: {
+      //   top: theme.paddingLG,
+      //   left: theme.paddingLG,
+      //   right: theme.paddingLG,
+      // },
+      margin: [0, "auto"],
+      background: "transparent",
       borderRadius: theme.borderRadiusLG,
       [`@media (max-width: ${theme.screenMD}px)`]: {
         margin: "0 auto",
         borderRadius: 0,
-        padding: {
-          top: theme.paddingMD,
-          left: theme.paddingSM,
-          right: theme.paddingSM,
-          bottom: 100,
-        },
+        // padding: {
+        //   top: theme.paddingMD,
+        //   left: theme.paddingSM,
+        //   right: theme.paddingSM,
+        // },
       },
     },
     header: {
-      marginBottom: theme.marginLG,
-      background: theme.colorBgContainer,
-      boxShadow: theme.boxShadowPrimary,
-      borderRadius: theme.borderRadiusLG,
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      padding: [0, theme.paddingSM],
+      background: "transparent",
     },
-    logo_icon: {
-      color: theme.colorPrimary,
-      fontSize: 40,
+    header_logo: {
+      marginBottom: "0!important",
+    },
+    header_btn: {
+      fill: theme.colorText,
+    },
+    content: {
+      padding: [0, theme.paddingSM],
     },
     menu: {
-      // display: "block",
+      width: "100%",
       position: "fixed",
-      left: "50%",
-      bottom: theme.marginLG,
-      transform: "translateX(-50%)",
-      borderRadius: theme.borderRadiusLG,
-      padding: [0, theme.paddingXL],
-      // boxShadow: theme.boxShadowSecondary,
-      boxShadow: theme.boxShadowPrimary,
+      bottom: 0,
+      left: 0,
+      justifyContent: "center",
+      // background: ,
+      borderTop: `2px solid ${theme.colorPrimary}`,
+      "& .ant-menu-title-content": {
+        display: "none",
+      },
+      "& .menu-item-logo": {
+        width: 70,
+        position: "relative",
+        color: theme.colorPrimary,
+        fill: theme.colorPrimary,
+        "& .ant-menu-item-icon": {
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -76%)",
+          fontSize: 55,
+        },
+      },
+      "& .ant-menu-item": {
+        fontSize: 24,
+        padding: [0, 25],
+        "& .ant-menu-item-icon": { fontSize: 24 },
+        "&:hover": {
+          color: `${theme.colorPrimary} !important`,
+        },
+      },
     },
   };
 });

@@ -10,6 +10,52 @@
  * ---------------------------------------------------------------
  */
 
+export interface DateRangeQueryDto {
+  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  from?: string;
+  /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  to?: string;
+}
+
+export interface MoodDto {
+  id: string;
+  rating: number;
+  createdAt: string;
+  updatedAt: string;
+  userId: string;
+}
+
+export interface UserEmotionDto {
+  id: string;
+  userId: string;
+  emotionId: string;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+}
+
+export interface UserFeelingDto {
+  id: string;
+  userId: string;
+  feelingId: string;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+}
+
+export interface ResponseUserEntriesDto {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: "admin" | "user" | "user_premium" | "guest";
+  moods: MoodDto[];
+  emotions: UserEmotionDto[];
+  feelings: UserFeelingDto[];
+}
+
 export interface UpdateUserDto {
   firstName?: string;
   lastName?: string;
@@ -21,30 +67,22 @@ export interface CreateMoodDto {
   rating: number;
 }
 
-export interface MoodDto {
-  id: string;
-  rating: number;
-  createdAt: string;
-  updatedAt: string;
-  userId: string;
-}
-
 export interface PaginatedQueryDto {
+  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  from?: string;
+  /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  to?: string;
   /** Page number to retrieve (starts from 1) */
   page?: number;
   /**
-   * Number of records per page (max 50)
-   * @max 50
+   * Number of records per page (max 100)
+   * @max 100
    */
   pageSize?: number;
   /** Field name to sort by (e.g. "createdAt") */
   sortBy?: string;
   /** Sorting direction: ASC (ascending) or DESC (descending) */
   sortOrder?: "ASC" | "DESC";
-  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-  from?: string;
-  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-  to?: string;
 }
 
 export interface MoodFindAllDto {
@@ -88,23 +126,15 @@ export interface PushSubscriptionDto {
 export interface CreateThoughtDto {
   title: string;
   content: string;
-  /**
-   * date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats.
-   * @format date-time
-   */
-  appearedAt: string;
 }
 
 export interface ThoughtDto {
   title: string;
   content: string;
-  /**
-   * date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats.
-   * @format date-time
-   */
-  appearedAt: string;
   id: string;
   userId: string;
+  /** @format date-time */
+  createdAt: string;
 }
 
 export interface ThoughtListDto {
@@ -115,11 +145,6 @@ export interface ThoughtListDto {
 export interface UpdateThoughtDto {
   title?: string;
   content?: string;
-  /**
-   * date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats.
-   * @format date-time
-   */
-  appearedAt?: string;
 }
 
 export interface CreateOtpDto {

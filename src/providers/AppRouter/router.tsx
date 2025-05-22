@@ -3,13 +3,14 @@ import {
   AssessmentsPage,
   EmailConfirmationPage,
   LoginPage,
+  PredictionPage,
   ProfilePage,
   SignupPage,
-  ThoughtsPage,
   TodayPage,
 } from "@/pages";
 import { InternalLayout, RootLayout } from "@/components";
 import {
+  Link,
   Navigate,
   createBrowserRouter,
   createMemoryRouter,
@@ -17,6 +18,7 @@ import {
 
 import { APP_URLS } from "@/configs";
 import { PrivateRouter } from "./PrivateRouter";
+import { Button, Result } from "antd";
 
 const isServer = typeof window === "undefined";
 
@@ -42,6 +44,10 @@ const config = [
         element: <EmailConfirmationPage />,
       },
       {
+        path: APP_URLS.prediction,
+        element: <PredictionPage />,
+      },
+      {
         path: "/",
         element: <InternalLayout />,
         children: [
@@ -53,14 +59,14 @@ const config = [
               </PrivateRouter>
             ),
           },
-          {
-            path: APP_URLS.thoughts,
-            element: (
-              <PrivateRouter>
-                <ThoughtsPage />
-              </PrivateRouter>
-            ),
-          },
+          // {
+          //   path: APP_URLS.thoughts,
+          //   element: (
+          //     <PrivateRouter>
+          //       <ThoughtsPage />
+          //     </PrivateRouter>
+          //   ),
+          // },
           {
             path: APP_URLS.profile,
             element: (
@@ -82,6 +88,32 @@ const config = [
             element: (
               <PrivateRouter>
                 <AssessmentPage />
+              </PrivateRouter>
+            ),
+          },
+          {
+            path: APP_URLS.calendar,
+            element: (
+              <PrivateRouter>
+                <div
+                  style={{
+                    height: "100vh",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Result
+                    icon={false}
+                    title="Page Under Construction"
+                    subTitle="This page is currently under development and will be available soon."
+                    extra={
+                      <Link to={APP_URLS.today}>
+                        <Button type="primary">Back to Home</Button>
+                      </Link>
+                    }
+                  />
+                </div>
               </PrivateRouter>
             ),
           },

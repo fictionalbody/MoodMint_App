@@ -12,7 +12,9 @@ export const useMoodMutation = () => {
     mutationFn: (...payload: Parameters<typeof moodsApi.createMoods>) =>
       moodsApi.createMoods(...payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.moods] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.moods],
+      });
     },
     onError: (error) => {
       console.error(error);

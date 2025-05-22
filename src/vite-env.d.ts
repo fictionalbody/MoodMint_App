@@ -25,16 +25,24 @@ declare module "virtual:pwa-register/react" {
 }
 
 declare global {
+  type CustomIconComponentProps = GetProps<typeof Icon>;
   namespace Jss {
     export interface Theme extends GlobalToken {
-      boxShadowPrimary: string;
+      colorSecondary: string;
+      colorSecondaryText: string;
+      colorAccent: string;
+      colorMood1: string;
+      colorMood2: string;
+      colorMood3: string;
+      colorMood4: string;
+      colorMood5: string;
     }
   }
 }
 
 declare module "graphql" {
   interface GraphQLErrorExtensions {
-    code?: string; // Add other fields if needed
+    code?: string;
   }
 
   interface GraphQLError {

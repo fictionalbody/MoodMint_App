@@ -28,6 +28,7 @@ import {
   PushSubscriptionDto,
   RefreshResponseDto,
   RegisterUserDto,
+  ResponseUserEntriesDto,
   ThoughtDto,
   ThoughtListDto,
   UpdatePasswordDto,
@@ -37,7 +38,35 @@ import {
 } from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
 
-export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+export class Api<
+  SecurityDataType = unknown,
+> extends HttpClient<SecurityDataType> {
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name GetUserWithEntitiesByPeriod
+   * @request GET:/api/v1.0/users/{id}/entries
+   * @secure
+   */
+  getUserWithEntitiesByPeriod = (
+    id: string,
+    query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<ResponseUserEntriesDto, any>({
+      path: `/api/v1.0/users/${id}/entries`,
+      method: "GET",
+      query: query,
+      secure: true,
+      format: "json",
+      ...params,
+    });
   /**
    * No description
    *
@@ -98,21 +127,21 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    */
   getAllMoods = (
     query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
       /** Page number to retrieve (starts from 1) */
       page?: number;
       /**
-       * Number of records per page (max 50)
-       * @max 50
+       * Number of records per page (max 100)
+       * @max 100
        */
       pageSize?: number;
       /** Field name to sort by (e.g. "createdAt") */
       sortBy?: string;
       /** Sorting direction: ASC (ascending) or DESC (descending) */
       sortOrder?: "ASC" | "DESC";
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      from?: string;
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      to?: string;
     },
     params: RequestParams = {},
   ) =>
@@ -292,15 +321,28 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    * @tags Push
    * @name PushSubscribe
    * @request POST:/api/v1.0/notification/push/subscribe
-   * @secure
    */
   pushSubscribe = (data: PushSubscriptionDto, params: RequestParams = {}) =>
     this.request<void, any>({
       path: `/api/v1.0/notification/push/subscribe`,
       method: "POST",
       body: data,
-      secure: true,
       type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Push
+   * @name PushControllerTestPush
+   * @request POST:/api/v1.0/notification/push/test
+   * @secure
+   */
+  pushControllerTestPush = (params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/notification/push/test`,
+      method: "POST",
+      secure: true,
       ...params,
     });
   /**
@@ -331,21 +373,21 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    */
   getAllThoughts = (
     query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
       /** Page number to retrieve (starts from 1) */
       page?: number;
       /**
-       * Number of records per page (max 50)
-       * @max 50
+       * Number of records per page (max 100)
+       * @max 100
        */
       pageSize?: number;
       /** Field name to sort by (e.g. "createdAt") */
       sortBy?: string;
       /** Sorting direction: ASC (ascending) or DESC (descending) */
       sortOrder?: "ASC" | "DESC";
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      from?: string;
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      to?: string;
     },
     params: RequestParams = {},
   ) =>
@@ -365,7 +407,11 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    * @request PATCH:/api/v1.0/thoughts/{id}
    * @secure
    */
-  updThought = (id: string, data: UpdateThoughtDto, params: RequestParams = {}) =>
+  updThought = (
+    id: string,
+    data: UpdateThoughtDto,
+    params: RequestParams = {},
+  ) =>
     this.request<ThoughtDto, any>({
       path: `/api/v1.0/thoughts/${id}`,
       method: "PATCH",
@@ -443,27 +489,45 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    * No description
    *
    * @tags Emotions
+   * @name UpdateEmotions
+   * @request PUT:/api/v1.0/emotions
+   * @secure
+   */
+  updateEmotions = (data: CreateEmotionDto, params: RequestParams = {}) =>
+    this.request<EmotionDto[], any>({
+      path: `/api/v1.0/emotions`,
+      method: "PUT",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Emotions
    * @name GetAllEmotions
    * @request GET:/api/v1.0/emotions
    * @secure
    */
   getAllEmotions = (
     query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
       /** Page number to retrieve (starts from 1) */
       page?: number;
       /**
-       * Number of records per page (max 50)
-       * @max 50
+       * Number of records per page (max 100)
+       * @max 100
        */
       pageSize?: number;
       /** Field name to sort by (e.g. "createdAt") */
       sortBy?: string;
       /** Sorting direction: ASC (ascending) or DESC (descending) */
       sortOrder?: "ASC" | "DESC";
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      from?: string;
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      to?: string;
     },
     params: RequestParams = {},
   ) =>
@@ -529,27 +593,45 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
    * No description
    *
    * @tags Feelings
+   * @name UpdateFeelings
+   * @request PUT:/api/v1.0/feelings
+   * @secure
+   */
+  updateFeelings = (data: CreateFeelingsDto, params: RequestParams = {}) =>
+    this.request<FeelingDto[], any>({
+      path: `/api/v1.0/feelings`,
+      method: "PUT",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Feelings
    * @name GetAllFeelings
    * @request GET:/api/v1.0/feelings
    * @secure
    */
   getAllFeelings = (
     query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
       /** Page number to retrieve (starts from 1) */
       page?: number;
       /**
-       * Number of records per page (max 50)
-       * @max 50
+       * Number of records per page (max 100)
+       * @max 100
        */
       pageSize?: number;
       /** Field name to sort by (e.g. "createdAt") */
       sortBy?: string;
       /** Sorting direction: ASC (ascending) or DESC (descending) */
       sortOrder?: "ASC" | "DESC";
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      from?: string;
-      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats. */
-      to?: string;
     },
     params: RequestParams = {},
   ) =>
