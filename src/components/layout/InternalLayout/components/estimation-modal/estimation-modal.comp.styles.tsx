@@ -90,9 +90,9 @@ export const useStyles = createUseStyles((theme) => ({
   wrapApplyBtn: {
     display: "flex",
     position: "fixed",
-    width: "100%",
     bottom: 0,
     left: 0,
+    right: 0,
     justifyContent: "center",
     padding: theme.paddingMD,
     background: theme.colorAccent,
