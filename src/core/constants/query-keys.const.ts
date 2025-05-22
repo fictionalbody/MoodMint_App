@@ -14,8 +14,11 @@ export const QUERY_KEYS = {
   otpMutation: "otpMutation",
   emotionsDict: "emotionsDict",
   emotionsMutation: "emotionsMutation",
+  updEmotionsMutation: "updEmotionsMutation",
   emotions: "emotions",
   feelingsDict: "feelingsDict",
   feelingsMutation: "feelingsMutation",
+  updFeelingsMutation: "updFeelingsMutation",
   feelings: "feelings",
+  userEntries: "userEntries",
 };

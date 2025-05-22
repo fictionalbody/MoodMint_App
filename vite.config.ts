@@ -1,4 +1,5 @@
 import { VitePWA } from "vite-plugin-pwa";
+// import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig } from "vite";
 import envCompatible from "vite-plugin-env-compatible";
 import react from "@vitejs/plugin-react";
@@ -12,6 +13,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    // basicSsl(),
     react(),
     envCompatible(),
     VitePWA({

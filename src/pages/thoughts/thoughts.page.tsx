@@ -39,7 +39,6 @@ export const ThoughtsPage: React.FC = () => {
       data.pages.flatMap((page) =>
         page.thoughts.map((thought) => ({
           id: thought.id,
-          date: dayjs(thought.appearedAt),
           title: thought.title,
           content: thought.content,
         }))

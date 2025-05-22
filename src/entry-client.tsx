@@ -1,5 +1,4 @@
 import "reset-css";
-import "dayjs/locale/uk";
 import "./global.css";
 
 import {
@@ -15,7 +14,7 @@ import ReactGA from "react-ga4";
 import dayjs from "dayjs";
 
 ReactGA.initialize(import.meta.env.VITE_G_ANALITICS);
-dayjs.locale("uk");
+dayjs.locale();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   // <ServiceWorkerProvider>

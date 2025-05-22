@@ -1,5 +1,5 @@
 import { Alert, Button, Divider, Flex, Form, Input, notification } from "antd";
-import { LockOutlined, UserOutlined } from "@ant-design/icons";
+import { GoogleOutlined, LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./login-form.comp.const";
 import { useCallback, useState } from "react";
 
@@ -114,9 +114,9 @@ export const LoginForm = () => {
           ) : (
             <Button type="default" href={redirectURL} block>
               <img
-                src="https://developers.google.com/identity/images/g-logo.png"
+                src="/google.svg"
                 alt="Google logo"
-                style={{ width: 18, height: 18 }}
+                style={{ width: 16, height: 16 }}
               />
               Sign in with Google
             </Button>

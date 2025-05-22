@@ -45,7 +45,7 @@ export const Thoughts = () => {
           id: todayThought.id,
           title: todayThought.title,
           content: todayThought.content,
-          date: dayjs(todayThought.appearedAt),
+          date: dayjs(todayThought.createdAt),
         };
       }
 
@@ -114,8 +114,8 @@ export const Thoughts = () => {
                         : "No thought for today yet."
                     }
                     description={
-                      todayThought?.appearedAt
-                        ? `Appeared: ${dayjs(todayThought.appearedAt).format(
+                      todayThought?.createdAt
+                        ? `Appeared: ${dayjs(todayThought.createdAt).format(
                             dateFormats.date
                           )}`
                         : "Add one!"

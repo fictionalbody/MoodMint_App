@@ -1,59 +1,57 @@
-const primaryColorHEX = "#48a9c5",
-  primaryColorRGB = hexToRgb(primaryColorHEX);
+import Color from "color";
+import { theme } from "antd";
+
+const colorPrimaryHEX = "#E2D368";
+const colorSecondaryHEX = "#476D6D";
+const colorSecondaryTextHEX = "#305252";
+const colorAccentHEX = "#5AA7A7";
+
+const colorMood1HEX = "#6B8CBF";
+const colorMood2HEX = "#5AA8A7";
+const colorMood3HEX = "#BBC74A";
+const colorMood4HEX = "#FFDD95";
+const colorMood5HEX = "#FFA384";
 
 export const themeAntD = {
   token: {
     fontFamily: "Montserrat, sans-serif",
-    // colorPrimary: '#8bc34a',
-    // colorPrimary: '#4caf50',
-    // colorPrimary: '#00bfa5',
-    // colorPrimary: '#009688',
-    // colorPrimary: '#0085ad',
-    colorPrimary: primaryColorHEX,
-    colorBgLayout: "#f7f7f7",
-    colorText: "#333333",
-    // colorSplit: 'red',
-    // boxShadowPrimary: 'rgba(72, 169, 197, 0.2) 0px 8px 24px;',
-    boxShadowPrimary: `rgba(${primaryColorRGB}, 0.2) 0px 2px 8px 0px`,
-    colorLink: "#2563eb",
+    colorPrimary: colorPrimaryHEX,
+    colorSecondary: colorSecondaryHEX,
+    colorSecondaryText: colorSecondaryTextHEX,
+    colorAccent: colorAccentHEX,
+    colorLink: colorPrimaryHEX,
+    colorBgMask: "rgba(38, 46, 46, 0.8)",
+    colorBgContainer: colorSecondaryHEX,
+    colorMood1: colorMood1HEX,
+    colorMood2: colorMood2HEX,
+    colorMood3: colorMood3HEX,
+    colorMood4: colorMood4HEX,
+    colorMood5: colorMood5HEX,
   },
   components: {
-    Form: {
-      labelFontSize: 16,
-    },
-    Divider: {
-      colorSplit: primaryColorHEX,
+    Button: {
+      primaryColor: colorSecondaryTextHEX,
     },
     Card: {
-      boxShadowTertiary: `rgba(${primaryColorRGB}, 0.2) 0px 2px 8px 0px`,
-    },
-    Menu: {
-      itemBg: "#333",
-      itemColor: "#fff",
-      itemHoverColor: "#fff",
-    },
-    Button: {
-      textTextColor: primaryColorHEX,
-      textTextHoverColor: primaryColorHEX,
+      colorBorderSecondary: "transparent",
     },
     Progress: {
-      defaultColor: primaryColorHEX,
+      defaultColor: colorPrimaryHEX,
+    },
+    Slider: {
+      // trackBg: Color(colorPrimaryHEX).lighten(0.3).string(),
+      // trackHoverBg: Color(colorPrimaryHEX).lighten(0.1).string(),
+    },
+    Modal: {
+      contentBg: colorSecondaryHEX,
+    },
+    Input: {
+      colorBgContainer: "#FFFBF2",
+      colorText: "#333",
+      activeShadow: "none",
+      colorTextPlaceholder: "#ccc",
+      colorBorder: "transparent",
     },
   },
+  algorithm: theme.darkAlgorithm,
 };
-
-function hexToRgb(hex: string) {
-  hex = hex.replace(/^#/, "");
-
-  if (hex.length === 3) {
-    hex = hex
-      .split("")
-      .map((char) => char + char)
-      .join("");
-  }
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-
-  return `${r}, ${g}, ${b}`;
-}

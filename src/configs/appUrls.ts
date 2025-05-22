@@ -10,4 +10,7 @@ export const APP_URLS = {
   thoughts: `${APP_URL_INDEX}thoughts`,
   assessments: `${APP_URL_INDEX}assessments`,
   assessment: `${APP_URL_INDEX}assessments/:assessmentId`,
+  predictions: `${APP_URL_INDEX}predictions`,
+  prediction: `${APP_URL_INDEX}predictions/:predictionId`,
+  calendar: `${APP_URL_INDEX}calendar`,
 };

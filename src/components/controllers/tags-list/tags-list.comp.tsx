@@ -4,11 +4,12 @@ import clsx from "clsx";
 import { useMemo } from "react";
 import { useStyles } from "./tags-list.comp.styles";
 
+export type TTagsListItem = { id: string; name: string; emoji: string };
 interface Props {
   isDisabled?: boolean;
   onToggle: (id: string) => void;
   selected: string[];
-  data: { id: string; name: string; emoji: string }[];
+  data: TTagsListItem[];
 }
 
 export const TagsList: React.FC<Props> = ({

@@ -1,39 +1,48 @@
 import {
   BarChartOutlined,
   BookOutlined,
+  CalendarOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { APP_URLS } from "@/configs";
+import { ImprintLogoIcon } from "@/icons";
 import { MenuProps } from "antd";
 
+export const ASSESSMENT_KEY = "estimation";
+
 const items = [
-  // {
-  //   key: APP_URLS.index,
-  //   icon: <HomeOutlined />,
-  //   label: `Home`,
-  // },
+  {
+    key: "calendar",
+    icon: <CalendarOutlined />,
+  },
   {
     key: APP_URLS.assessments,
     icon: <BarChartOutlined />,
-    label: `Quiz`,
+  },
+  {
+    key: ASSESSMENT_KEY,
+    icon: <ImprintLogoIcon />,
+    className: "menu-item-logo",
   },
   {
     key: APP_URLS.today,
     icon: <BookOutlined />,
-    label: `Today`,
   },
 
   {
     key: APP_URLS.profile,
     icon: <UserOutlined />,
-    label: `Profile`,
   },
 ];
 
-export const useMenu = () => {
+type TProps = {
+  onClickMenuItem?: (key: string) => void;
+};
+
+export const useMenu = ({ onClickMenuItem }: TProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [activeItems, setActiveItems] = useState<string[]>([]);
@@ -46,8 +55,11 @@ export const useMenu = () => {
   }, [location.pathname]);
 
   const onClickMenu: MenuProps["onClick"] = (e) => {
-    setActiveItems([e.key]);
-    navigate(e.key);
+    if (e.key !== ASSESSMENT_KEY) {
+      setActiveItems([e.key]);
+      navigate(e.key);
+    }
+    onClickMenuItem?.(e.key);
   };
 
   return { items, activeItems, onClickMenu };

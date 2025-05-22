@@ -28,12 +28,12 @@ export const useThoughtsWithToday = (startDate: string) => {
     if (!data) return result;
 
     result.formattedThoughts = data.thoughts.map((thought) => {
-      const isToday = dayjs(thought.appearedAt).isSame(dayjs(), "day");
+      const isToday = dayjs(thought.createdAt).isSame(dayjs(), "day");
       if (isToday) result.todayThought = thought;
 
       return {
         id: thought.id,
-        label: dayjs(thought.appearedAt).format(dateFormats.date),
+        label: dayjs(thought.createdAt).format(dateFormats.date),
         children: thought.title,
       };
     });
