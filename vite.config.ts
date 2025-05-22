@@ -31,8 +31,8 @@ export default defineConfig({
         short_name: "MoodPhant",
         start_url: "/",
         display: "standalone",
-        background_color: "#699394",
-        theme_color: "#000000",
+        background_color: "#ffffff",
+        theme_color: "#699394",
         icons: [
           {
             src: "pwa-icon-192.png",
