@@ -2,44 +2,14 @@ import { ESTIMATION_STEPS } from "./estimation-modal.comp.const";
 import { createUseStyles } from "react-jss";
 
 export const useStyles = createUseStyles((theme) => ({
-  rootWrap: {
+  modalOverlay: {
     [`&.${ESTIMATION_STEPS.init}`]: {
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "flex-end !important",
-      paddingBottom: 60,
+      alignItems: "flex-end",
+      paddingBottom: 90,
     },
     [`&.${ESTIMATION_STEPS.full}`]: {
-      "& .ant-modal-content": {
-        background: "transparent !important",
-        boxShadow: "none",
-        padding: {
-          left: theme.paddingXS,
-          right: theme.paddingXS,
-          top: theme.paddingXS,
-          bottom: 80,
-        },
-      },
+      alignItems: "flex-start",
     },
-    [`&.${ESTIMATION_STEPS.result}`]: {
-      "& .ant-modal-content": {
-        background: "transparent",
-        boxShadow: "none",
-      },
-    },
-  },
-  root: {
-    [`&.${ESTIMATION_STEPS.init}`]: {
-      position: "static",
-      paddingBottom: 0,
-    },
-    [`&.${ESTIMATION_STEPS.full}`]: {
-      top: 0,
-    },
-  },
-  moodEstimation: {
-    position: "relative",
-    paddingTop: 36,
   },
   moodImg: {
     height: 123,
@@ -98,14 +68,10 @@ export const useStyles = createUseStyles((theme) => ({
     background: theme.colorAccent,
     borderTop: `3px solid ${theme.colorPrimary}`,
     zIndex: 999999,
-    animationName: "$fadeIn",
-    animationDuration: "1s",
-    animationFillMode: "forwards",
   },
   applyBtn: {
     width: "288px!important",
   },
-  estimationResult: {},
   resultSteps: {
     width: 210,
     height: 70,
