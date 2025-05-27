@@ -86,8 +86,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
   } = useThoughtEstimation();
 
   useEffect(() => {
-    if (!estimationDate) throw "estimationDate is required";
-    if (!isSuccessExistMoods) return;
+    if (!isSuccessExistMoods || !estimationDate) return;
     const isExistMood = !!existMoods?.moods?.some((mood) => {
       const moodDate = dayjs(mood.createdAt).startOf("day");
       return moodDate.isSame(estimationDate, "day");
@@ -252,7 +251,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
       className={`${classes.root} ${step}`}
       wrapClassName={`${classes.rootWrap} ${step}`}
       centered={step === ESTIMATION_STEPS.result}
-      forceRender={false}
+      forceRender={true}
     >
       {renderStep()}
     </Modal>

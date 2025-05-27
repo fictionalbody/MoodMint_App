@@ -57,7 +57,11 @@ export const TasksToday = () => {
         <Title level={5}>Tasks for today</Title>
         <Flex gap="small" align="flex-start" vertical>
           {tasks.map((step, index) => (
-            <Space key={index} onClick={step.action}>
+            <Space
+              key={index}
+              onClick={step.action}
+              className={classes.tasksItem}
+            >
               {step.done ? (
                 <CheckCircleFilled className={classes.done} />
               ) : (
