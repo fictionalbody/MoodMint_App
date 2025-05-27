@@ -11,6 +11,9 @@ export const useStyles = createUseStyles((theme) => ({
       alignItems: "flex-start",
     },
   },
+  fullStep: {
+    paddingBottom: 90,
+  },
   moodImg: {
     height: 123,
     position: "absolute",
@@ -67,7 +70,7 @@ export const useStyles = createUseStyles((theme) => ({
     padding: theme.paddingMD,
     background: theme.colorAccent,
     borderTop: `3px solid ${theme.colorPrimary}`,
-    zIndex: 999999,
+    zIndex: 1,
   },
   applyBtn: {
     width: "288px!important",

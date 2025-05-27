@@ -157,60 +157,77 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
         );
       case "full":
         return (
-          <Row gutter={[18, 18]}>
-            <Col span={24}>
-              <Button onClick={onClose} type="link">
-                {"<"} Back
-              </Button>
-            </Col>
-            {
+          <div className={classes.fullStep}>
+            <Spin
+              spinning={
+                isLoadingExistMoods ||
+                isEmotionsLoading ||
+                isFullSuccessEmotions ||
+                isFeelingsLoading ||
+                isFullSuccessFeeling ||
+                isThoughtsLoading ||
+                isFullSuccessThoughts
+              }
+              indicator={<LoadingOutlined spin />}
+              size="large"
+              fullscreen
+            />
+            <Row gutter={[18, 18]}>
               <Col span={24}>
-                <MoodResult
-                  rating={existMoods?.moods[0]?.rating}
-                  isLoading={isLoadingExistMoods}
+                <Button onClick={onClose} type="link">
+                  {"<"} Back
+                </Button>
+              </Col>
+              {
+                <Col span={24}>
+                  <MoodResult
+                    rating={existMoods?.moods[0]?.rating}
+                    // isLoading={isLoadingExistMoods}
+                  />
+                </Col>
+              }
+              <Col span={24}>
+                <EmotionCard
+                  emotions={emotions}
+                  selectedEmotions={selectedEmotions}
+                  toggleEmotion={toggleEmotion}
+                  // loading={isEmotionsLoading || isFullSuccessEmotions}
+                  className={classes.baseCard}
                 />
               </Col>
-            }
-            <Col span={24}>
-              <EmotionCard
-                emotions={emotions}
-                selectedEmotions={selectedEmotions}
-                toggleEmotion={toggleEmotion}
-                loading={isEmotionsLoading || isFullSuccessEmotions}
-                className={classes.baseCard}
-              />
-            </Col>
-            <Col span={24}>
-              <FeelingsCard
-                feelings={feelings}
-                selectedFeelings={selectedFeelings}
-                toggleFeeling={toggleFeeling}
-                loading={isFeelingsLoading || isFullSuccessFeeling}
-                className={classes.baseCard}
-              />
-            </Col>
-            <Col span={24}>
-              <ThoughtCard
-                value={thought.content}
-                onChange={onChangeThought}
-                disabled={isThoughtsLoading || isFullSuccessThoughts}
-                className={classes.baseCard}
-              />
-            </Col>
-            <div className={classes.wrapApplyBtn}>
-              <Button
-                className={classes.applyBtn}
-                type="primary"
-                size="large"
-                onClick={handleApply}
-                block
-                loading={isApplyLoading}
-                disabled={isApplyDisabled}
-              >
-                APPLY
-              </Button>
-            </div>
-          </Row>
+              <Col span={24}>
+                <FeelingsCard
+                  feelings={feelings}
+                  selectedFeelings={selectedFeelings}
+                  toggleFeeling={toggleFeeling}
+                  // loading={isFeelingsLoading || isFullSuccessFeeling}
+                  className={classes.baseCard}
+                />
+              </Col>
+              <Col span={24}>
+                <ThoughtCard
+                  value={thought.content}
+                  onChange={onChangeThought}
+                  disabled={isThoughtsLoading || isFullSuccessThoughts}
+                  className={classes.baseCard}
+                />
+              </Col>
+
+              <div className={classes.wrapApplyBtn}>
+                <Button
+                  className={classes.applyBtn}
+                  type="primary"
+                  size="large"
+                  onClick={handleApply}
+                  block
+                  loading={isApplyLoading}
+                  disabled={isApplyDisabled}
+                >
+                  APPLY
+                </Button>
+              </div>
+            </Row>
+          </div>
         );
       case "result":
         return (

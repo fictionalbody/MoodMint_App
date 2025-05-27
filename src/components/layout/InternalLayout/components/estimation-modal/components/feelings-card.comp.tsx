@@ -1,12 +1,13 @@
+import { TTagsListItem, TagsList } from "@/components/controllers";
+
 import { Card } from "antd";
 import React from "react";
-import { TagsList, TTagsListItem } from "@/components/controllers";
 
 interface FeelingsCardProps {
   feelings?: TTagsListItem[];
   selectedFeelings: string[];
   toggleFeeling: (id: string) => void;
-  loading: boolean;
+  loading?: boolean;
   className?: string;
 }
 
