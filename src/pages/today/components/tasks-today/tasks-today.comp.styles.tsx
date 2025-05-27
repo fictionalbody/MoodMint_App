@@ -20,6 +20,9 @@ export const useStyles = createUseStyles((theme) => ({
   tasksImg: {
     width: 115,
   },
+  tasksItem: {
+    cursor: "pointer",
+  },
   done: {
     color: theme.colorAccent,
     fontSize: 16,

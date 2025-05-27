@@ -2,17 +2,23 @@ import { moodsMutations, moodsQueries } from "@/core/entities/mood";
 
 import dayjs from "dayjs";
 import { generalStores } from "@/core/shared/general";
+import { useMemo } from "react";
 
 export const useMoodEstimation = () => {
   const { date: estimationDate } = generalStores.useEstimationManageStore();
+  const dateRange = useMemo(() => {
+    if (!estimationDate) return;
+    const day = dayjs(estimationDate);
+    return {
+      from: day.startOf("day").toISOString(),
+      to: day.endOf("day").toISOString(),
+    };
+  }, [estimationDate]);
   const {
     data: existMoods,
     isLoading: isLoadingExistMoods,
     isSuccess: isSuccessExistMoods,
-  } = moodsQueries.useMoodsQuery({
-    from: dayjs(estimationDate).startOf("day").toISOString(),
-    to: dayjs(estimationDate).endOf("day").toISOString(),
-  });
+  } = moodsQueries.useMoodsQuery({ ...dateRange }, { enabled: !!dateRange });
 
   const {
     isSuccess: isSuccessMoodMutation,

@@ -3,26 +3,31 @@ import {
   emotionsMutations,
   emotionsQueries,
 } from "@/core/entities/emotions";
+import { useEffect, useMemo } from "react";
 
 import dayjs from "dayjs";
 import { generalStores } from "@/core/shared/general";
-import { useEffect } from "react";
 
 export function useEmotionsEstimation() {
   const { date: estimationDate } = generalStores.useEstimationManageStore();
   const { emotions, selectedEmotions, toggleEmotion, addSelectedEmotions } =
     emotionsHooks.useEmotionsList();
+  const dateRange = useMemo(() => {
+    if (!estimationDate) return;
+    const day = dayjs(estimationDate);
+    return {
+      from: day.startOf("day").toISOString(),
+      to: day.endOf("day").toISOString(),
+    };
+  }, [estimationDate]);
   const {
     isLoading: isLoadingExistEmotions,
     data: existEmotions,
     isSuccess: isSuccessExistEmotions,
   } = emotionsQueries.useEmotionsQuery({
-    params: {
-      from: dayjs(estimationDate).startOf("day").toISOString(),
-      to: dayjs(estimationDate).endOf("day").toISOString(),
-    },
+    params: dateRange,
     options: {
-      enabled: !!estimationDate,
+      enabled: !!dateRange,
     },
   });
   const {
