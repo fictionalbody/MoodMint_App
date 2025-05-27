@@ -65,6 +65,8 @@ export interface UpdateUserDto {
 
 export interface CreateMoodDto {
   rating: number;
+  /** @format date-time */
+  createdAt: string;
 }
 
 export interface PaginatedQueryDto {
@@ -124,17 +126,23 @@ export interface PushSubscriptionDto {
 }
 
 export interface CreateThoughtDto {
-  title: string;
   content: string;
+  /**
+   * date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats.
+   * @format date-time
+   */
+  createdAt: string;
 }
 
 export interface ThoughtDto {
-  title: string;
   content: string;
+  /**
+   * date in ISO format (e.g. 2025-03-22T00:00:00.000Z) and short (e.g. 2025-03-22) formats.
+   * @format date-time
+   */
+  createdAt: string;
   id: string;
   userId: string;
-  /** @format date-time */
-  createdAt: string;
 }
 
 export interface ThoughtListDto {
@@ -143,8 +151,7 @@ export interface ThoughtListDto {
 }
 
 export interface UpdateThoughtDto {
-  title?: string;
-  content?: string;
+  content: string;
 }
 
 export interface CreateOtpDto {
@@ -159,6 +166,8 @@ export interface VerifyOtpDto {
 
 export interface CreateEmotionDto {
   emotions: string[];
+  /** @format date-time */
+  createdAt: string;
 }
 
 export interface DictionaryDto {
@@ -184,6 +193,8 @@ export interface EmotionFindAllDto {
 
 export interface CreateFeelingsDto {
   feelings: string[];
+  /** @format date-time */
+  createdAt: string;
 }
 
 export interface FeelingDto {

@@ -8,6 +8,7 @@ import {
   SignupPage,
   TodayPage,
 } from "@/pages";
+import { Button, Result } from "antd";
 import { InternalLayout, RootLayout } from "@/components";
 import {
   Link,
@@ -18,7 +19,6 @@ import {
 
 import { APP_URLS } from "@/configs";
 import { PrivateRouter } from "./PrivateRouter";
-import { Button, Result } from "antd";
 
 const isServer = typeof window === "undefined";
 

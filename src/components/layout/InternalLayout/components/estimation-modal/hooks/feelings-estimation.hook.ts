@@ -1,22 +1,28 @@
-import { useEffect } from "react";
 import {
   feelingsHooks,
   feelingsMutations,
   feelingsQueries,
 } from "@/core/entities/feelings";
-import dayjs from "dayjs";
 
-const fromToday = dayjs().startOf("day").toISOString();
-const paramsToday = { from: fromToday };
+import dayjs from "dayjs";
+import { generalStores } from "@/core/shared/general";
+import { useEffect } from "react";
 
 export function useFeelingsEstimation() {
+  const { date: estimationDate } = generalStores.useEstimationManageStore();
   const { feelings, selectedFeelings, toggleFeeling, addSelectedFeelings } =
     feelingsHooks.useFeelingsList();
   const {
     isLoading: isLoadingExistFeelings,
     data: existFeelings,
     isSuccess: isSuccessExistFeelings,
-  } = feelingsQueries.useFeelingsQuery({ params: paramsToday });
+  } = feelingsQueries.useFeelingsQuery({
+    params: {
+      from: dayjs(estimationDate).startOf("day").toISOString(),
+      to: dayjs(estimationDate).endOf("day").toISOString(),
+    },
+    options: { enabled: !!estimationDate },
+  });
   const {
     isSuccess: isSuccessFeelings,
     isPending: isPendingFeelings,

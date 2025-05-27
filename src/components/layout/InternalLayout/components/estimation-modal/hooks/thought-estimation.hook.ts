@@ -1,16 +1,20 @@
-import { useEffect, useState, useCallback } from "react";
 import { thoughtsMutations, thoughtsQueries } from "@/core/entities/thoughts";
-import dayjs from "dayjs";
+import { useCallback, useEffect, useState } from "react";
 
-const fromToday = dayjs().startOf("day").toISOString();
+import dayjs from "dayjs";
+import { generalStores } from "@/core/shared/general";
 
 export function useThoughtEstimation() {
+  const { date: estimationDate } = generalStores.useEstimationManageStore();
   const [thought, setThought] = useState<{ id?: string; content: string }>({
     content: "",
   });
 
   const { data: existThoughts, isSuccess: isSuccessExistThought } =
-    thoughtsQueries.useThoughtsQuery({ from: fromToday });
+    thoughtsQueries.useThoughtsQuery({
+      from: dayjs(estimationDate).startOf("day").toISOString(),
+      to: dayjs(estimationDate).endOf("day").toISOString(),
+    });
   const {
     isSuccess: isSuccessThoughtMutation,
     isPending: loadingThoughtMutation,

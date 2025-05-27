@@ -1,15 +1,11 @@
 import { MoodDto } from "@/generated-base-api/data-contracts";
 import { useMemo } from "react";
 
-type TResult = {
-  rating: string;
-  isCalculated: boolean;
-};
-export function useAverageMood(moods?: MoodDto[]): TResult {
+export function useAverageMood(moods?: MoodDto[]): string {
   return useMemo(() => {
-    if (!moods || moods.length === 0)
-      return { rating: "0", isCalculated: false };
-    const sum = moods.reduce((acc, entry) => acc + entry.rating, 0);
-    return { rating: (sum / moods.length).toFixed(1), isCalculated: true };
+    if (!moods?.length) return "0";
+
+    const total = moods.reduce((sum, entry) => sum + entry.rating, 0);
+    return (total / moods.length).toFixed(1);
   }, [moods]);
 }

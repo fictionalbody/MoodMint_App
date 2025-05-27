@@ -5,19 +5,26 @@ import {
 } from "@/core/entities/emotions";
 
 import dayjs from "dayjs";
+import { generalStores } from "@/core/shared/general";
 import { useEffect } from "react";
 
-const fromToday = dayjs().startOf("day").toISOString();
-const paramsToday = { from: fromToday };
-
 export function useEmotionsEstimation() {
+  const { date: estimationDate } = generalStores.useEstimationManageStore();
   const { emotions, selectedEmotions, toggleEmotion, addSelectedEmotions } =
     emotionsHooks.useEmotionsList();
   const {
     isLoading: isLoadingExistEmotions,
     data: existEmotions,
     isSuccess: isSuccessExistEmotions,
-  } = emotionsQueries.useEmotionsQuery({ params: paramsToday });
+  } = emotionsQueries.useEmotionsQuery({
+    params: {
+      from: dayjs(estimationDate).startOf("day").toISOString(),
+      to: dayjs(estimationDate).endOf("day").toISOString(),
+    },
+    options: {
+      enabled: !!estimationDate,
+    },
+  });
   const {
     isSuccess: isSuccessEmotions,
     isPending: isPendingEmotions,

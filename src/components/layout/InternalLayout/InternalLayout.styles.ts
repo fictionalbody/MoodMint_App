@@ -5,7 +5,7 @@ export const useStyles = createUseStyles((theme) => {
     mainWrap: {
       maxWidth: 600,
       width: "100%",
-      paddingBottom: 70,
+      paddingBottom: 100,
       // padding: {
       //   top: theme.paddingLG,
       //   left: theme.paddingLG,

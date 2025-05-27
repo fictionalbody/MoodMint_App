@@ -5,33 +5,34 @@ import { Link, Outlet } from "react-router-dom";
 
 import { APP_URLS } from "@/configs";
 import { BalloonIcon } from "./icons/balloon.icon";
-import { useState } from "react";
+import dayjs from "dayjs";
+import { generalStores } from "@/core/shared/general";
+import { predictionStores } from "@/core/entities";
 import { useStyles } from "./InternalLayout.styles";
 
 const { Content, Header } = Layout;
 const { Title } = Typography;
 
 export const InternalLayout: React.FC = () => {
+  const classes = useStyles();
   const { items, activeItems, onClickMenu } = useMenu({
     onClickMenuItem: (key: string) => {
       if (key === ASSESSMENT_KEY) openEstimationModal();
     },
   });
-  const classes = useStyles();
-  const [isOpenPredictionModal, setIsOpenPredictionModal] = useState(false);
-  const [isOpenEstimationModal, setIsOpenEstimationModal] = useState(false);
+  const {
+    date: estimationDate,
+    clearDate: clearEstimationDate,
+    setDate: setEstimationDate,
+  } = generalStores.useEstimationManageStore();
+  const { togglePrediction, isPredictionOpen } =
+    predictionStores.usePredictionVisitStore();
 
   const closeEstimationModal = () => {
-    setIsOpenEstimationModal(false);
+    clearEstimationDate();
   };
   const openEstimationModal = () => {
-    setIsOpenEstimationModal(true);
-  };
-  const closePredictionModal = () => {
-    setIsOpenPredictionModal(false);
-  };
-  const openPredictionModal = () => {
-    setIsOpenPredictionModal(true);
+    setEstimationDate(dayjs().startOf("day").toISOString());
   };
 
   return (
@@ -48,7 +49,7 @@ export const InternalLayout: React.FC = () => {
             shape="circle"
             className={classes.header_btn}
             icon={<BalloonIcon />}
-            onClick={openPredictionModal}
+            onClick={togglePrediction}
           />
         </Flex>
       </Header>
@@ -63,11 +64,8 @@ export const InternalLayout: React.FC = () => {
         selectedKeys={activeItems}
         onClick={onClickMenu}
       />
-      <PredictionModal
-        isOpen={isOpenPredictionModal}
-        close={closePredictionModal}
-      />
-      {isOpenEstimationModal && (
+      <PredictionModal isOpen={isPredictionOpen} close={togglePrediction} />
+      {!!estimationDate && (
         <EstimationModal isOpen={true} onClose={closeEstimationModal} />
       )}
     </Layout>

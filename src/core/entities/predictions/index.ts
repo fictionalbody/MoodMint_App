@@ -1,2 +1,3 @@
 export * as predictionsQueries from "./queries";
-export * as PredictionTypes from "./types";
+export * as predictionTypes from "./types";
+export * as predictionStores from "./stores";

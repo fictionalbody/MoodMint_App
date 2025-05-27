@@ -1,6 +1,6 @@
 import { Space, Tag } from "antd";
 
-import { EMOJI_MAP } from "@/core/constants";
+import { EMOJI_EMOTIONS_MAP } from "@/core/constants";
 import clsx from "clsx";
 import { emotionsQueries } from "@/core/entities/emotions";
 import { useMemo } from "react";
@@ -20,7 +20,7 @@ export const EmotionsList: React.FC<Props> = ({
   const classes = useStyles();
   const { data: emotions } = emotionsQueries.useEmotionsDictQuery({
     select: (data) =>
-      data?.map((item) => ({ ...item, emoji: EMOJI_MAP[item.name] })),
+      data?.map((item) => ({ ...item, emoji: EMOJI_EMOTIONS_MAP[item.name] })),
   });
 
   const emotionsRender = useMemo(() => {

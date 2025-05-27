@@ -1,7 +1,11 @@
 import dayjs from "dayjs";
 import { useMemo } from "react";
 
-export const useStreak = <T, K extends keyof T>(key: K, data?: T[]) => {
+export const useStreak = <T, K extends keyof T>(
+  key: K,
+  maxCount: number,
+  data?: T[]
+) => {
   return useMemo(() => {
     if (!data || data.length === 0) return null;
 
@@ -24,7 +28,7 @@ export const useStreak = <T, K extends keyof T>(key: K, data?: T[]) => {
 
     while (localDates.has(day.format("YYYY-MM-DD"))) {
       streak++;
-      if (streak >= 7) return "7+";
+      if (streak >= maxCount) return streak;
       day = day.subtract(1, "day");
     }
 

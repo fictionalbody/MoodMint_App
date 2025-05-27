@@ -1,5 +1,5 @@
-import { theme } from 'antd';
-import { ThemeProvider } from 'react-jss';
+import { ThemeProvider } from "react-jss";
+import { theme } from "antd";
 
 export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
