@@ -15,7 +15,7 @@ export const ASSESSMENT_KEY = "estimation";
 
 const items = [
   {
-    key: "calendar",
+    key: APP_URLS.today,
     icon: <CalendarOutlined />,
   },
   {
@@ -28,7 +28,7 @@ const items = [
     className: "menu-item-logo",
   },
   {
-    key: APP_URLS.today,
+    key: APP_URLS.calendar,
     icon: <BookOutlined />,
   },
 

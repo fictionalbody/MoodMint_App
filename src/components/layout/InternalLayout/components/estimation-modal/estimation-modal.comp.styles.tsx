@@ -1,17 +1,17 @@
-import { createUseStyles } from "react-jss";
 import { ESTIMATION_STEPS } from "./estimation-modal.comp.const";
+import { createUseStyles } from "react-jss";
 
 export const useStyles = createUseStyles((theme) => ({
   rootWrap: {
     [`&.${ESTIMATION_STEPS.init}`]: {
       display: "flex",
       justifyContent: "center",
-      alignItems: "flex-end",
+      alignItems: "flex-end !important",
       paddingBottom: 60,
     },
     [`&.${ESTIMATION_STEPS.full}`]: {
       "& .ant-modal-content": {
-        background: "transparent",
+        background: "transparent !important",
         boxShadow: "none",
         padding: {
           left: theme.paddingXS,
@@ -90,14 +90,17 @@ export const useStyles = createUseStyles((theme) => ({
   wrapApplyBtn: {
     display: "flex",
     position: "fixed",
-    bottom: 0,
-    left: 0,
-    right: 0,
+    bottom: "0 !important",
+    left: "0 !important",
+    right: "0 !important",
     justifyContent: "center",
     padding: theme.paddingMD,
     background: theme.colorAccent,
     borderTop: `3px solid ${theme.colorPrimary}`,
     zIndex: 999999,
+    animationName: "$fadeIn",
+    animationDuration: "1s",
+    animationFillMode: "forwards",
   },
   applyBtn: {
     width: "288px!important",

@@ -1,15 +1,4 @@
 import { Button, Card, Col, Modal, Row, Spin, Typography } from "antd";
-import dayjs from "dayjs";
-import { useState, useEffect } from "react";
-
-import { useStyles } from "./estimation-modal.comp.styles";
-import { TProps, TStep } from "./estimation-modal.comp.types";
-import {
-  useEmotionsEstimation,
-  useFeelingsEstimation,
-  useMoodEstimation,
-  useThoughtEstimation,
-} from "./hooks";
 import {
   EmotionCard,
   FeelingsCard,
@@ -17,19 +6,30 @@ import {
   MoodSelect,
   ThoughtCard,
 } from "./components";
+import { TProps, TStep } from "./estimation-modal.comp.types";
+import { useEffect, useState } from "react";
+import {
+  useEmotionsEstimation,
+  useFeelingsEstimation,
+  useMoodEstimation,
+  useThoughtEstimation,
+} from "./hooks";
+
+import { CareTipCategoryItem } from "./care-tips";
 import { ESTIMATION_STEPS } from "./estimation-modal.comp.const";
 import { ImprintLogoIcon } from "@/icons";
 import { LoadingOutlined } from "@ant-design/icons";
-import { CareTipCategoryItem } from "./care-tips";
+import dayjs from "dayjs";
+import { generalStores } from "@/core/shared/general";
 import { useEstimationApply } from "./useEstimationApply";
+import { useStyles } from "./estimation-modal.comp.styles";
 
 const { Title, Text } = Typography;
-const today = dayjs().startOf("day");
 
 type CareTip = CareTipCategoryItem & { messageIndex: number };
 export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
+  const { date: estimationDate } = generalStores.useEstimationManageStore();
   const classes = useStyles();
-
   const [step, setStep] = useState<TStep | null>(null);
   const [tip, setTip] = useState<CareTip | null>(null);
 
@@ -39,8 +39,6 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     isLoadingExistMoods,
     isSuccessMoodMutation,
     isSuccessExistMoods,
-    isCalculatedRating,
-    rating,
     saveMood,
   } = useMoodEstimation();
 
@@ -87,21 +85,19 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     isSuccessUpdThoughtMutation,
   } = useThoughtEstimation();
 
-  const handleOnClose = () => {
-    onClose?.();
-  };
   useEffect(() => {
+    if (!estimationDate) throw "estimationDate is required";
     if (!isSuccessExistMoods) return;
-    const hasTodayMood = !!existMoods?.moods?.some((mood) => {
+    const isExistMood = !!existMoods?.moods?.some((mood) => {
       const moodDate = dayjs(mood.createdAt).startOf("day");
-      return moodDate.isSame(today);
+      return moodDate.isSame(estimationDate, "day");
     });
-    if (hasTodayMood && step !== "full") {
+    if (isExistMood && step !== "full") {
       setStep("full");
-    } else if (!hasTodayMood && step !== "init") {
+    } else if (!isExistMood && step !== "init") {
       setStep("init");
     }
-  }, [isSuccessExistMoods, existMoods?.moods]);
+  }, [isSuccessExistMoods, existMoods?.moods, estimationDate]);
 
   const { handleApply } = useEstimationApply({
     isSuccessExistEmotions,
@@ -121,7 +117,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     thought,
     thoughtMutation,
     updThoughtMutation,
-    rating: Number(rating),
+    rating: existMoods?.moods[0]?.rating ?? 0,
     setTip,
     setStep,
   });
@@ -166,12 +162,14 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
                 {"<"} Back
               </Button>
             </Col>
-            <Col span={24}>
-              <MoodResult
-                rating={Number(rating)}
-                isCalculatedRating={isCalculatedRating}
-              />
-            </Col>
+            {
+              <Col span={24}>
+                <MoodResult
+                  rating={existMoods?.moods[0]?.rating}
+                  isLoading={isLoadingExistMoods}
+                />
+              </Col>
+            }
             <Col span={24}>
               <EmotionCard
                 emotions={emotions}
@@ -225,7 +223,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
             </div>
             <Card className={classes.resultCard}>
               <Title className={classes.resultCardTitle} level={3}>
-                Care tip today
+                Care tip
               </Title>
               <Text>{tip?.messages[tip.messageIndex]}</Text>
               <Button
@@ -250,10 +248,11 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
       open={isOpen}
       footer={null}
       closable={false}
-      onCancel={handleOnClose}
+      onCancel={onClose}
       className={`${classes.root} ${step}`}
       wrapClassName={`${classes.rootWrap} ${step}`}
       centered={step === ESTIMATION_STEPS.result}
+      forceRender={false}
     >
       {renderStep()}
     </Modal>

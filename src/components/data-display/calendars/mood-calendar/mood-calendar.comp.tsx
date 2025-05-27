@@ -1,4 +1,4 @@
-import { Calendar, CalendarProps, Flex, Typography } from "antd";
+import { Calendar, CalendarProps, Flex, Typography, message } from "antd";
 import { ImprintIcon, ImprintStrokeIcon } from "@/icons";
 import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 import dayjs, { Dayjs } from "dayjs";
@@ -6,11 +6,12 @@ import { useMemo, useState } from "react";
 
 import { MoodCalendarSkeleton } from "./mood-calendar-skeleton.comp";
 import { MoodDto } from "@/generated-base-api/data-contracts";
+import { generalStores } from "@/core/shared/general";
 import { moodsQueries } from "@/core/entities/mood";
 import { useStyles } from "./mood-calendar.comp.styles";
 
 const { Title } = Typography;
-
+const MAX_DAYS = 31;
 const CalendarHeader: CalendarProps<Dayjs>["headerRender"] = ({
   value,
   onChange,
@@ -54,7 +55,7 @@ const CalendarHeader: CalendarProps<Dayjs>["headerRender"] = ({
   );
 };
 const moodParams = {
-  from: dayjs().subtract(60, "days").toISOString(),
+  from: dayjs().subtract(MAX_DAYS, "days").toISOString(),
   pageSize: 100,
 };
 const mapMoodClass: Record<
@@ -70,6 +71,7 @@ const mapMoodClass: Record<
 
 export const MoodCalendar: React.FC = () => {
   const classes = useStyles();
+  const { setDate } = generalStores.useEstimationManageStore();
   const [selectedDate, setSelectedDate] = useState(() => dayjs());
 
   const { data: moods, isLoading: isLoadingMood } =
@@ -84,8 +86,20 @@ export const MoodCalendar: React.FC = () => {
       return acc;
     }, {} as Record<string, MoodDto>);
   }, [moods]);
-  const onPanelChange = (newValue: Dayjs) => {
-    setSelectedDate(newValue);
+  const onSelect: CalendarProps<Dayjs>["onSelect"] = (date, { source }) => {
+    const today = dayjs().startOf("day");
+    const selected = date.startOf("day");
+
+    if (selected.isAfter(today)) {
+      message.info({
+        content: "The future waits. But now matters. Let’s feel it fully.",
+        duration: 3,
+      });
+    } else {
+      source === "date" && setDate(date.toISOString());
+    }
+
+    setSelectedDate(date);
   };
 
   if (isLoadingMood) return <MoodCalendarSkeleton />;
@@ -94,7 +108,7 @@ export const MoodCalendar: React.FC = () => {
     <Calendar
       className={classes.calendar}
       fullscreen={false}
-      onSelect={onPanelChange}
+      onSelect={onSelect}
       headerRender={CalendarHeader}
       cellRender={(date) => {
         const existMood = mappedMoods?.[date.format("YYYY-MM-DD")];
@@ -111,7 +125,9 @@ export const MoodCalendar: React.FC = () => {
         );
       }}
       value={selectedDate}
-      disabledDate={(current) => current.isBefore(dayjs().subtract(60, "days"))}
+      disabledDate={(current) =>
+        current.isBefore(dayjs().subtract(MAX_DAYS, "days"))
+      }
     />
   );
 };

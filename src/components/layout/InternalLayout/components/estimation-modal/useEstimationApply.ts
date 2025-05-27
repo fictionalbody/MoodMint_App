@@ -1,13 +1,21 @@
-import { Dispatch, SetStateAction, useCallback } from "react";
-import { message } from "antd";
-import dayjs from "dayjs";
-import { TStep } from "./estimation-modal.comp.types";
-import { CareTipCategoryItem } from "./care-tips";
 import {
+  CreateEmotionDto,
+  CreateFeelingsDto,
+  CreateThoughtDto,
   EmotionDto,
   FeelingDto,
   ThoughtListDto,
+  UpdateThoughtDto,
 } from "@/generated-base-api/data-contracts";
+import { Dispatch, SetStateAction, useCallback } from "react";
+
+import { CareTipCategoryItem } from "./care-tips";
+import { QUERY_KEYS } from "@/core/constants";
+import { TStep } from "./estimation-modal.comp.types";
+import dayjs from "dayjs";
+import { generalStores } from "@/core/shared/general";
+import { message } from "antd";
+import { useQueryClient } from "@tanstack/react-query";
 
 export interface Emotion {
   id: string;
@@ -24,7 +32,6 @@ export interface Feeling {
 export interface Thought {
   id?: string;
   content: string;
-  title?: string;
 }
 type CareTip = CareTipCategoryItem & { messageIndex: number };
 
@@ -38,22 +45,19 @@ interface UseEstimationApplyArgs {
   existEmotions?: EmotionDto[];
   selectedEmotions: string[];
   emotions: Emotion[];
-  mutateEmotions: MutationFn<{ emotions: string[] }>;
-  mutateUpdateEmotions: MutationFn<{ emotions: string[] }>;
+  mutateEmotions: MutationFn<CreateEmotionDto>;
+  mutateUpdateEmotions: MutationFn<CreateEmotionDto>;
 
   existFeelings?: FeelingDto[];
   selectedFeelings: string[];
   feelings: Feeling[];
-  mutateFeelings: MutationFn<{ feelings: string[] }>;
-  mutateUpdateFeelings: MutationFn<{ feelings: string[] }>;
+  mutateFeelings: MutationFn<CreateFeelingsDto>;
+  mutateUpdateFeelings: MutationFn<CreateFeelingsDto>;
 
   existThoughts?: ThoughtListDto;
   thought: Thought;
-  thoughtMutation: MutationFn<{ content: string; title: string }>;
-  updThoughtMutation: MutationFn<{
-    id: string;
-    thought: { content: string; title?: string };
-  }>;
+  thoughtMutation: MutationFn<CreateThoughtDto>;
+  updThoughtMutation: MutationFn<{ id: string; thought: UpdateThoughtDto }>;
 
   rating: number;
   setTip: Dispatch<SetStateAction<CareTip | null>>;
@@ -82,6 +86,8 @@ export function useEstimationApply({
   setTip,
   setStep,
 }: UseEstimationApplyArgs) {
+  const queryClient = useQueryClient();
+  const { date: estimationDate } = generalStores.useEstimationManageStore();
   const handleApply = useCallback(() => {
     if (!isSuccessExistEmotions) {
       message.error(
@@ -157,7 +163,7 @@ export function useEstimationApply({
         const messageIndex = generateRandomUnique(previousTip?.messageIndex);
         const newTip = { ...lowestTip, messageIndex };
         localStorage.setItem(keyTipStore, JSON.stringify(newTip));
-
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.userEntries] });
         setTip(newTip);
         setStep(() => "result");
       }
@@ -171,7 +177,10 @@ export function useEstimationApply({
         ? mutateUpdateEmotions
         : mutateEmotions;
       mutationFn(
-        { emotions: selectedEmotions },
+        {
+          emotions: selectedEmotions,
+          createdAt: dayjs(estimationDate).toISOString(),
+        },
         {
           onSuccess: () => {
             mutationsCompleted++;
@@ -189,7 +198,10 @@ export function useEstimationApply({
         ? mutateUpdateFeelings
         : mutateFeelings;
       mutationFn(
-        { feelings: selectedFeelings },
+        {
+          feelings: selectedFeelings,
+          createdAt: dayjs(estimationDate).toISOString(),
+        },
         {
           onSuccess: () => {
             mutationsCompleted++;
@@ -204,13 +216,12 @@ export function useEstimationApply({
     const isThought = thought.content.trim() !== "";
     if (!(!isExistThought && !isThought)) {
       mutationsStarted++;
-      if (isExistThought) {
+      if (isExistThought && thought.id) {
         updThoughtMutation(
           {
-            id: thought.id!,
+            id: thought.id,
             thought: {
               content: thought.content,
-              title: existThoughts?.thoughts[0].title,
             },
           },
           {
@@ -224,7 +235,7 @@ export function useEstimationApply({
         thoughtMutation(
           {
             content: thought.content,
-            title: dayjs().format("YYYY-MM-DD"),
+            createdAt: dayjs(estimationDate).toISOString(),
           },
           {
             onSuccess: () => {

@@ -2,6 +2,7 @@ import { AxiosError, AxiosRequestConfig } from "axios";
 
 import { Api } from "@/generated-base-api/Api";
 import { authApi } from "../shared/auth";
+import { message } from "antd";
 import { tokenUtils } from "@/utils";
 
 interface CustomAxiosRequestConfig extends AxiosRequestConfig {
@@ -32,6 +33,11 @@ baseAPI.instance.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as CustomAxiosRequestConfig;
     if (!originalRequest) return Promise.reject(error);
+
+    if (error.response?.status === 429) {
+      message.warning("Too many requests. Please try again later.");
+      return Promise.reject(error);
+    }
 
     if (
       // originalRequest.method === "POST" &&

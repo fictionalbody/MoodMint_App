@@ -1,4 +1,3 @@
-import Color from "color";
 import { theme } from "antd";
 
 const colorPrimaryHEX = "#E2D368";

@@ -19,13 +19,13 @@ dayjs.locale();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   // <ServiceWorkerProvider>
   <React.StrictMode>
-    <AppQueryProvider>
-      <AntDThemeProvider>
-        <AppThemeProvider>
+    <AntDThemeProvider>
+      <AppThemeProvider>
+        <AppQueryProvider>
           <AppRouterProvider />
-        </AppThemeProvider>
-      </AntDThemeProvider>
-    </AppQueryProvider>
+        </AppQueryProvider>
+      </AppThemeProvider>
+    </AntDThemeProvider>
   </React.StrictMode>
   // </ServiceWorkerProvider>
 );

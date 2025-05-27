@@ -1,5 +1,7 @@
 import { Col, Row } from "antd";
+
 import { MoodCalendar } from "@/components";
+import { TasksToday } from "./components";
 import { WellnessOverview } from "./components/wellness-overview";
 import { tokenUtils } from "@/utils";
 
@@ -12,21 +14,12 @@ export const TodayPage: React.FC = () => {
       <Col span={24}>
         <MoodCalendar />
       </Col>
-      <WellnessOverview />
+      <Col span={24}>
+        <WellnessOverview />
+      </Col>
+      <Col span={24}>
+        <TasksToday />
+      </Col>
     </Row>
   );
 };
-// <IntitTourProvider>
-// {
-//   /* <div>
-//         <Divider orientation="center">
-//           <Title level={4}>Hi, {user.fullName}!😸</Title>
-//         </Divider>
-//         <Mood />
-//         <Divider orientation="center">
-//           <Title level={4}>Thoughts</Title>
-//         </Divider>
-//         <Thoughts />
-//       </div> */
-// }
-// </IntitTourProvider>

@@ -1,4 +1,5 @@
-import { Card, Flex, Row, Col, Tag, Typography } from "antd";
+import { Card, Col, Flex, Row, Tag, Typography } from "antd";
+
 import React from "react";
 import { useStyles } from "./mood-result.comp.styles";
 
@@ -11,26 +12,28 @@ export const moodStickers: Record<number, string> = {
 } as const;
 
 interface MoodResultProps {
-  rating: number;
-  isCalculatedRating: boolean;
+  rating?: number;
+  isLoading?: boolean;
 }
 
 const { Title } = Typography;
 
 export const MoodResult: React.FC<MoodResultProps> = ({
   rating,
-  isCalculatedRating,
+  isLoading,
 }) => {
   const classes = useStyles();
   return (
-    <Card className={classes.moodResult} loading={!isCalculatedRating}>
+    <Card className={classes.moodResult} loading={isLoading}>
       <Row>
         <Col span={12}>
-          <img
-            className={classes.moodResultSticker}
-            src={moodStickers[Math.round(+rating)]}
-            alt="Elephant"
-          />
+          {rating && (
+            <img
+              className={classes.moodResultSticker}
+              src={moodStickers[rating]}
+              alt="Elephant"
+            />
+          )}
         </Col>
         <Col span={12}>
           <Flex justify="center" align="center" vertical>

@@ -1,4 +1,5 @@
-// version: 1.0.6
+// version: 1.0.7
+
 import { precacheAndRoute } from "workbox-precaching";
 
 precacheAndRoute(self.__WB_MANIFEST);
