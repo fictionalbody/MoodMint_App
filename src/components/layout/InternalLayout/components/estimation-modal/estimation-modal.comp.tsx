@@ -1,4 +1,4 @@
-import { Button, Card, Col, Modal, Row, Spin, Typography } from "antd";
+import { Button, Card, Col, Row, Spin, Typography } from "antd";
 import {
   EmotionCard,
   FeelingsCard,
@@ -19,6 +19,8 @@ import { CareTipCategoryItem } from "./care-tips";
 import { ESTIMATION_STEPS } from "./estimation-modal.comp.const";
 import { ImprintLogoIcon } from "@/icons";
 import { LoadingOutlined } from "@ant-design/icons";
+import { Modal } from "@/components";
+import clsx from "clsx";
 import dayjs from "dayjs";
 import { generalStores } from "@/core/shared/general";
 import { useEstimationApply } from "./useEstimationApply";
@@ -212,7 +214,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
         );
       case "result":
         return (
-          <div className={classes.estimationResult}>
+          <div>
             <div className={classes.resultSteps}>
               <ImprintLogoIcon className={`${classes.resultStep} mood1`} />
               <ImprintLogoIcon className={`${classes.resultStep} mood2`} />
@@ -244,14 +246,12 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
 
   return (
     <Modal
-      open={isOpen}
-      footer={null}
-      closable={false}
-      onCancel={onClose}
-      className={`${classes.root} ${step}`}
-      wrapClassName={`${classes.rootWrap} ${step}`}
-      centered={step === ESTIMATION_STEPS.result}
-      forceRender={true}
+      isOpen={isOpen}
+      onClose={onClose}
+      classNameOverlay={clsx(
+        classes.modalOverlay,
+        step && ESTIMATION_STEPS[step]
+      )}
     >
       {renderStep()}
     </Modal>

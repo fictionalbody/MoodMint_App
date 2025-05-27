@@ -4,13 +4,17 @@ export const useStyles = createUseStyles((theme) => ({
   moodEstimation: {
     position: "relative",
     paddingTop: 36,
+    paddingBottom: theme.paddingSM,
+    marginTop: 110,
+    background: theme.colorSecondary,
+    borderRadius: theme.borderRadius,
   },
   moodImg: {
     height: 123,
     position: "absolute",
     top: "-100%",
     left: "50%",
-    transform: "translate(-50%, 30%)",
+    transform: "translate(-50%, 48%)",
   },
   moodHeader: {
     marginBottom: `${theme.marginSM}px !important`,
