@@ -2,7 +2,7 @@ import { createUseStyles } from "react-jss";
 
 export const useStyles = createUseStyles((theme) => ({
   moodResult: {
-    marginTop: 15,
+    marginTop: 35,
     position: "relative",
   },
   moodResultSticker: {
@@ -16,5 +16,8 @@ export const useStyles = createUseStyles((theme) => ({
     color: theme.colorSecondaryText,
     fontWeight: 600,
     borderRadius: 30,
+  },
+  moodResultBtn: {
+    padding: 0,
   },
 }));

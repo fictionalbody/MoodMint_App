@@ -92,6 +92,10 @@ export interface MoodFindAllDto {
   total: number;
 }
 
+export interface UpdateMoodDto {
+  rating: number;
+}
+
 export interface RegisterUserDto {
   firstName: string;
   lastName: string;

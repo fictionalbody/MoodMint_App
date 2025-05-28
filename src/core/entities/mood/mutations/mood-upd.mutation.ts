@@ -1,0 +1,37 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { QUERY_KEYS } from "@/core/constants";
+import axios from "axios";
+import { message } from "antd";
+import { moodsApi } from "..";
+
+export const useMoodUpdMutation = () => {
+  const queryClient = useQueryClient();
+  const { data, isPending, isSuccess, mutate, reset } = useMutation({
+    mutationKey: [QUERY_KEYS.moodUpdMutation],
+    mutationFn: moodsApi.updMoodById,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.moods],
+      });
+    },
+    onError: (error) => {
+      console.error(error);
+
+      if (axios.isAxiosError(error)) {
+        message.open({
+          type: "error",
+          content: error.response?.data.message,
+        });
+      }
+    },
+  });
+
+  return {
+    data,
+    isPending,
+    isSuccess,
+    mutate,
+    reset,
+  };
+};

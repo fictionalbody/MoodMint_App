@@ -8,10 +8,11 @@ import { useEffect, useMemo } from "react";
 import dayjs from "dayjs";
 import { generalStores } from "@/core/shared/general";
 
-export function useEmotionsEstimation() {
+export function useEmotionsEstimation(isEnabled: boolean) {
   const { date: estimationDate } = generalStores.useEstimationManageStore();
   const { emotions, selectedEmotions, toggleEmotion, addSelectedEmotions } =
     emotionsHooks.useEmotionsList();
+
   const dateRange = useMemo(() => {
     if (!estimationDate) return;
     const day = dayjs(estimationDate);
@@ -27,7 +28,7 @@ export function useEmotionsEstimation() {
   } = emotionsQueries.useEmotionsQuery({
     params: dateRange,
     options: {
-      enabled: !!dateRange,
+      enabled: !!dateRange && isEnabled,
     },
   });
   const {

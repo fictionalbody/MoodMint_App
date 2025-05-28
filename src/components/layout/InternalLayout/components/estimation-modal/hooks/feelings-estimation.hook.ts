@@ -8,7 +8,7 @@ import { useEffect, useMemo } from "react";
 import dayjs from "dayjs";
 import { generalStores } from "@/core/shared/general";
 
-export function useFeelingsEstimation() {
+export function useFeelingsEstimation(isEnabled: boolean) {
   const { date: estimationDate } = generalStores.useEstimationManageStore();
   const { feelings, selectedFeelings, toggleFeeling, addSelectedFeelings } =
     feelingsHooks.useFeelingsList();
@@ -26,7 +26,7 @@ export function useFeelingsEstimation() {
     isSuccess: isSuccessExistFeelings,
   } = feelingsQueries.useFeelingsQuery({
     params: dateRange,
-    options: { enabled: !!dateRange },
+    options: { enabled: !!dateRange && isEnabled },
   });
   const {
     isSuccess: isSuccessFeelings,

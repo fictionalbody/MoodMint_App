@@ -17,6 +17,8 @@ export const useFeelingsDictQuery = <TSelected = DictionaryDto[]>(
   return useQuery<DictionaryDto[], Error, TSelected>({
     queryKey: [QUERY_KEYS.feelingsDict],
     queryFn: () => feelingsApi.getFeelingsDict(),
+    staleTime: Infinity,
+    gcTime: Infinity,
     ...options,
   });
 };

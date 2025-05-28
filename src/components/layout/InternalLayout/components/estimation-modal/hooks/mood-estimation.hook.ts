@@ -24,14 +24,27 @@ export const useMoodEstimation = () => {
     isSuccess: isSuccessMoodMutation,
     isPending: isPendingMoodMutation,
     mutate: mutateMood,
+    reset: resetMood,
   } = moodsMutations.useMoodMutation();
+  const {
+    isSuccess: isSuccessMoodUpdMutation,
+    isPending: isPendingMoodUpdMutation,
+    mutate: mutateMoodUpd,
+    reset: resetMoodUpd,
+  } = moodsMutations.useMoodUpdMutation();
 
   const saveMood = (rating: number) => {
     if (!estimationDate) throw new Error("Estimation Date is not set");
-    mutateMood({
-      rating: rating,
-      createdAt: dayjs(estimationDate).toISOString(),
-    });
+    const mood = existMoods?.moods[0];
+    mood?.id
+      ? mutateMoodUpd({
+          id: mood.id,
+          mood: { rating },
+        })
+      : mutateMood({
+          rating: rating,
+          createdAt: dayjs(estimationDate).toISOString(),
+        });
   };
 
   return {
@@ -40,6 +53,10 @@ export const useMoodEstimation = () => {
     isSuccessExistMoods,
     isPendingMoodMutation,
     isSuccessMoodMutation,
+    isPendingMoodUpdMutation,
+    isSuccessMoodUpdMutation,
     saveMood,
+    resetMoodUpd,
+    resetMood,
   };
 };

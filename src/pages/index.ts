@@ -6,3 +6,4 @@ export * from "./thoughts";
 export * from "./profile";
 export * from "./assessments";
 export * from "./prediction";
+export * from "./progress";

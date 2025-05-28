@@ -10,7 +10,7 @@ export const TodayPage: React.FC = () => {
 
   if (!user) return null;
   return (
-    <Row gutter={[18, 18]}>
+    <Row gutter={[0, 18]}>
       <Col span={24}>
         <MoodCalendar />
       </Col>

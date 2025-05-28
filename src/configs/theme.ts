@@ -33,6 +33,7 @@ export const themeAntD = {
     },
     Card: {
       colorBorderSecondary: "transparent",
+      bodyPadding: theme.getDesignToken().marginMD,
     },
     Progress: {
       defaultColor: colorPrimaryHEX,
