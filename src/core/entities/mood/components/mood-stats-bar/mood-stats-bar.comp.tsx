@@ -1,0 +1,56 @@
+import { Flex, Typography } from "antd";
+
+import { ImprintIcon } from "@/icons";
+import clsx from "clsx";
+import { moodsTypes } from "../..";
+import { useMemo } from "react";
+import { useStyles } from "./mood-stats-bar.comp.styles";
+
+const { Text } = Typography;
+
+export interface MoodBarItem {
+  name: moodsTypes.TMoodAliases;
+  label: string;
+  percent: number;
+}
+
+interface MoodBarProps {
+  data: readonly MoodBarItem[];
+}
+
+export const MoodStatsBar = ({ data }: MoodBarProps) => {
+  const classes = useStyles();
+
+  const maxPercent = useMemo(
+    () => Math.max(...data.map((m) => m.percent)),
+    [data]
+  );
+  return (
+    <Flex vertical gap="middle">
+      <Flex className={classes.moodRatingItem} justify="space-between">
+        {data.map((mood) => (
+          <Flex key={mood.name} align="center" vertical>
+            <ImprintIcon className={clsx(mood.name, classes.moodIcon)} />
+            <Text className={classes.moodTitle}>{mood.label}</Text>
+            <div className={classes.moodStats}>{mood.percent}%</div>
+          </Flex>
+        ))}
+      </Flex>
+      <Flex className={classes.moodBar}>
+        {data.map((mood) => (
+          <div
+            className={clsx(
+              classes.moodBarItem,
+              mood.name,
+              mood.percent === maxPercent && classes.moodBarItemMax
+            )}
+            key={mood.name}
+            style={{
+              flex: `${mood.percent} 0 0`,
+            }}
+          />
+        ))}
+      </Flex>
+    </Flex>
+  );
+};

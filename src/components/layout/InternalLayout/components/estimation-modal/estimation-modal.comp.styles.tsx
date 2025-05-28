@@ -14,39 +14,6 @@ export const useStyles = createUseStyles((theme) => ({
   fullStep: {
     paddingBottom: 90,
   },
-  moodImg: {
-    height: 123,
-    position: "absolute",
-    top: "-100%",
-    left: "50%",
-    transform: "translate(-50%, 30%)",
-  },
-  moodHeader: {
-    marginBottom: `${theme.marginSM}px !important`,
-    textAlign: "center",
-  },
-  imprintIcon: {
-    fontSize: 46,
-  },
-  imprintIconTitle: {
-    color: theme.colorAccent,
-  },
-  moodResult: {
-    marginTop: 15,
-    position: "relative",
-  },
-  moodResultSticker: {
-    width: 132,
-    position: "absolute",
-    top: "-100%",
-  },
-  moodResultRating: {
-    fontSize: theme.fontSize,
-    backgroundColor: theme.colorPrimary,
-    color: theme.colorSecondaryText,
-    fontWeight: 600,
-    borderRadius: 30,
-  },
   baseCard: {
     "& .ant-card-head": {
       padding: [0, theme.paddingMD],
@@ -82,15 +49,12 @@ export const useStyles = createUseStyles((theme) => ({
     margin: "0 auto",
     marginBottom: 20,
   },
-  "@keyframes fadeIn": {
-    from: { opacity: 0 },
-    to: { opacity: 1 },
-  },
+
   resultStep: {
     position: "absolute",
     fontSize: 32,
     opacity: 0,
-    animationName: "$fadeIn",
+    animationName: "fadeIn",
     animationDuration: "0.6s",
     animationFillMode: "forwards",
     "&:nth-child(1)": {
@@ -125,7 +89,7 @@ export const useStyles = createUseStyles((theme) => ({
   },
   resultCard: {
     background: theme.colorAccent,
-    animationName: "$fadeIn",
+    animationName: "fadeIn",
     animationDuration: ".8s",
   },
   resultCardTitle: {

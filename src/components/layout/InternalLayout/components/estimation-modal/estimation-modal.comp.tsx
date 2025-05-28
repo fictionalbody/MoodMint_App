@@ -41,8 +41,14 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     isLoadingExistMoods,
     isSuccessMoodMutation,
     isSuccessExistMoods,
+    isPendingMoodUpdMutation,
+    isSuccessMoodUpdMutation,
     saveMood,
+    resetMoodUpd,
+    resetMood,
   } = useMoodEstimation();
+
+  const isExistMood = !!existMoods?.moods[0];
 
   const {
     emotions = [],
@@ -57,7 +63,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     isPendingUpdateEmotions,
     isSuccessEmotions,
     isSuccessUpdateEmotions,
-  } = useEmotionsEstimation();
+  } = useEmotionsEstimation(isExistMood);
 
   const {
     feelings = [],
@@ -72,7 +78,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     isPendingUpdateFeelings,
     isSuccessFeelings,
     isSuccessUpdateFeelings,
-  } = useFeelingsEstimation();
+  } = useFeelingsEstimation(isExistMood);
 
   const {
     thought,
@@ -85,7 +91,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     updThoughtMutation,
     isSuccessThoughtMutation,
     isSuccessUpdThoughtMutation,
-  } = useThoughtEstimation();
+  } = useThoughtEstimation(isExistMood);
 
   useEffect(() => {
     if (!isSuccessExistMoods || !estimationDate) return;
@@ -139,6 +145,12 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
     isEmotionsLoading || isFeelingsLoading || isThoughtsLoading;
   const isApplyDisabled = isApplyLoading;
 
+  const onEditMood = () => {
+    setStep("init");
+    resetMoodUpd();
+    resetMood();
+  };
+
   const renderStep = () => {
     switch (step) {
       case "init":
@@ -147,7 +159,9 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
             spinning={
               isPendingMoodMutation ||
               isLoadingExistMoods ||
-              isSuccessMoodMutation
+              isSuccessMoodMutation ||
+              isPendingMoodUpdMutation ||
+              isSuccessMoodUpdMutation
             }
             indicator={<LoadingOutlined spin />}
             size="large"
@@ -182,6 +196,7 @@ export const EstimationModal: React.FC<TProps> = ({ isOpen, onClose }) => {
                 <Col span={24}>
                   <MoodResult
                     rating={existMoods?.moods[0]?.rating}
+                    action={onEditMood}
                     // isLoading={isLoadingExistMoods}
                   />
                 </Col>

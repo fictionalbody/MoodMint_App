@@ -12,5 +12,5 @@ export const APP_URLS = {
   assessment: `${APP_URL_INDEX}assessments/:assessmentId`,
   predictions: `${APP_URL_INDEX}predictions`,
   prediction: `${APP_URL_INDEX}predictions/:predictionId`,
-  calendar: `${APP_URL_INDEX}calendar`,
+  progress: `${APP_URL_INDEX}progress`,
 };

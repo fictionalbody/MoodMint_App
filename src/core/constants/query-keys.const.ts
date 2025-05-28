@@ -4,6 +4,7 @@ export const QUERY_KEYS = {
   emailConfirm: "emailConfirm",
   moods: "moods",
   moodMutation: "moodMutation",
+  moodUpdMutation: "moodUpdMutation",
   thought: "thought",
   thoughts: "thoughts",
   thoughtMutation: "thoughtMutation",

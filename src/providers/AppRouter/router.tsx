@@ -5,6 +5,7 @@ import {
   LoginPage,
   PredictionPage,
   ProfilePage,
+  ProgressPage,
   SignupPage,
   TodayPage,
 } from "@/pages";
@@ -92,28 +93,10 @@ const config = [
             ),
           },
           {
-            path: APP_URLS.calendar,
+            path: APP_URLS.progress,
             element: (
               <PrivateRouter>
-                <div
-                  style={{
-                    height: "100vh",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Result
-                    icon={false}
-                    title="Page Under Construction"
-                    subTitle="This page is currently under development and will be available soon."
-                    extra={
-                      <Link to={APP_URLS.today}>
-                        <Button type="primary">Back to Home</Button>
-                      </Link>
-                    }
-                  />
-                </div>
+                <ProgressPage />
               </PrivateRouter>
             ),
           },

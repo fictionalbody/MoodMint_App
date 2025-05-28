@@ -3,13 +3,14 @@ import Icon from "@ant-design/icons";
 
 type CustomIconComponentProps = GetProps<typeof Icon>;
 
-const ImprintSvg = () => (
+export const ImprintSvg: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
   <svg
     width="1em"
     height="1em"
     viewBox="0 0 34 30"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
+    {...props}
   >
     <path d="M27.3716 2.0398C27.2997 2.32426 27.1968 2.60006 27.0648 2.8623C25.918 5.1606 22.959 6.0301 20.4577 4.794C19.5549 4.36881 18.7994 3.68616 18.2868 2.83264C17.7743 1.97912 17.5279 0.993209 17.5788 0C21.2364 0.0658 24.6296 0.7003 27.3716 2.0398Z" />
     <path d="M33.8327 10.81C31.591 11.5761 29 10.4199 27.8957 8.06986C27.3202 6.88207 27.2223 5.52018 27.622 4.26286C27.8066 3.6737 28.1101 3.12831 28.5139 2.66016C29.9699 3.52002 31.2071 4.70263 32.1296 6.11607C33.052 7.52952 33.6348 9.13575 33.8327 10.81Z" />

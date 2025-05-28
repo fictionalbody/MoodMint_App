@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
 /// <reference types="vite-plugin-pwa/react" />
-import "graphql";
 import { GlobalToken } from "antd";
+import "antd/es/theme/interface/alias";
 
-// filepath: c:\Users\front\OneDrive\Desktop\proj\MoodMint\vite-env.d.ts
 declare module "virtual:pwa-register/react" {
   import { Dispatch, SetStateAction } from "react";
 
@@ -24,29 +23,23 @@ declare module "virtual:pwa-register/react" {
   };
 }
 
-declare global {
-  type CustomIconComponentProps = GetProps<typeof Icon>;
-  namespace Jss {
-    export interface Theme extends GlobalToken {
-      colorSecondary: string;
-      colorSecondaryText: string;
-      colorAccent: string;
-      colorMood1: string;
-      colorMood2: string;
-      colorMood3: string;
-      colorMood4: string;
-      colorMood5: string;
-    }
+declare module "antd/es/theme/interface/alias" {
+  interface AliasToken {
+    colorAccent: string;
+    colorSecondary: string;
+    colorSecondaryText: string;
+    colorMood1: string;
+    colorMood2: string;
+    colorMood3: string;
+    colorMood4: string;
+    colorMood5: string;
   }
 }
 
-declare module "graphql" {
-  interface GraphQLErrorExtensions {
-    code?: string;
-  }
-
-  interface GraphQLError {
-    extensions?: GraphQLErrorExtensions;
+declare global {
+  type CustomIconComponentProps = GetProps<typeof Icon>;
+  namespace Jss {
+    export interface Theme extends GlobalToken {}
   }
 }
 

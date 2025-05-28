@@ -19,7 +19,7 @@ const items = [
     icon: <CalendarOutlined />,
   },
   {
-    key: APP_URLS.assessments,
+    key: APP_URLS.progress,
     icon: <BarChartOutlined />,
   },
   {
@@ -28,7 +28,7 @@ const items = [
     className: "menu-item-logo",
   },
   {
-    key: APP_URLS.calendar,
+    key: APP_URLS.assessments,
     icon: <BookOutlined />,
   },
 

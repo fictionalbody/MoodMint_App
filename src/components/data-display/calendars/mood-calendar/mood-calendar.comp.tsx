@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import { MoodCalendarSkeleton } from "./mood-calendar-skeleton.comp";
 import { MoodDto } from "@/generated-base-api/data-contracts";
+import { TMoodAliases } from "@/core/entities/mood/types";
 import { generalStores } from "@/core/shared/general";
 import { moodsQueries } from "@/core/entities/mood";
 import { useStyles } from "./mood-calendar.comp.styles";
@@ -58,10 +59,7 @@ const moodParams = {
   from: dayjs().subtract(MAX_DAYS, "days").toISOString(),
   pageSize: 100,
 };
-const mapMoodClass: Record<
-  number,
-  "mood1" | "mood2" | "mood3" | "mood4" | "mood5"
-> = {
+const mapMoodClass: Record<number, TMoodAliases> = {
   1: "mood1",
   2: "mood2",
   3: "mood3",

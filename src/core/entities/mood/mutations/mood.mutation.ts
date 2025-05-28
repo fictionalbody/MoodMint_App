@@ -7,7 +7,7 @@ import { moodsApi } from "..";
 
 export const useMoodMutation = () => {
   const queryClient = useQueryClient();
-  const { data, isPending, isSuccess, mutate } = useMutation({
+  const { data, isPending, isSuccess, mutate, reset } = useMutation({
     mutationKey: [QUERY_KEYS.moodMutation],
     mutationFn: (...payload: Parameters<typeof moodsApi.createMoods>) =>
       moodsApi.createMoods(...payload),
@@ -33,5 +33,6 @@ export const useMoodMutation = () => {
     isPending,
     isSuccess,
     mutate,
+    reset,
   };
 };

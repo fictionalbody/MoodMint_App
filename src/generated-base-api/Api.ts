@@ -31,6 +31,7 @@ import {
   ResponseUserEntriesDto,
   ThoughtDto,
   ThoughtListDto,
+  UpdateMoodDto,
   UpdatePasswordDto,
   UpdateThoughtDto,
   UpdateUserDto,
@@ -167,6 +168,23 @@ export class Api<
       method: "GET",
       secure: true,
       format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Moods
+   * @name UpdMoodById
+   * @request PATCH:/api/v1.0/moods/{id}
+   * @secure
+   */
+  updMoodById = (id: string, data: UpdateMoodDto, params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/moods/${id}`,
+      method: "PATCH",
+      body: data,
+      secure: true,
+      type: ContentType.Json,
       ...params,
     });
   /**

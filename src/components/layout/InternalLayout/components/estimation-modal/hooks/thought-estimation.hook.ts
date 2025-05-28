@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { generalStores } from "@/core/shared/general";
 
-export function useThoughtEstimation() {
+export function useThoughtEstimation(isEnabled: boolean) {
   const { date: estimationDate } = generalStores.useEstimationManageStore();
   const [thought, setThought] = useState<{ id?: string; content: string }>({
     content: "",
@@ -22,7 +22,7 @@ export function useThoughtEstimation() {
       {
         ...dateRange,
       },
-      { enabled: !!dateRange }
+      { enabled: !!dateRange && isEnabled }
     );
   const {
     isSuccess: isSuccessThoughtMutation,
