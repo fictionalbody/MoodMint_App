@@ -1,46 +1,11 @@
-import { Card, Col, Row, Typography } from "antd";
-import {
-  MoodStatsBar,
-  MoodSwingsChart,
-  moodsQueries,
-} from "@/core/entities/mood";
+import { Card, Col, Flex, Row, Typography } from "antd";
+import { MoodStatsBar, MoodSwingsChart } from "@/core/entities/mood";
 
-import { MoodDto } from "@/generated-base-api/data-contracts";
 import dayjs from "dayjs";
 import { useMoodStats } from "./hooks";
 import { useStyles } from "./progress.page.styles";
 
-export const MOOD_BAR_ITEMS = [
-  { name: "mood1", label: "down", rating: 1 },
-  { name: "mood2", label: "tired", rating: 2 },
-  { name: "mood3", label: "okay", rating: 3 },
-  { name: "mood4", label: "good", rating: 4 },
-  { name: "mood5", label: "great", rating: 5 },
-] as const;
-type MoodBarItem = (typeof MOOD_BAR_ITEMS)[number];
-
-export function getMoodSwingsChartData(
-  moods: MoodDto[]
-): { day: number; mood: number }[] {
-  return moods.map((mood) => ({
-    day: dayjs(mood.createdAt).date(),
-    mood: mood.rating,
-  }));
-}
-
-export function getMoodStatsBarData(moods: MoodDto[]) {
-  const total = moods.length || 1; // щоб не було ділення на 0
-  return MOOD_BAR_ITEMS.map((item) => {
-    const count = moods.filter((m) => m.rating === item.rating).length;
-    return {
-      name: item.name,
-      label: item.label,
-      percent: Math.round((count / total) * 100),
-    };
-  });
-}
-
-const { Title } = Typography;
+const { Title, Text } = Typography;
 const moodParams = {
   from: dayjs().startOf("month").toISOString(),
   pageSize: 50,
@@ -48,7 +13,32 @@ const moodParams = {
 } as const;
 export const ProgressPage = () => {
   const classes = useStyles();
-  const { swingsChartData, moodBarData, isLoading } = useMoodStats(moodParams);
+  const { swingsChartData, moodBarData, isLoading, isSuccess } =
+    useMoodStats(moodParams);
+
+  if (!isLoading && isSuccess && !swingsChartData.length)
+    return (
+      <Flex
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: -1,
+        }}
+        align="center"
+        justify="center"
+        vertical
+      >
+        <Title level={4} type="secondary">
+          The journey begins here
+        </Title>
+        <Text type="secondary">
+          Start tracking to see your unique story unfold.
+        </Text>
+      </Flex>
+    );
 
   return (
     <Row gutter={[18, 18]}>
