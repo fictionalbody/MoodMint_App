@@ -14,7 +14,7 @@ import { MAP_MOOD_CLASSNAME } from "@/core/constants";
 import { MoodSwingsChartProps } from "./mood-swings-chart.comp.types";
 
 const CHART_HEIGHT = 180;
-const CHART_MARGIN = { top: 12, right: 5, left: 0, bottom: 5 };
+const CHART_MARGIN = { top: 12, right: 8, left: 0, bottom: 5 };
 const Y_AXIS_WIDTH = 30;
 const X_AXIS_INTERVAL = 2;
 const ACTIVE_DOT = {

@@ -16,7 +16,11 @@ export const MOOD_BAR_ITEMS = [
 ] as const;
 
 export const useMoodStats = (params: PaginatedQueryDto) => {
-  const { data: moods, isLoading } = moodsQueries.useMoodsQuery(params);
+  const {
+    data: moods,
+    isLoading,
+    isSuccess,
+  } = moodsQueries.useMoodsQuery(params);
 
   const swingsChartData = useMemo(
     () => (moods ? getMoodSwingsChartData(moods.moods) : []),
@@ -28,7 +32,7 @@ export const useMoodStats = (params: PaginatedQueryDto) => {
     [moods]
   );
 
-  return { swingsChartData, moodBarData, isLoading };
+  return { swingsChartData, moodBarData, isLoading, isSuccess };
 };
 
 function getMoodSwingsChartData(
@@ -40,14 +44,40 @@ function getMoodSwingsChartData(
   }));
 }
 
-function getMoodStatsBarData(moods: MoodDto[]) {
-  const total = moods.length || 1; // захист від ділення на 0
-  return MOOD_BAR_ITEMS.map((item) => {
-    const count = moods.filter((m) => m.rating === item.rating).length;
+export function getMoodStatsBarData(moods: MoodDto[]) {
+  if (!moods.length) {
+    return MOOD_BAR_ITEMS.map((item) => ({
+      name: item.name,
+      label: item.label,
+      percent: 0,
+    }));
+  }
+
+  const total = moods.length;
+  const countByRating: Record<number, number> = {};
+  for (const m of moods) {
+    countByRating[m.rating] = (countByRating[m.rating] || 0) + 1;
+  }
+
+  const rawPercents = MOOD_BAR_ITEMS.map(
+    (item) => ((countByRating[item.rating] || 0) / total) * 100
+  );
+
+  let sum = 0;
+  const result = MOOD_BAR_ITEMS.map((item, i) => {
+    let percent;
+    if (i === MOOD_BAR_ITEMS.length - 1) {
+      percent = Math.max(0, 100 - sum);
+    } else {
+      percent = Math.round(rawPercents[i]);
+      sum += percent;
+    }
     return {
       name: item.name,
       label: item.label,
-      percent: Math.round((count / total) * 100),
+      percent,
     };
   });
+
+  return result;
 }
