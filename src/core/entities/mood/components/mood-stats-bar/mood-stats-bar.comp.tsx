@@ -37,19 +37,21 @@ export const MoodStatsBar = ({ data }: MoodBarProps) => {
         ))}
       </Flex>
       <Flex className={classes.moodBar}>
-        {data.map((mood) => (
-          <div
-            className={clsx(
-              classes.moodBarItem,
-              mood.name,
-              mood.percent === maxPercent && classes.moodBarItemMax
-            )}
-            key={mood.name}
-            style={{
-              flex: `${mood.percent} 0 0`,
-            }}
-          />
-        ))}
+        {data.map((mood) =>
+          !!mood.percent ? (
+            <div
+              className={clsx(
+                classes.moodBarItem,
+                mood.name,
+                mood.percent === maxPercent && classes.moodBarItemMax
+              )}
+              key={mood.name}
+              style={{
+                flex: `${mood.percent} 0 0`,
+              }}
+            />
+          ) : null
+        )}
       </Flex>
     </Flex>
   );
