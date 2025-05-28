@@ -8,10 +8,10 @@ import {
   AppThemeProvider,
 } from "./providers";
 
-import { PullToRefresh } from "react-use-pull-to-refresh";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import ReactGA from "react-ga4";
+import ReactPullToRefresh from "react-pull-to-refresh";
 import dayjs from "dayjs";
 
 ReactGA.initialize(import.meta.env.VITE_G_ANALITICS);
@@ -22,7 +22,7 @@ const handleRefresh = async () => {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   // <ServiceWorkerProvider>
   <React.StrictMode>
-    <PullToRefresh onRefresh={handleRefresh} enableOnlyInPWA>
+    <ReactPullToRefresh onRefresh={handleRefresh}>
       <AntDThemeProvider>
         <AppThemeProvider>
           <AppQueryProvider>
@@ -30,7 +30,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           </AppQueryProvider>
         </AppThemeProvider>
       </AntDThemeProvider>
-    </PullToRefresh>
+    </ReactPullToRefresh>
   </React.StrictMode>
   // </ServiceWorkerProvider>
 );
