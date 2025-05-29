@@ -1,20 +1,32 @@
 import { Card, Col, Flex, Row, Typography } from "antd";
 import { MoodStatsBar, MoodSwingsChart } from "@/core/entities/mood";
+import { useEffect, useMemo, useState } from "react";
+import { useMoodData, useMoodStats } from "./hooks";
 
+import { Select } from "@/components";
 import dayjs from "dayjs";
-import { useMoodStats } from "./hooks";
 import { useStyles } from "./progress.page.styles";
 
 const { Title, Text } = Typography;
-const moodParams = {
-  from: dayjs().startOf("month").toISOString(),
-  pageSize: 50,
-  sortOrder: "ASC",
-} as const;
+
 export const ProgressPage = () => {
   const classes = useStyles();
-  const { swingsChartData, moodBarData, isLoading, isSuccess } =
-    useMoodStats(moodParams);
+  const [selectedMonth, setSelectedMonth] = useState<string | undefined>();
+  const { moods, months, isLoading, isSuccess } = useMoodData();
+  const selectorOptions = useMemo(
+    () =>
+      months.map((month) => ({
+        value: month,
+        label: dayjs(month).format("MMMM YYYY"),
+      })),
+    [months]
+  );
+  useEffect(() => {
+    if (!selectorOptions.length) return;
+    setSelectedMonth(selectorOptions[0].value);
+  }, [selectorOptions.length]);
+
+  const { moodBarData, swingsChartData } = useMoodStats(moods, selectedMonth);
 
   if (!isLoading && isSuccess && !swingsChartData.length)
     return (
@@ -42,6 +54,20 @@ export const ProgressPage = () => {
 
   return (
     <Row gutter={[18, 18]}>
+      <Col span={24}>
+        <Flex justify="flex-end">
+          <Select
+            className={classes.selector}
+            options={selectorOptions}
+            size="large"
+            variant="borderless"
+            value={selectedMonth}
+            onChange={(value) => {
+              setSelectedMonth(value);
+            }}
+          />
+        </Flex>
+      </Col>
       <Col span={24}>
         <Card loading={isLoading}>
           <Title className={classes.cardTitle} level={5}>

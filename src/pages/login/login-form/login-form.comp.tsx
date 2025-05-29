@@ -20,7 +20,7 @@ const { useInAppBrowser } = generalHooks;
 
 export const LoginForm = () => {
   const { isInAppBrowser, browser } = useInAppBrowser();
-  console.log(isInAppBrowser, browser);
+
   const [isModalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm<TLoginForm>();
   const { isPending, mutate } = authMutations.useLoginMutation({
