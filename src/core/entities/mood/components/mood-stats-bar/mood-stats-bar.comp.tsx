@@ -21,10 +21,22 @@ interface MoodBarProps {
 export const MoodStatsBar = ({ data }: MoodBarProps) => {
   const classes = useStyles();
 
-  const maxPercent = useMemo(
-    () => Math.max(...data.map((m) => m.percent)),
-    [data]
-  );
+  const { maxPercent, maxCount } = useMemo(() => {
+    let maxPercent = 0;
+    let maxCount = 0;
+
+    for (const m of data) {
+      if (m.percent > maxPercent) {
+        maxPercent = m.percent;
+        maxCount = 1;
+      } else if (m.percent === maxPercent) {
+        maxCount += 1;
+      }
+    }
+
+    return { maxPercent, maxCount };
+  }, [data]);
+
   return (
     <Flex vertical gap="middle">
       <Flex className={classes.moodRatingItem} justify="space-between">
@@ -43,7 +55,9 @@ export const MoodStatsBar = ({ data }: MoodBarProps) => {
               className={clsx(
                 classes.moodBarItem,
                 mood.name,
-                mood.percent === maxPercent && classes.moodBarItemMax
+                mood.percent === maxPercent &&
+                  maxCount === 1 &&
+                  classes.moodBarItemMax
               )}
               key={mood.name}
               style={{
