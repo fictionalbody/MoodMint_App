@@ -4,6 +4,7 @@ import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 import dayjs, { Dayjs } from "dayjs";
 import { useMemo, useState } from "react";
 
+import { MOOD_LOOPBACK_CONFIG } from "@/configs";
 import { MoodCalendarSkeleton } from "./mood-calendar-skeleton.comp";
 import { MoodDto } from "@/generated-base-api/data-contracts";
 import { TMoodAliases } from "@/core/entities/mood/types";
@@ -12,7 +13,6 @@ import { moodsQueries } from "@/core/entities/mood";
 import { useStyles } from "./mood-calendar.comp.styles";
 
 const { Title } = Typography;
-const MAX_DAYS = 31;
 const CalendarHeader: CalendarProps<Dayjs>["headerRender"] = ({
   value,
   onChange,
@@ -55,9 +55,10 @@ const CalendarHeader: CalendarProps<Dayjs>["headerRender"] = ({
     </Flex>
   );
 };
+const { MAX_DATE, MAX_ITEMS } = MOOD_LOOPBACK_CONFIG();
 const moodParams = {
-  from: dayjs().subtract(MAX_DAYS, "days").toISOString(),
-  pageSize: 100,
+  from: MAX_DATE,
+  pageSize: MAX_ITEMS,
 };
 const mapMoodClass: Record<number, TMoodAliases> = {
   1: "mood1",
@@ -123,9 +124,7 @@ export const MoodCalendar: React.FC = () => {
         );
       }}
       value={selectedDate}
-      disabledDate={(current) =>
-        current.isBefore(dayjs().subtract(MAX_DAYS, "days"))
-      }
+      disabledDate={(current) => !current.isAfter(dayjs(MAX_DATE))}
     />
   );
 };

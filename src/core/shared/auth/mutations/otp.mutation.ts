@@ -8,7 +8,6 @@ export const useOtpMutation = () => {
   const { data, isPending, isSuccess, mutate } = useMutation({
     mutationKey: [QUERY_KEYS.otpMutation],
     mutationFn: (...payload: Parameters<typeof authApi.createOtp>) => {
-      console.log(...payload);
       return authApi.createOtp(...payload);
     },
     onError: (error) => {

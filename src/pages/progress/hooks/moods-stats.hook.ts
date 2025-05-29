@@ -1,11 +1,8 @@
-import {
-  MoodDto,
-  PaginatedQueryDto,
-} from "@/generated-base-api/data-contracts";
+import { useMemo, useRef } from "react";
 
+import { MoodDto } from "@/generated-base-api/data-contracts";
 import dayjs from "dayjs";
-import { moodsQueries } from "@/core/entities/mood";
-import { useMemo } from "react";
+import { moodsTypes } from "@/core/entities/mood";
 
 export const MOOD_BAR_ITEMS = [
   { name: "mood1", label: "down", rating: 1 },
@@ -15,69 +12,105 @@ export const MOOD_BAR_ITEMS = [
   { name: "mood5", label: "great", rating: 5 },
 ] as const;
 
-export const useMoodStats = (params: PaginatedQueryDto) => {
-  const {
-    data: moods,
-    isLoading,
-    isSuccess,
-  } = moodsQueries.useMoodsQuery(params);
+interface MoodStatsResult {
+  swingsChartData: ReturnType<typeof getMoodSwingsChartData>;
+  moodBarData: ReturnType<typeof getMoodStatsBarData>;
+}
 
-  const swingsChartData = useMemo(
-    () => (moods ? getMoodSwingsChartData(moods.moods) : []),
-    [moods]
-  );
+export function useMoodStats(moods: MoodDto[], selectedMonth?: string) {
+  // ключ для кешу
+  const key = selectedMonth || "all";
+  const cache = useRef<Map<string, MoodStatsResult>>(new Map());
 
-  const moodBarData = useMemo(
-    () => (moods ? getMoodStatsBarData(moods.moods) : []),
-    [moods]
-  );
+  // завжди рахуємо через useMemo, але використовуємо кеш як оптимізацію
+  const result = useMemo(() => {
+    if (cache.current.has(key) && cache.current.get(key)) {
+      return cache.current.get(key)!;
+    }
+    const from = selectedMonth ? dayjs(selectedMonth).startOf("month") : null;
+    const to = selectedMonth ? dayjs(selectedMonth).endOf("month") : null;
+    const filteredMoods =
+      from && to
+        ? moods.filter((mood) => {
+            const date = dayjs(mood.createdAt);
+            return (
+              (date.isAfter(from) || date.isSame(from, "day")) &&
+              (date.isBefore(to) || date.isSame(to, "day"))
+            );
+          })
+        : moods;
 
-  return { swingsChartData, moodBarData, isLoading, isSuccess };
-};
+    const swingsChartData = getMoodSwingsChartData(filteredMoods);
+    const moodBarData = getMoodStatsBarData(filteredMoods);
 
-function getMoodSwingsChartData(
-  moods: MoodDto[]
-): { day: number; mood: number }[] {
+    const computed: MoodStatsResult = { swingsChartData, moodBarData };
+    cache.current.set(key, computed);
+    return computed;
+  }, [moods, selectedMonth]);
+
+  return result;
+}
+
+function getMoodSwingsChartData(moods: MoodDto[]) {
   return moods.map((mood) => ({
     day: dayjs(mood.createdAt).date(),
     mood: mood.rating,
   }));
 }
 
-export function getMoodStatsBarData(moods: MoodDto[]) {
-  if (!moods.length) {
-    return MOOD_BAR_ITEMS.map((item) => ({
-      name: item.name,
-      label: item.label,
+function getMoodStatsBarData(
+  moods: MoodDto[]
+): { name: moodsTypes.TMoodAliases; label: string; percent: number }[] {
+  const total = moods.length;
+  if (total === 0) {
+    return MOOD_BAR_ITEMS.map(({ name, label }) => ({
+      name,
+      label,
       percent: 0,
     }));
   }
 
-  const total = moods.length;
-  const countByRating: Record<number, number> = {};
-  for (const m of moods) {
-    countByRating[m.rating] = (countByRating[m.rating] || 0) + 1;
+  // Порахувати кількість для кожного рейтингу одним проходом
+  const countByRating = new Array(6).fill(0); // [0, ... 5]
+  for (let i = 0; i < total; i++) {
+    countByRating[moods[i].rating]++;
   }
 
-  const rawPercents = MOOD_BAR_ITEMS.map(
-    (item) => ((countByRating[item.rating] || 0) / total) * 100
+  // Знайти скільки унікальних настроїв є
+  const uniqueRatings = MOOD_BAR_ITEMS.filter(
+    (item) => countByRating[item.rating] > 0
   );
+  const uniqueCount = uniqueRatings.length;
 
-  let sum = 0;
-  const result = MOOD_BAR_ITEMS.map((item, i) => {
-    let percent;
-    if (i === MOOD_BAR_ITEMS.length - 1) {
-      percent = Math.max(0, 100 - sum);
-    } else {
-      percent = Math.round(rawPercents[i]);
-      sum += percent;
-    }
-    return {
-      name: item.name,
-      label: item.label,
-      percent,
-    };
+  if (uniqueCount > 0 && total === uniqueCount) {
+    // Якщо всі оцінки різні (наприклад 3 оцінки різного настрою), розподіли рівно
+    const percent = Math.floor(100 / uniqueCount);
+    return MOOD_BAR_ITEMS.map(({ name, label, rating }) => ({
+      name,
+      label,
+      percent: countByRating[rating] > 0 ? percent : 0,
+    }));
+  }
+  let itemsWithRaw = MOOD_BAR_ITEMS.map((item) => {
+    const raw = (countByRating[item.rating] / total) * 100;
+    return { ...item, raw, percent: Math.floor(raw) };
   });
 
-  return result;
+  let sum = itemsWithRaw.reduce((s, i) => s + i.percent, 0);
+  let diffs = itemsWithRaw.map((i, idx) => ({
+    idx,
+    diff: i.raw - i.percent,
+  }));
+  diffs.sort((a, b) => b.diff - a.diff);
+
+  for (let i = 0; sum < 100 && i < diffs.length; i++) {
+    itemsWithRaw[diffs[i].idx].percent++;
+    sum++;
+  }
+
+  return itemsWithRaw.map(({ name, label, percent }) => ({
+    name,
+    label,
+    percent,
+  }));
 }

@@ -9,7 +9,6 @@ export const PrivateRouter: React.FC<{ children: React.ReactNode }> = ({
   const location = useLocation();
   const query = new URLSearchParams(location.search);
   const queryToken = query.get("token");
-  queryToken && console.log(tokenUtils.decodeToken(queryToken));
   if (
     queryToken &&
     tokenUtils.decodeToken(queryToken) &&

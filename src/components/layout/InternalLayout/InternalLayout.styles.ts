@@ -73,6 +73,9 @@ export const useStyles = createUseStyles((theme) => {
         "&:hover": {
           color: `${theme.colorPrimary} !important`,
         },
+        "&.ant-menu-item-selected::after": {
+          content: "none",
+        },
       },
     },
   };
