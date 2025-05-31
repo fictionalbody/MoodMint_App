@@ -13,6 +13,9 @@ export const useFeelingsMutation = () => {
       feelingsApi.postFeelings(...payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.feelings] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.feelingsBestWorst],
+      });
     },
     onError: (error) => {
       console.error(error);

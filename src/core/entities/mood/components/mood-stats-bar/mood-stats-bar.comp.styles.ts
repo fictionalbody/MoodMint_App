@@ -14,13 +14,6 @@ export const useStyles = createUseStyles((theme) => ({
     fontStyle: "italic",
     marginBottom: theme.marginXS,
   },
-  moodStats: {
-    background: theme.colorBgMask,
-    color: theme.colorAccent,
-    fontWeight: "bold",
-    padding: [0, theme.paddingSM],
-    borderRadius: 30,
-  },
   moodBar: {
     height: 30,
     alignItems: "center",

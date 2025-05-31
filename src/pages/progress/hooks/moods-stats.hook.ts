@@ -40,7 +40,7 @@ export function useMoodStats(moods: MoodDto[], selectedMonth?: string) {
           })
         : moods;
 
-    const swingsChartData = getMoodSwingsChartData(filteredMoods);
+    const swingsChartData = getMoodSwingsChartData(filteredMoods).reverse();
     const moodBarData = getMoodStatsBarData(filteredMoods);
 
     const computed: MoodStatsResult = { swingsChartData, moodBarData };

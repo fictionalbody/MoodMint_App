@@ -26,6 +26,8 @@ export const themeAntD = {
     colorMood3: colorMood3HEX,
     colorMood4: colorMood4HEX,
     colorMood5: colorMood5HEX,
+    colorError: colorMood5HEX,
+    colorInfo: colorMood1HEX,
   },
   components: {
     Button: {
@@ -51,6 +53,9 @@ export const themeAntD = {
       activeShadow: "none",
       colorTextPlaceholder: "#ccc",
       colorBorder: "transparent",
+    },
+    Menu: {
+      activeBarBorderWidth: 0,
     },
   },
   algorithm: theme.darkAlgorithm,

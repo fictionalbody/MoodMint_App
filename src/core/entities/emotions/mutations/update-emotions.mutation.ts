@@ -13,6 +13,9 @@ export const useUpdateEmotionsMutation = () => {
       emotionsApi.putEmotions(...payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.emotions] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.emotionsStatsFrequent],
+      });
     },
     onError: (error) => {
       console.error(error);

@@ -1,5 +1,6 @@
 import { Flex, Typography } from "antd";
 
+import { BaseBadge } from "@/components";
 import { ImprintIcon } from "@/icons";
 import clsx from "clsx";
 import { moodsTypes } from "../..";
@@ -37,18 +38,23 @@ export const MoodStatsBar = ({ data }: MoodBarProps) => {
     return { maxPercent, maxCount };
   }, [data]);
 
+  const changeDataKey = JSON.stringify(data);
   return (
     <Flex vertical gap="middle">
-      <Flex className={classes.moodRatingItem} justify="space-between">
+      <Flex
+        key={changeDataKey}
+        className={classes.moodRatingItem}
+        justify="space-between"
+      >
         {data.map((mood) => (
           <Flex key={mood.name} align="center" vertical>
             <ImprintIcon className={clsx(mood.name, classes.moodIcon)} />
             <Text className={classes.moodTitle}>{mood.label}</Text>
-            <div className={classes.moodStats}>{mood.percent}%</div>
+            <BaseBadge value={`${mood.percent}%`} />
           </Flex>
         ))}
       </Flex>
-      <Flex className={classes.moodBar}>
+      <Flex key={changeDataKey + 1} className={classes.moodBar}>
         {data.map((mood) =>
           !!mood.percent ? (
             <div

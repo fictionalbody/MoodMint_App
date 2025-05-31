@@ -12,6 +12,7 @@
 
 import {
   AuthResponseDto,
+  BestWorstFeelingsDto,
   CreateEmotionDto,
   CreateFeelingsDto,
   CreateMoodDto,
@@ -22,6 +23,7 @@ import {
   EmotionFindAllDto,
   FeelingDto,
   FeelingFindAllDto,
+  FrequentEmotionDto,
   LoginUserDto,
   MoodDto,
   MoodFindAllDto,
@@ -560,6 +562,32 @@ export class Api<
   /**
    * No description
    *
+   * @tags EmotionStatistics
+   * @name GetFrequentEmotions
+   * @request GET:/api/v1.0/emotions/statistics/frequent
+   * @secure
+   */
+  getFrequentEmotions = (
+    query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
+      limit?: number;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<FrequentEmotionDto[], any>({
+      path: `/api/v1.0/emotions/statistics/frequent`,
+      method: "GET",
+      query: query,
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
    * @tags Dictionaries
    * @name GetEmotionsDict
    * @request GET:/api/v1.0/dictionaries/emotions
@@ -655,6 +683,31 @@ export class Api<
   ) =>
     this.request<FeelingFindAllDto, any>({
       path: `/api/v1.0/feelings`,
+      method: "GET",
+      query: query,
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags FeelingsStatistics
+   * @name GetBestWorstFeelings
+   * @request GET:/api/v1.0/feelings/statistics/best-worst
+   * @secure
+   */
+  getBestWorstFeelings = (
+    query?: {
+      /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      from?: string;
+      /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+      to?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<BestWorstFeelingsDto, any>({
+      path: `/api/v1.0/feelings/statistics/best-worst`,
       method: "GET",
       query: query,
       secure: true,

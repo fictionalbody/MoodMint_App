@@ -17,9 +17,11 @@ export const QUERY_KEYS = {
   emotionsMutation: "emotionsMutation",
   updEmotionsMutation: "updEmotionsMutation",
   emotions: "emotions",
+  emotionsStatsFrequent: "emotionsStatsFrequent",
   feelingsDict: "feelingsDict",
   feelingsMutation: "feelingsMutation",
   updFeelingsMutation: "updFeelingsMutation",
   feelings: "feelings",
+  feelingsBestWorst: "feelingsBestWorst",
   userEntries: "userEntries",
 };
