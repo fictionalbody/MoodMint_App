@@ -69,12 +69,13 @@ export const useStyles = createUseStyles((theme) => {
       "& .ant-menu-item": {
         fontSize: 24,
         padding: [0, 25],
+        outline: "none !important",
         "& .ant-menu-item-icon": { fontSize: 24 },
         "&:hover": {
           color: `${theme.colorPrimary} !important`,
         },
-        "&.ant-menu-item-selected::after": {
-          content: "none",
+        "&::after": {
+          content: "none !important",
         },
       },
     },

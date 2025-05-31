@@ -7,4 +7,7 @@ export const useStyles = createUseStyles((theme) => ({
   selector: {
     width: 180,
   },
+
+  feelingLike: { color: theme.colorError, fontSize: 24 },
+  feelingDislike: { color: theme.colorInfo, fontSize: 24 },
 }));

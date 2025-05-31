@@ -1,8 +1,6 @@
-import { Space, Tag } from "antd";
-
-import clsx from "clsx";
+import { EmojiTag } from "@/components/data-display";
+import { Space } from "antd";
 import { useMemo } from "react";
-import { useStyles } from "./tags-list.comp.styles";
 
 export type TTagsListItem = { id: string; name: string; emoji: string };
 interface Props {
@@ -18,25 +16,20 @@ export const TagsList: React.FC<Props> = ({
   isDisabled = false,
   data,
 }) => {
-  const classes = useStyles();
-
   const listRender = useMemo(() => {
     return data.map(({ id, name, emoji }) => {
       const isActive = selected.includes(id);
 
       return (
-        <Tag.CheckableTag
-          className={clsx(classes.tag, {
-            [classes.tag_disable]: !isActive && isDisabled,
-          })}
+        <EmojiTag
           key={id}
           data-id={id}
           checked={isActive}
           onChange={() => onToggle(id)}
-        >
-          <span>{emoji}</span>
-          <span>{name}</span>
-        </Tag.CheckableTag>
+          emoji={emoji}
+          name={name}
+          disabled={isDisabled}
+        />
       );
     });
   }, [data, selected]);

@@ -69,7 +69,7 @@ export interface CreateMoodDto {
   createdAt: string;
 }
 
-export interface PaginatedQueryDto {
+export interface FindAllMoodQuery {
   /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
   from?: string;
   /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
@@ -149,6 +149,24 @@ export interface ThoughtDto {
   userId: string;
 }
 
+export interface PaginatedQueryDto {
+  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  from?: string;
+  /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  to?: string;
+  /** Page number to retrieve (starts from 1) */
+  page?: number;
+  /**
+   * Number of records per page (max 100)
+   * @max 100
+   */
+  pageSize?: number;
+  /** Field name to sort by (e.g. "createdAt") */
+  sortBy?: string;
+  /** Sorting direction: ASC (ascending) or DESC (descending) */
+  sortOrder?: "ASC" | "DESC";
+}
+
 export interface ThoughtListDto {
   thoughts: ThoughtDto[];
   total: number;
@@ -195,6 +213,20 @@ export interface EmotionFindAllDto {
   total: number;
 }
 
+export interface FrequentEmotionsQueryDto {
+  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  from?: string;
+  /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  to?: string;
+  limit?: number;
+}
+
+export interface FrequentEmotionDto {
+  emotionId: string;
+  name: string;
+  count: number;
+}
+
 export interface CreateFeelingsDto {
   feelings: string[];
   /** @format date-time */
@@ -215,4 +247,24 @@ export interface FeelingDto {
 export interface FeelingFindAllDto {
   feelings: FeelingDto[];
   total: number;
+}
+
+export interface BestWorstFeelingsQueryDto {
+  /** Start date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  from?: string;
+  /** End date in ISO format (e.g. 2025-03-22T00:00:00.000Z) */
+  to?: string;
+}
+
+export interface BestWorstFeelingDto {
+  Id: string;
+  feelingId: string;
+  name: string;
+  score: number;
+  date: string;
+}
+
+export interface BestWorstFeelingsDto {
+  best?: BestWorstFeelingDto;
+  worst?: BestWorstFeelingDto;
 }

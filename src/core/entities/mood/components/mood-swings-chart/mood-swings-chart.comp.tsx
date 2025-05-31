@@ -12,9 +12,8 @@ import { GlobalToken, theme } from "antd";
 import { ImprintSvg } from "@/icons";
 import { MAP_MOOD_CLASSNAME } from "@/core/constants";
 import { MoodSwingsChartProps } from "./mood-swings-chart.comp.types";
-import dayjs from "dayjs";
-import { useMemo } from "react";
 
+const ticks = [1, 8, 15, 22, 29];
 const CHART_HEIGHT = 180;
 const CHART_MARGIN = { top: 12, right: 8, left: 0, bottom: 5 };
 const Y_AXIS_WIDTH = 30;
@@ -60,17 +59,6 @@ const getDot = (token: GlobalToken) => ({
 
 export const MoodSwingsChart = ({ data }: MoodSwingsChartProps) => {
   const { token } = theme.useToken();
-
-  const ticks = useMemo(() => {
-    const daysInMonth = dayjs().daysInMonth();
-    const odd = [];
-    for (let i = 1; i <= daysInMonth; i++) {
-      if (i === 1 || i === daysInMonth || i % 2 === 1) {
-        odd.push(i);
-      }
-    }
-    return odd;
-  }, []);
 
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
