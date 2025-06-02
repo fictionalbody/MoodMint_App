@@ -11,9 +11,6 @@ export const Logo: React.FC = () => {
   return (
     <Flex className={classes.root} justify="center" align="center" vertical>
       <Link to={APP_URLS.index}>
-        <div className={classes.logo_icon}>🐘</div>
-      </Link>
-      <Link to={APP_URLS.index}>
         <Title className={classes.logo_title} level={4}>
           MoodPhant
         </Title>

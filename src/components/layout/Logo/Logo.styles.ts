@@ -11,6 +11,7 @@ export const useStyles = createUseStyles((theme) => {
       lineHeight: 1,
     },
     logo_title: {
+      marginTop: theme.marginSM,
       marginBottom: "0 !important",
     },
   };
