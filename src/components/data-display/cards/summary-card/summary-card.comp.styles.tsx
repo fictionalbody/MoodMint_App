@@ -3,7 +3,7 @@ import { createUseStyles } from "react-jss";
 export const useStyles = createUseStyles((theme) => ({
   root: {
     backgroundColor: theme.colorSecondary,
-    borderRadius: theme.borderRadius,
+    borderRadius: theme.borderRadiusLG,
     padding: theme.paddingSM,
   },
   iconTitle: {
@@ -24,12 +24,12 @@ export const useStyles = createUseStyles((theme) => ({
     padding: [theme.paddingXS, theme.paddingSM],
     marginTop: theme.marginSM,
     backgroundColor: theme.colorAccent,
-    borderRadius: theme.borderRadius,
+    borderRadius: theme.borderRadiusLG,
     lineHeight: 1.4,
   },
   skeleton: {
     backgroundColor: theme.colorSecondary,
-    borderRadius: theme.borderRadius,
+    borderRadius: theme.borderRadiusLG,
     padding: theme.paddingSM,
   },
 }));

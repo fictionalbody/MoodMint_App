@@ -84,7 +84,7 @@ export const useStyles = createUseStyles((theme) => ({
 
   skeleton: {
     backgroundColor: theme.colorSecondary,
-    borderRadius: theme.borderRadius,
+    borderRadius: theme.borderRadiusLG,
     padding: theme.paddingMD,
   },
 }));

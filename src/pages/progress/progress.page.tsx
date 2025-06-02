@@ -89,7 +89,9 @@ export const ProgressPage = () => {
             />
           </Col>
         )}
-        {isSuccessFeelings && isLoadingFeelings ? null : (
+        {isSuccessFeelings &&
+        !bestWorstFeelings.best &&
+        !bestWorstFeelings.worst ? null : (
           <Col span={24}>
             <BestWorstFeelingsCard
               data={bestWorstFeelings ?? EMPTY_OBJECT}

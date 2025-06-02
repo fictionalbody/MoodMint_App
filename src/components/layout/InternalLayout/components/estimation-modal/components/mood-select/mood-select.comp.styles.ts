@@ -7,7 +7,7 @@ export const useStyles = createUseStyles((theme) => ({
     paddingBottom: theme.paddingSM,
     marginTop: 110,
     background: theme.colorSecondary,
-    borderRadius: theme.borderRadius,
+    borderRadius: theme.borderRadiusLG,
   },
   moodImg: {
     height: 123,

@@ -26,12 +26,12 @@ export const useStyles = createUseStyles((theme) => ({
     height: "100%",
     flex: "0 0 0",
     "&:first-child": {
-      borderTopLeftRadius: theme.borderRadius,
-      borderBottomLeftRadius: theme.borderRadius,
+      borderTopLeftRadius: theme.borderRadiusLG,
+      borderBottomLeftRadius: theme.borderRadiusLG,
     },
     "&:last-child": {
-      borderTopRightRadius: theme.borderRadius,
-      borderBottomRightRadius: theme.borderRadius,
+      borderTopRightRadius: theme.borderRadiusLG,
+      borderBottomRightRadius: theme.borderRadiusLG,
     },
     "&.mood1": {
       background: theme.colorMood1,
@@ -53,6 +53,6 @@ export const useStyles = createUseStyles((theme) => ({
     height: "120%",
     zIndex: 1,
     boxShadow: theme.boxShadow,
-    borderRadius: theme.borderRadius,
+    borderRadius: theme.borderRadiusLG,
   },
 }));

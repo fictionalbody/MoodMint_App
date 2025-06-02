@@ -7,7 +7,6 @@ import { tokenUtils } from "@/utils";
 
 export const TodayPage: React.FC = () => {
   const user = tokenUtils.getUser();
-
   if (!user) return null;
   return (
     <Row gutter={[0, 18]}>

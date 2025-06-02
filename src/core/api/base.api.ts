@@ -35,6 +35,7 @@ baseAPI.instance.interceptors.response.use(
     if (!originalRequest) return Promise.reject(error);
 
     if (error.response?.status === 429) {
+      message.destroy();
       message.warning("Too many requests. Please try again later.");
       return Promise.reject(error);
     }
