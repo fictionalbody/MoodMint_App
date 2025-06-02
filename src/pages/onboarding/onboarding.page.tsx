@@ -1,3 +1,5 @@
+import * as amplitude from "@amplitude/analytics-browser";
+
 import { Button, Col, Row } from "antd";
 import { ONBORDING_FLOW, OnboardingOptionType } from "./onboarding.page.const";
 import {
@@ -29,6 +31,12 @@ type TFormData = {
   // key = step id, [] = id values
   [key: string]: Record<string, boolean>;
 };
+export function trackOnboardingStep(stepId: string, selectedValues: string[]) {
+  amplitude.track("onboarding_step_completed", {
+    step_id: stepId,
+    selected_values: selectedValues,
+  });
+}
 const defaultFormData: TFormData = {};
 export const OnboardingPage: React.FC = () => {
   const classes = useStyles();
@@ -44,6 +52,7 @@ export const OnboardingPage: React.FC = () => {
     (stepId: string) => (value: string, type: OnboardingOptionType) => {
       setQuizForm((prev) => {
         if (type === "default") {
+          trackOnboardingStep(stepId, [value]);
           return {
             ...prev,
             [stepId]: { [value]: true },
@@ -83,6 +92,17 @@ export const OnboardingPage: React.FC = () => {
   const continueQuiz = () => {
     setStepDirection("forward");
     const nextStepIndex = indxCurrentQuizStep + 1;
+
+    const currentQuizStep = ONBORDING_FLOW.steps[indxCurrentQuizStep];
+    if (
+      currentQuizStep.type === "option" &&
+      currentQuizStep.options[0].type === "checkable"
+    ) {
+      const stepQuizId = currentQuizStep.id;
+      const valueObj = quizForm[stepQuizId] || {};
+      const value = Object.keys(valueObj).filter((key) => valueObj[key]);
+      trackOnboardingStep(stepQuizId, value);
+    }
     if (nextStepIndex < ONBORDING_FLOW.steps.length) {
       setPendingStep(nextStepIndex);
     } else {

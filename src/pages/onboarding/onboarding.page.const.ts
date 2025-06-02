@@ -633,3 +633,12 @@ export const ONBORDING_FLOW: OnboardingFlowConfig = {
     },
   ],
 };
+// const eventPayload = {
+//     step_id: stepId,
+//     step_title: step?.title ?? "",
+//     selected_values: Array.isArray(values) ? values : [values],
+//     timestamp: new Date().toISOString(),
+//   };
+
+//   // відправляєш в Amplitude
+//   logAmplitudeEvent("onboarding_step_completed", eventPayload);
