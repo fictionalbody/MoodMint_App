@@ -1,5 +1,5 @@
 export const VALIDATE_PATTERNS = {
-  PASSWORD: /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/,
+  PASSWORD: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/,
   HTML: /<[^>]*>/,
   WHITESPACE: /\s/,
 };

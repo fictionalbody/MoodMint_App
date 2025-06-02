@@ -57,7 +57,11 @@ export const registerFormRules = {
           "Password must contain at least one number, one uppercase letter, and one special character",
       },
 
-      { min: 8 },
+      {
+        min: 8,
+        max: 64,
+        message: "Password must be between 8 and 64 characters",
+      },
     ],
     extra:
       "Must be at least 8 characters, and include uppercase, lowercase, number, and special character.",
@@ -76,7 +80,11 @@ export const registerFormRules = {
         message:
           "Password must contain at least one number, one uppercase letter, and one special character",
       },
-      { min: 8 },
+      {
+        min: 8,
+        max: 64,
+        message: "Password must be between 8 and 64 characters",
+      },
       ({ getFieldValue }) => ({
         validator(_, value) {
           if (!value || getFieldValue("password") === value) {
