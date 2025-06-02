@@ -50,7 +50,7 @@ export const useStyles = createUseStyles((theme) => ({
     },
   },
   moodBarItemMax: {
-    height: "120%",
+    transform: "scale3d(1.03, 1.2, 1)",
     zIndex: 1,
     boxShadow: theme.boxShadow,
     borderRadius: theme.borderRadiusSM,

@@ -48,5 +48,12 @@ export const useGlobalStyles = createUseStyles((theme) => ({
     ".ant-select-selection-item": {
       textAlign: "right",
     },
+    ".ant-btn-primary:focus, .ant-btn-primary:active, .ant-btn-primary:hover": {
+      background: `${theme.colorPrimary} !important`,
+      outline: "none !important",
+    },
+    ".ant-btn-primary:disabled": {
+      background: "inherit !important",
+    },
   },
 }));

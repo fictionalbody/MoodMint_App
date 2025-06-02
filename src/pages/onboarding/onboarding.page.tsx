@@ -209,7 +209,14 @@ export const OnboardingPage: React.FC = () => {
         return null;
     }
   };
-
+  console.log("quizForm[currentQuizStep.id]", quizForm[currentQuizStep.id]);
+  const isDisabledContinueBtn =
+    onboardingStep === "quiz" &&
+    currentQuizStep.type === "option" &&
+    currentQuizStep.options[0].type === "checkable" &&
+    (!quizForm[currentQuizStep.id] ||
+      (quizForm[currentQuizStep.id] &&
+        !Object.values(quizForm[currentQuizStep.id]).some(Boolean)));
   return (
     <Row
       className={classes.root}
@@ -237,7 +244,13 @@ export const OnboardingPage: React.FC = () => {
         currentQuizStep.options[0].type === "default") ||
       onboardingStep === "instruction" ? null : (
         <div className={clsx(classes.btnContinueWrap)}>
-          <Button type="primary" size="large" onClick={onContinue} block>
+          <Button
+            type="primary"
+            size="large"
+            onClick={onContinue}
+            block
+            disabled={isDisabledContinueBtn}
+          >
             Continue
           </Button>
         </div>
