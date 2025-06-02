@@ -37,6 +37,14 @@ export const useGlobalStyles = createUseStyles((theme) => ({
       from: { transform: "translateY(20px)", opacity: 0 },
       to: { transform: "translateY(0)", opacity: 1 },
     },
+    "@keyframes slideRight": {
+      from: { transform: "translateX(-20px)", opacity: 0 },
+      to: { transform: "translateX(0)", opacity: 1 },
+    },
+    "@keyframes slideLeft": {
+      from: { transform: "translateX(20px)", opacity: 0 },
+      to: { transform: "translateX(0)", opacity: 1 },
+    },
     ".ant-select-selection-item": {
       textAlign: "right",
     },

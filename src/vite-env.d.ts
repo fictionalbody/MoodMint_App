@@ -28,6 +28,7 @@ declare module "antd/es/theme/interface/alias" {
     colorAccent: string;
     colorSecondary: string;
     colorSecondaryText: string;
+    colorContainer: string;
     colorMood1: string;
     colorMood2: string;
     colorMood3: string;

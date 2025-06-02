@@ -13,4 +13,5 @@ export const APP_URLS = {
   predictions: `${APP_URL_INDEX}predictions`,
   prediction: `${APP_URL_INDEX}predictions/:predictionId`,
   progress: `${APP_URL_INDEX}progress`,
+  onboarding: `${APP_URL_INDEX}onboarding`,
 };

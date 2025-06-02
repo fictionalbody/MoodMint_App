@@ -1,43 +1,20 @@
-import { SummaryCard, SummaryCardSkeleton } from "@/components";
-import { feelingsHooks, feelingsQueries } from "@/core/entities/feelings";
-
 import { BodyIcon } from "@/icons";
 import { Col } from "antd";
-import dayjs from "dayjs";
+import { FeelingDto } from "@/generated-base-api/data-contracts";
+import { SummaryCard } from "@/components";
 import { feelingTips } from "../wellness-overview.comp.const";
-import { useEffect } from "react";
-
-const from = dayjs().startOf("day").subtract(7, "day").toISOString();
-const params = { from };
+import { feelingsHooks } from "@/core/entities/feelings";
 
 interface TopBodySignalCardProps {
-  onEmptyData?: () => void;
+  feelings?: FeelingDto[];
 }
 
 export const TopBodySignalCard: React.FC<TopBodySignalCardProps> = ({
-  onEmptyData,
+  feelings,
 }) => {
-  const {
-    isLoading: isLoadingFeelings,
-    data: feelings,
-    isSuccess,
-    isError,
-  } = feelingsQueries.useFeelingsQuery({ params });
-  const { mostFrequentFeeling, isLoading: isLoadingFrequentFeeling } =
-    feelingsHooks.useMostFrequentFeeling(feelings?.feelings);
+  const { mostFrequentFeeling } =
+    feelingsHooks.useMostFrequentFeeling(feelings);
 
-  useEffect(() => {
-    if (
-      (isSuccess || isError) &&
-      !mostFrequentFeeling &&
-      !isLoadingFrequentFeeling &&
-      onEmptyData
-    ) {
-      onEmptyData();
-    }
-  }, [isLoadingFeelings, mostFrequentFeeling, onEmptyData]);
-
-  if (isLoadingFeelings) return <SummaryCardSkeleton />;
   if (!mostFrequentFeeling) return null;
 
   return (

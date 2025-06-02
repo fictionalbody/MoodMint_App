@@ -1,9 +1,11 @@
 import { theme } from "antd";
 
+// const colorPrimaryHEX = "#FDF8A4";
 const colorPrimaryHEX = "#E2D368";
 const colorSecondaryHEX = "#476D6D";
 const colorSecondaryTextHEX = "#305252";
 const colorAccentHEX = "#5AA7A7";
+const colorContainer = "#699394";
 
 const colorMood1HEX = "#6B8CBF";
 const colorMood2HEX = "#5AA8A7";
@@ -28,10 +30,13 @@ export const themeAntD = {
     colorMood5: colorMood5HEX,
     colorError: colorMood5HEX,
     colorInfo: colorMood1HEX,
+    borderRadius: 32,
+    colorContainer: colorContainer,
   },
   components: {
     Button: {
       primaryColor: colorSecondaryTextHEX,
+      borderRadiusLG: 12,
     },
     Card: {
       colorBorderSecondary: "transparent",

@@ -1,37 +1,19 @@
-import React, { useEffect } from "react";
-import { moodsHooks, moodsQueries } from "@/core/entities/mood";
-
+import { MoodDto } from "@/generated-base-api/data-contracts";
 import { ProgressIcon } from "@/icons";
+import React from "react";
 import { SummaryCard } from "@/components";
-import dayjs from "dayjs";
 import { getMoodSummary } from "../wellness-overview.comp.const";
-
-const from = dayjs().startOf("day").subtract(7, "day").toISOString();
-const params = { from };
+import { moodsHooks } from "@/core/entities/mood";
 
 interface AverageWeekMoodCardProps {
-  onEmptyData?: () => void;
+  moods?: MoodDto[];
 }
 
 export const AverageWeekMoodCard: React.FC<AverageWeekMoodCardProps> = ({
-  onEmptyData,
+  moods,
 }) => {
-  const {
-    data: moods,
-    isLoading,
-    isSuccess,
-    isError,
-  } = moodsQueries.useMoodsQuery(params);
-  const rating = moodsHooks.useAverageMood(moods?.moods);
-  const isHideAverageMood = !moods?.moods?.length;
+  const rating = moodsHooks.useAverageMood(moods);
 
-  useEffect(() => {
-    if ((isSuccess || isError) && isHideAverageMood && onEmptyData) {
-      onEmptyData();
-    }
-  }, [isSuccess, isHideAverageMood, onEmptyData]);
-
-  if (isLoading || isHideAverageMood || rating === null) return null;
   return (
     <SummaryCard
       iconTitle={<ProgressIcon />}

@@ -1,94 +1,70 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { WellnessTipConfig, WellnessTipsData } from "../wellness-overview.comp";
+import { useEffect, useState } from "react";
 
 import dayjs from "dayjs";
 
-const DEFAULT_TIP_INDEX = 0;
-const indexTips = [0, 1, 2, 3];
-const careResultStoreKey = "careResult";
+const CARE_RESULT_STORE_KEY = "careResultTip";
 
-const getCareResultStore = () => {
-  const now = dayjs();
-  const defaultStore = { index: DEFAULT_TIP_INDEX, date: now.toISOString() };
+const saveTipIdxToStorage = (idx: number, date: string) => {
+  localStorage.setItem(CARE_RESULT_STORE_KEY, JSON.stringify({ idx, date }));
+};
 
+const getTipIdxFromStorage = (): { idx: number; date: string } | null => {
   try {
-    const stored = localStorage.getItem(careResultStoreKey);
-    if (!stored) return { careResultStore: defaultStore, now, stored: null };
-
+    const stored = localStorage.getItem(CARE_RESULT_STORE_KEY);
+    if (!stored) return null;
     const parsed = JSON.parse(stored);
-
-    const isValidIndex =
-      typeof parsed.index === "number" && indexTips.includes(parsed.index);
-    const isValidDate =
-      typeof parsed.date === "string" && dayjs(parsed.date).isValid();
-
-    if (!isValidIndex || !isValidDate) {
-      return { careResultStore: defaultStore, now, stored: null };
+    if (typeof parsed.idx === "number" && typeof parsed.date === "string") {
+      return parsed;
     }
-
-    return { careResultStore: parsed, now, stored };
+    return null;
   } catch {
-    // у випадку помилки JSON.parse
-    return { careResultStore: defaultStore, now, stored: null };
+    return null;
   }
 };
 
-const setCareResultStore = (store: { index: number; date: string }) => {
-  localStorage.setItem(careResultStoreKey, JSON.stringify(store));
-};
+function getNextAvailableTipIdx(
+  currentIdx: number,
+  tipsConfig: WellnessTipConfig[],
+  data: WellnessTipsData
+): number {
+  const total = tipsConfig.length;
+  for (let i = 1; i <= total; i++) {
+    const nextIdx = (currentIdx + i) % total;
+    if (tipsConfig[nextIdx].canShow(data)) return nextIdx;
+  }
+  return -1;
+}
 
-const getNextTipIndex = (currentIndex: number) => {
-  const next = currentIndex + 1;
-  return next >= indexTips.length ? DEFAULT_TIP_INDEX : next;
-};
-
-const updateCareResultStore = (newIndex: number) => {
-  const now = dayjs();
-  const updatedStore = { index: newIndex, date: now.toISOString() };
-  setCareResultStore(updatedStore);
-  return updatedStore;
-};
-
-export function useCareResultTip() {
-  const [indexTip, setIndexTip] = useState<null | number>(null);
-  const [seenCount, setSeenCount] = useState<number>(0);
+export function useCareResultTip(
+  data: WellnessTipsData,
+  tipsConfig: WellnessTipConfig[]
+) {
+  const [activeTipIndex, setActiveTipIndex] = useState<number>(0);
 
   useEffect(() => {
-    const { careResultStore, now, stored } = getCareResultStore();
-    const isSameDay = dayjs(careResultStore.date).isSame(now, "day");
-    let updatedStore = careResultStore;
-    if (!isSameDay) {
-      const nextIndex = getNextTipIndex(careResultStore.index);
-      updatedStore = updateCareResultStore(nextIndex);
-    } else if (!stored) {
-      setCareResultStore(careResultStore);
+    const now = dayjs();
+    const stored = getTipIdxFromStorage();
+    let idx = 0;
+
+    if (!tipsConfig.some((tip) => tip.canShow(data))) {
+      setActiveTipIndex(-1);
+      return;
     }
-    setIndexTip(updatedStore.index);
-    setSeenCount(1);
-  }, []);
 
-  const handleEmptyData = useCallback(() => {
-    setSeenCount((prevCount) => {
-      const newCount = prevCount + 1;
-
-      if (newCount >= indexTips.length) {
-        setIndexTip(null);
-        updateCareResultStore(DEFAULT_TIP_INDEX);
-        return 0;
+    if (!stored || !dayjs(stored.date).isSame(now, "day")) {
+      idx = getNextAvailableTipIdx(stored?.idx ?? -1, tipsConfig, data);
+    } else {
+      if (tipsConfig[stored.idx]?.canShow(data)) {
+        idx = stored.idx;
       } else {
-        setIndexTip((prevIndex) => {
-          const current = prevIndex === null ? DEFAULT_TIP_INDEX : prevIndex;
-          const next = getNextTipIndex(current);
-          updateCareResultStore(next);
-          return next;
-        });
-        return newCount;
+        idx = getNextAvailableTipIdx(stored.idx, tipsConfig, data);
       }
-    });
-  }, []);
+    }
 
-  const isAllStepsEmpty = useMemo((): boolean => {
-    return seenCount >= indexTips.length;
-  }, [seenCount]);
+    setActiveTipIndex(idx);
+    if (idx !== -1) saveTipIdxToStorage(idx, now.toISOString());
+  }, [data, tipsConfig]);
 
-  return { indexTip, handleEmptyData, isAllStepsEmpty };
+  return { activeTipIndex };
 }

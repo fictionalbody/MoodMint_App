@@ -1,48 +1,16 @@
-import { SummaryCard, SummaryCardSkeleton } from "@/components";
-import { emotionsHooks, emotionsQueries } from "@/core/entities/emotions";
-
+import { EmotionDto } from "@/generated-base-api/data-contracts";
 import { EmotionIcon } from "@/icons";
-import dayjs from "dayjs";
+import { SummaryCard } from "@/components";
 import { emotionText } from "../wellness-overview.comp.const";
-import { useEffect } from "react";
-
-const from = dayjs().startOf("day").subtract(7, "day").toISOString();
-const params = { from };
+import { emotionsHooks } from "@/core/entities/emotions";
 
 interface TopEmotionCardProps {
-  onEmptyData?: () => void;
+  emotions?: EmotionDto[];
 }
 
-export const TopEmotionCard: React.FC<TopEmotionCardProps> = ({
-  onEmptyData,
-}) => {
-  const {
-    isLoading: isLoadingEmotions,
-    data: emotions,
-    isSuccess,
-    isError,
-  } = emotionsQueries.useEmotionsQuery({ params });
-  const { mostFrequentEmotion, isLoading: isLoadingFrequentEmotions } =
-    emotionsHooks.useMostFrequentEmotion(emotions?.emotions);
-
-  useEffect(() => {
-    if (
-      (isSuccess || isError) &&
-      !isLoadingFrequentEmotions &&
-      !mostFrequentEmotion &&
-      onEmptyData
-    ) {
-      onEmptyData();
-    }
-  }, [
-    isLoadingEmotions,
-    isLoadingFrequentEmotions,
-    mostFrequentEmotion,
-    onEmptyData,
-  ]);
-
-  if (isLoadingEmotions || isLoadingFrequentEmotions)
-    return <SummaryCardSkeleton />;
+export const TopEmotionCard: React.FC<TopEmotionCardProps> = ({ emotions }) => {
+  const { mostFrequentEmotion } =
+    emotionsHooks.useMostFrequentEmotion(emotions);
 
   if (!mostFrequentEmotion) return null;
 

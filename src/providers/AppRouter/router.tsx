@@ -3,16 +3,15 @@ import {
   AssessmentsPage,
   EmailConfirmationPage,
   LoginPage,
+  OnboardingPage,
   PredictionPage,
   ProfilePage,
   ProgressPage,
   SignupPage,
   TodayPage,
 } from "@/pages";
-import { Button, Result } from "antd";
 import { InternalLayout, RootLayout } from "@/components";
 import {
-  Link,
   Navigate,
   createBrowserRouter,
   createMemoryRouter,
@@ -47,6 +46,10 @@ const config = [
       {
         path: APP_URLS.prediction,
         element: <PredictionPage />,
+      },
+      {
+        path: APP_URLS.onboarding,
+        element: <OnboardingPage />,
       },
       {
         path: "/",
