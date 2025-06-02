@@ -1,9 +1,10 @@
 import { VitePWA } from "vite-plugin-pwa";
-// import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig } from "vite";
 import envCompatible from "vite-plugin-env-compatible";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
+
+// import basicSsl from "@vitejs/plugin-basic-ssl";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -25,6 +26,10 @@ export default defineConfig({
       devOptions: {
         enabled: true,
         type: "classic",
+      },
+      //DELETE!!!!!!!!!!!!!!!!!!
+      injectManifest: {
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 МБ, змінюй на потрібний розмір
       },
       manifest: {
         name: "MoodPhant",
