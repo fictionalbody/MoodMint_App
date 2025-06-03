@@ -14,10 +14,10 @@ export const TodayPage: React.FC = () => {
         <MoodCalendar />
       </Col>
       <Col span={24}>
-        <WellnessOverview />
+        <TasksToday />
       </Col>
       <Col span={24}>
-        <TasksToday />
+        <WellnessOverview />
       </Col>
     </Row>
   );
