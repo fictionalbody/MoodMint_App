@@ -2,57 +2,56 @@ name: Generate Changelog
 
 on:
   push:
-    branches:
-      - dev
-  workflow_dispatch:
+    branches: [main]
+  workflow_dispatch:  # кнопка вручну
 
 jobs:
   changelog:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write  # потрібно для git push
+
     steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
-      - name: Get last tag
-        id: last_tag
-        run: |
-          echo "tag=$(git describe --tags --abbrev=0 || echo HEAD)" >> $GITHUB_OUTPUT
-
-      - name: Get commit log
+      - name: Get recent git commits
         id: gitlog
         run: |
           echo "log<<EOF" >> $GITHUB_OUTPUT
-          git log ${{ steps.last_tag.outputs.tag }}..HEAD --pretty=format:"- %s" >> $GITHUB_OUTPUT
+          git log -n 10 --pretty=format:"- %s" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Generate changelog with ChatGPT
-        id: openai
+        id: changelog
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          prompt="Generate a user-friendly changelog from these git commits:\n${{ steps.gitlog.outputs.log }}"
-          response=$(curl https://api.openai.com/v1/chat/completions \
-            -s \
+          prompt="Create a human-readable changelog based on these commits:\n${{ steps.gitlog.outputs.log }}"
+
+          response=$(curl -s https://api.openai.com/v1/chat/completions \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $OPENAI_API_KEY" \
-            -d '{
-              "model": "gpt-4",
-              "messages": [{"role": "user", "content": "'"${prompt//$'\n'/\\n}"'"}],
-              "temperature": 0.5
-            }')
+            -d @- <<EOF
+{
+  "model": "gpt-4",
+  "messages": [{"role": "user", "content": "$prompt"}],
+  "temperature": 0.5
+}
+EOF
+          )
+
+          echo "$response" > response.json
           echo "$response" | jq -r '.choices[0].message.content' > CHANGELOG.md
 
-      - name: Upload CHANGELOG
-        uses: actions/upload-artifact@v4
-        with:
-          name: changelog
-          path: CHANGELOG.md
+      - name: Show generated changelog
+        run: cat CHANGELOG.md
 
-      - name: Commit changelog
+      - name: Commit and push changelog
         run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
           git add CHANGELOG.md
-          git commit -m "chore: update changelog"
+          git commit -m "chore: update changelog" || echo "No changes"
           git push
