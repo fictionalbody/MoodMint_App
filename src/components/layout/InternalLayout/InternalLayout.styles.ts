@@ -72,7 +72,7 @@ export const useStyles = createUseStyles((theme) => {
         outline: "none !important",
         "& .ant-menu-item-icon": { fontSize: 24 },
         "&:hover": {
-          color: `${theme.colorPrimary} !important`,
+          color: `inherit !important`,
         },
         "&::after": {
           content: "none !important",
