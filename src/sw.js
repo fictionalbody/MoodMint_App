@@ -1,7 +1,8 @@
-// version: 1.3.20
+// version: 1.3.17
 
-import { precacheAndRoute } from "workbox-precaching";
+import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 
+cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 self.addEventListener("push", (event) => {
