@@ -1,4 +1,4 @@
-// version: 1.2.17
+// version: 1.3.17
 
 import { precacheAndRoute } from "workbox-precaching";
 

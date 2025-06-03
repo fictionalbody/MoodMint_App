@@ -4,7 +4,6 @@ import { Button, Col, Row } from "antd";
 import { ONBORDING_FLOW, OnboardingOptionType } from "./onboarding.page.const";
 import {
   OnboardingInitStep,
-  OnboardingInstructionStep,
   OnboardingPlanStep,
   OnboardingPraiseStep,
   OnboardingSummaryStep,
@@ -25,8 +24,8 @@ type OnboardingStep =
   | "summary"
   | "praise"
   | "plan"
-  | "whatGet"
-  | "instruction";
+  | "whatGet";
+// | "instruction";
 type TFormData = {
   // key = step id, [] = id values
   [key: string]: Record<string, boolean>;
@@ -109,6 +108,7 @@ export const OnboardingPage: React.FC = () => {
       setStep("summary");
     }
   };
+
   const onContinue = () => {
     switch (onboardingStep) {
       case "init":
@@ -122,7 +122,8 @@ export const OnboardingPage: React.FC = () => {
       case "plan":
         return setStep("whatGet");
       case "whatGet":
-        return setStep("instruction");
+        return null;
+      // return setStep("instruction");
       default:
         return null;
     }
@@ -199,17 +200,17 @@ export const OnboardingPage: React.FC = () => {
             <OnboardingWhatGetStep />
           </div>
         );
-      case "instruction":
-        return (
-          <div key="plan" className={classes.fadeLeft}>
-            <OnboardingInstructionStep />
-          </div>
-        );
+      // case "instruction":
+      //   return (
+      //     <div key="plan" className={classes.fadeLeft}>
+      //       <OnboardingInstructionStep />
+      //     </div>
+      //   );
       default:
         return null;
     }
   };
-  console.log("quizForm[currentQuizStep.id]", quizForm[currentQuizStep.id]);
+
   const isDisabledContinueBtn =
     onboardingStep === "quiz" &&
     currentQuizStep.type === "option" &&
@@ -242,7 +243,7 @@ export const OnboardingPage: React.FC = () => {
       {(onboardingStep === "quiz" &&
         currentQuizStep.type === "option" &&
         currentQuizStep.options[0].type === "default") ||
-      onboardingStep === "instruction" ? null : (
+      onboardingStep === "whatGet" ? null : (
         <div className={clsx(classes.btnContinueWrap)}>
           <Button
             type="primary"
