@@ -44,7 +44,7 @@ jobs:
           echo "$response" | jq -r '.choices[0].message.content' > CHANGELOG.md
 
       - name: Upload CHANGELOG
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: changelog
           path: CHANGELOG.md
