@@ -2,7 +2,7 @@ name: Generate Changelog
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -19,16 +19,15 @@ jobs:
       - name: Get recent git commits
         id: gitlog
         run: |
-          echo "log<<EOF" >> $GITHUB_OUTPUT
-          git log -n 10 --pretty=format:"- %s" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          log=$(git log -n 10 --pretty=format:"- %s" | jq -Rs .)
+          echo "log=${log}" >> $GITHUB_OUTPUT
 
       - name: Generate changelog with ChatGPT
         id: changelog
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          git_log="${{ steps.gitlog.outputs.log }}"
+          git_log=${{ steps.gitlog.outputs.log }}
           prompt="Create a human-readable changelog from these commits:\n$git_log"
 
           json_payload=$(jq -n \
