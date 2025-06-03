@@ -27,10 +27,6 @@ export default defineConfig({
         enabled: true,
         type: "classic",
       },
-      //DELETE!!!!!!!!!!!!!!!!!!
-      injectManifest: {
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 МБ, змінюй на потрібний розмір
-      },
       manifest: {
         name: "MoodPhant",
         short_name: "MoodPhant",

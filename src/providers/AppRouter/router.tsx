@@ -1,15 +1,3 @@
-import {
-  AssessmentPage,
-  AssessmentsPage,
-  EmailConfirmationPage,
-  LoginPage,
-  OnboardingPage,
-  PredictionPage,
-  ProfilePage,
-  ProgressPage,
-  SignupPage,
-  TodayPage,
-} from "@/pages";
 import { InternalLayout, RootLayout } from "@/components";
 import {
   Navigate,
@@ -33,23 +21,34 @@ const config = [
       },
       {
         path: APP_URLS.login,
-        element: <LoginPage />,
+        lazy: () =>
+          import("@/pages/login").then((m) => ({ Component: m.LoginPage })),
       },
       {
         path: APP_URLS.signup,
-        element: <SignupPage />,
+        lazy: () =>
+          import("@/pages/signup").then((m) => ({ Component: m.SignupPage })),
       },
       {
         path: APP_URLS.confirmation,
-        element: <EmailConfirmationPage />,
+        lazy: () =>
+          import("@/pages/email-confirmation").then((m) => ({
+            Component: m.EmailConfirmationPage,
+          })),
       },
       {
         path: APP_URLS.prediction,
-        element: <PredictionPage />,
+        lazy: () =>
+          import("@/pages/prediction").then((m) => ({
+            Component: m.PredictionPage,
+          })),
       },
       {
         path: APP_URLS.onboarding,
-        element: <OnboardingPage />,
+        lazy: () =>
+          import("@/pages/onboarding").then((m) => ({
+            Component: m.OnboardingPage,
+          })),
       },
       {
         path: "/",
@@ -57,51 +56,48 @@ const config = [
         children: [
           {
             path: APP_URLS.today,
-            element: (
-              <PrivateRouter>
-                <TodayPage />
-              </PrivateRouter>
-            ),
+            lazy: () =>
+              import("@/pages/today").then((m) => ({
+                Component: () => (
+                  <PrivateRouter>{<m.TodayPage />}</PrivateRouter>
+                ),
+              })),
           },
-          // {
-          //   path: APP_URLS.thoughts,
-          //   element: (
-          //     <PrivateRouter>
-          //       <ThoughtsPage />
-          //     </PrivateRouter>
-          //   ),
-          // },
           {
             path: APP_URLS.profile,
-            element: (
-              <PrivateRouter>
-                <ProfilePage />
-              </PrivateRouter>
-            ),
+            lazy: () =>
+              import("@/pages/profile").then((m) => ({
+                Component: () => (
+                  <PrivateRouter>{<m.ProfilePage />}</PrivateRouter>
+                ),
+              })),
           },
           {
             path: APP_URLS.assessments,
-            element: (
-              <PrivateRouter>
-                <AssessmentsPage />
-              </PrivateRouter>
-            ),
+            lazy: () =>
+              import("@/pages/assessments").then((m) => ({
+                Component: () => (
+                  <PrivateRouter>{<m.AssessmentsPage />}</PrivateRouter>
+                ),
+              })),
           },
           {
             path: APP_URLS.assessment,
-            element: (
-              <PrivateRouter>
-                <AssessmentPage />
-              </PrivateRouter>
-            ),
+            lazy: () =>
+              import("@/pages/assessments").then((m) => ({
+                Component: () => (
+                  <PrivateRouter>{<m.AssessmentPage />}</PrivateRouter>
+                ),
+              })),
           },
           {
             path: APP_URLS.progress,
-            element: (
-              <PrivateRouter>
-                <ProgressPage />
-              </PrivateRouter>
-            ),
+            lazy: () =>
+              import("@/pages/progress").then((m) => ({
+                Component: () => (
+                  <PrivateRouter>{<m.ProgressPage />}</PrivateRouter>
+                ),
+              })),
           },
         ],
       },

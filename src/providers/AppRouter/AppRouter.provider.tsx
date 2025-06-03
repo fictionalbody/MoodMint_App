@@ -1,5 +1,3 @@
-// import ReactGA from "react-ga4";
-
 import * as amplitude from "@amplitude/analytics-browser";
 
 import { RouterProvider } from "react-router-dom";
