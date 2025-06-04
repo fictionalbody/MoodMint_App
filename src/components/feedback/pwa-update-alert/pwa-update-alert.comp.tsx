@@ -24,7 +24,7 @@ export const PWAUpdateAlert: React.FC<TProps> = ({
         justify="space-between"
         align="center"
       >
-        <Text type="danger">
+        <Text type={!!error ? "danger" : undefined}>
           {error || 'New version available. Click "Update" to refresh.'}
         </Text>
         <Button type="primary" size="small" onClick={onUpdate}>
