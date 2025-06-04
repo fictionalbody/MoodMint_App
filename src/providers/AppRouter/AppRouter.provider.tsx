@@ -16,7 +16,7 @@ if (AMPLITUDE_ENABLED && AMPLITUDE_API_KEY) {
   });
 }
 
-const checkIntervalMs = 5 * 1000;
+const checkIntervalMs = 5 * 60 * 1000;
 
 export const AppRouterProvider: React.FC = () => {
   const { needRefresh, updateServiceWorker, isUpdating, error } =
