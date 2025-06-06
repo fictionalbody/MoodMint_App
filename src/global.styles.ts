@@ -59,5 +59,8 @@ export const useGlobalStyles = createUseStyles((theme) => ({
     ".ant-btn-primary:disabled": {
       background: "inherit !important",
     },
+    ".ant-input-password-icon": {
+      color: `#333 !important`,
+    },
   },
 }));

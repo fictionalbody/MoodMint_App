@@ -10,6 +10,7 @@ export const formDefaultValues: TLoginForm = {
 export const loginFormFields = {
   email: {
     name: "email",
+    validateTrigger: "onBlur",
     rules: [
       {
         type: "email",
@@ -23,6 +24,7 @@ export const loginFormFields = {
   },
   password: {
     name: "password",
+    validateTrigger: "onBlur",
     rules: [
       { min: 8 },
       {
