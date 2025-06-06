@@ -5,13 +5,14 @@ import {
   registerFormRules,
   tailFormItemLayout,
 } from "./signup-form.comp.const";
+import { useEffect, useState } from "react";
 
 import { authMutations } from "@/core/shared/auth";
 import { tokenUtils } from "@/utils";
-import { useEffect } from "react";
 
 export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
   const [form] = Form.useForm();
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const { data, isPending, mutate } = authMutations.useRegisterMutation();
 
   useEffect(() => {
@@ -57,11 +58,21 @@ export const SignupForm: React.FC<TProps> = ({ cbSubmit }) => {
       </Form.Item>
 
       <Form.Item {...registerFormRules.password}>
-        <Input.Password />
+        <Input.Password
+          visibilityToggle={{
+            visible: passwordVisible,
+            onVisibleChange: setPasswordVisible,
+          }}
+        />
       </Form.Item>
 
       <Form.Item {...registerFormRules.confirmPassword}>
-        <Input.Password />
+        <Input.Password
+          visibilityToggle={{
+            visible: passwordVisible,
+            onVisibleChange: setPasswordVisible,
+          }}
+        />
       </Form.Item>
 
       <Form.Item {...registerFormRules.agreement} {...tailFormItemLayout}>

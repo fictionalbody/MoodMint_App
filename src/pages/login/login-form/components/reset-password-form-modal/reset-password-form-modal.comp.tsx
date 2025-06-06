@@ -1,4 +1,4 @@
-import { Form, Input, Modal, notification } from "antd";
+import { Form, Input, Modal, Typography, notification } from "antd";
 import {
   Props,
   TResetPasswordForm,
@@ -6,8 +6,11 @@ import {
 
 import { authMutations } from "@/core/shared/auth";
 import { resetPasswordFormRules } from "./reset-password-form-modal.comp.const";
+import { useState } from "react";
 
+const { Title } = Typography;
 export const ResetPasswordFormModal = ({ open, email, onCancel }: Props) => {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [form] = Form.useForm<TResetPasswordForm>();
   const { isPending, mutate } = authMutations.useResetPasswordMutation();
 
@@ -31,12 +34,12 @@ export const ResetPasswordFormModal = ({ open, email, onCancel }: Props) => {
   return (
     <Modal
       open={open}
-      title="Reset Password"
       onCancel={onCancel}
       onOk={form.submit}
       okText="Change Password"
       confirmLoading={isPending}
     >
+      <Title level={5}>Reset Password</Title>
       <Form
         form={form}
         layout="vertical"
@@ -48,11 +51,21 @@ export const ResetPasswordFormModal = ({ open, email, onCancel }: Props) => {
         </Form.Item>
 
         <Form.Item {...resetPasswordFormRules.newPassword}>
-          <Input.Password />
+          <Input.Password
+            visibilityToggle={{
+              visible: passwordVisible,
+              onVisibleChange: setPasswordVisible,
+            }}
+          />
         </Form.Item>
 
         <Form.Item {...resetPasswordFormRules.confirmPassword}>
-          <Input.Password />
+          <Input.Password
+            visibilityToggle={{
+              visible: passwordVisible,
+              onVisibleChange: setPasswordVisible,
+            }}
+          />
         </Form.Item>
       </Form>
     </Modal>

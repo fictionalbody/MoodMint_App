@@ -1,5 +1,5 @@
 import { Alert, Button, Divider, Flex, Form, Input, notification } from "antd";
-import { GoogleOutlined, LockOutlined, UserOutlined } from "@ant-design/icons";
+import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { formDefaultValues, loginFormFields } from "./login-form.comp.const";
 import { useCallback, useState } from "react";
 
@@ -19,6 +19,7 @@ const redirectURL =
 const { useInAppBrowser } = generalHooks;
 
 export const LoginForm = () => {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const { isInAppBrowser, browser } = useInAppBrowser();
 
   const [isModalOpen, setModalOpen] = useState(false);
@@ -75,7 +76,14 @@ export const LoginForm = () => {
           <Input prefix={<UserOutlined />} placeholder="Email" />
         </Form.Item>
         <Form.Item<TLoginForm> {...loginFormFields.password}>
-          <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+          <Input.Password
+            prefix={<LockOutlined />}
+            placeholder="Password"
+            visibilityToggle={{
+              visible: passwordVisible,
+              onVisibleChange: setPasswordVisible,
+            }}
+          />
         </Form.Item>
         <Form.Item>
           <Flex gap="middle" justify="flex-end">

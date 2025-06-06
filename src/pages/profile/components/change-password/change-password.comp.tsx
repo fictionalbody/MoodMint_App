@@ -3,9 +3,11 @@ import { TChangePasswordForm, TProps } from "./change-password.comp.types";
 
 import { authMutations } from "@/core/shared/auth";
 import { changePasswordFormRules } from "./change-password.comp.const";
+import { useState } from "react";
 
 export const ChangePasswordForm: React.FC<TProps> = () => {
   const [form] = Form.useForm();
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const { isPending, mutate } = authMutations.useChangePasswordMutation();
 
   const onFinish = async (values: TChangePasswordForm) => {
@@ -39,11 +41,21 @@ export const ChangePasswordForm: React.FC<TProps> = () => {
       validateTrigger="onSubmit"
     >
       <Form.Item {...changePasswordFormRules.currentPassword}>
-        <Input.Password />
+        <Input.Password
+          visibilityToggle={{
+            visible: passwordVisible,
+            onVisibleChange: setPasswordVisible,
+          }}
+        />
       </Form.Item>
 
       <Form.Item {...changePasswordFormRules.newPassword}>
-        <Input.Password />
+        <Input.Password
+          visibilityToggle={{
+            visible: passwordVisible,
+            onVisibleChange: setPasswordVisible,
+          }}
+        />
       </Form.Item>
 
       <Form.Item>
