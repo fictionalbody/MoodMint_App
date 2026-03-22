@@ -27,3 +27,7 @@ dev-dist
 
 .env
 .env.*
+
+# Claude
+.playwright-mcp/
+~/
