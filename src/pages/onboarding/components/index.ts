@@ -7,3 +7,6 @@ export * from "./onboarding-plan-step";
 export * from "./onboarding-praise-step";
 export * from "./onboarding-what-get-step";
 export * from "./onboarding-instruction-step";
+export * from "./onboarding-input-step";
+export * from "./onboarding-paywall-step";
+export * from "./onboarding-social-proof-step";

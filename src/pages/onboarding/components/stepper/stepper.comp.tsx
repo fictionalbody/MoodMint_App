@@ -1,55 +1,52 @@
-import { Flex, Progress, Typography } from "antd";
+import { Button, Flex, Progress, Typography } from "antd";
 
-import { ImprintLogoIcon } from "@/icons";
+import { ImprintLogoIcon, LeftIcon } from "@/icons";
 import React from "react";
 import { useStyles } from "./stepper.comp.styles";
 
 interface StepperProps {
-  indxCurrentStep: number;
-  stepsLength: number;
-  onBack: () => void;
+  progress: number;
   isProgress?: boolean;
+  canGoBack: boolean;
+  onBack: () => void;
 }
 
 const { Title } = Typography;
 
 export const Stepper: React.FC<StepperProps> = ({
-  indxCurrentStep,
-  stepsLength,
-  onBack,
+  progress,
   isProgress = true,
+  canGoBack,
+  onBack,
 }) => {
   const classes = useStyles();
-  const percent = React.useMemo(
-    () => Math.round((indxCurrentStep / stepsLength) * 100),
-    [indxCurrentStep, stepsLength]
-  );
 
   return (
     <div>
-      <Flex align="center" justify="center" className={classes.stepperHeader}>
-        {/* <Button
-            className={classes.stepperHeaderBtn}
-            onClick={onBack}
-            type="link"
-            disabled={indxCurrentStep <= 1}
-            >
-            <LeftIcon className={classes.stepperHeaderBtnIcon} />
-            Back
-            </Button> */}
+      <Flex align="center" justify="space-between" className={classes.stepperHeader}>
+        <Button
+          className={classes.stepperHeaderBtn}
+          onClick={onBack}
+          type="link"
+          disabled={!canGoBack}
+        >
+          <LeftIcon className={classes.stepperHeaderBtnIcon} />
+        </Button>
+
         <Flex align="center" gap="small">
           <ImprintLogoIcon className={classes.stepperHeaderIcon} />
           <Title className={classes.stepperHeaderTitle} level={5}>
             MoodPhant
           </Title>
         </Flex>
-        {/* <span className={classes.stepperCounter}>
-          {indxCurrentStep}/{stepsLength}
-        </span> */}
+
+        {/* placeholder для вирівнювання по центру */}
+        <span style={{ width: 40 }} />
       </Flex>
+
       {isProgress && (
         <Progress
-          percent={percent}
+          percent={progress}
           type="line"
           showInfo={false}
           status="normal"

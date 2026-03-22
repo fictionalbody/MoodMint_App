@@ -5,7 +5,11 @@ import { generalHooks } from "@/core/shared/general";
 import { useNavigate } from "react-router-dom";
 
 const { Title } = Typography;
-export const OnboardingWhatGetStep: React.FC = () => {
+interface Props {
+  onComplete?: () => void;
+}
+
+export const OnboardingWhatGetStep: React.FC<Props> = ({ onComplete }) => {
   const navigate = useNavigate();
   const { isInAppBrowser } = generalHooks.useInAppBrowser();
   const continueEnd = async () => {
@@ -19,6 +23,7 @@ export const OnboardingWhatGetStep: React.FC = () => {
       return;
     }
 
+    onComplete?.();
     navigate(APP_URLS.login);
   };
   return (
