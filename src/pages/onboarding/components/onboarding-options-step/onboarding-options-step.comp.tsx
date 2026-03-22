@@ -2,17 +2,21 @@ import * as CustomIcons from "@/icons";
 
 import { Flex, Typography } from "antd";
 
-import { OnboardingOptionType } from "../../onboarding.page.const";
+import type { FunnelOptionType } from "@/core/entities/funnel";
 import { OptionCard } from "@/components";
 import clsx from "clsx";
 import { useStyles } from "./onboarding-options-step.comp.styles";
 
-function renderIcon(iconName?: string) {
-  if (!iconName) return null;
-  const IconComp = (CustomIcons as any)[iconName];
-  return IconComp ? <IconComp style={{ fontSize: 24 }} /> : null;
+function isIconName(name: string): name is keyof typeof CustomIcons {
+  return name in CustomIcons;
 }
-const { Title, Text } = Typography;
+
+function renderIcon(iconName?: string) {
+  if (!iconName || !isIconName(iconName)) return null;
+  const IconComp = CustomIcons[iconName];
+  return <IconComp style={{ fontSize: 24 }} />;
+}
+const { Title } = Typography;
 type TProps = {
   title: string;
   description?: string;
@@ -21,7 +25,7 @@ type TProps = {
     title: string;
     subTitle?: string;
     icon?: string;
-    type: OnboardingOptionType;
+    type: FunnelOptionType;
     checked?: boolean;
     isRecommended?: boolean;
   }[];

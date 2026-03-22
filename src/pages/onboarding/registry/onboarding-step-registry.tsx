@@ -1,0 +1,115 @@
+import clsx from "clsx";
+
+import { registerStepRenderer } from "@/core/entities/funnel";
+import {
+  OnboardingInitStep,
+  OnboardingInputStep,
+  OnboardingPaywallStep,
+  OnboardingPlanStep,
+  OnboardingPraiseStep,
+  OnboardingSocialProofStep,
+  OnboardingSummaryStep,
+  OnboardingWhatGetStep,
+  OnbordingFeedbackStep,
+  OnbordingOptionsStep,
+} from "../components";
+
+/**
+ * Screen component registry — maps step.id to a React component.
+ * To add a new screen: register the component here + add to flow config.
+ */
+const SCREEN_REGISTRY: Record<
+  string,
+  React.ComponentType<{ onComplete?: () => void }>
+> = {
+  init: OnboardingInitStep,
+  summary: OnboardingSummaryStep,
+  praise: OnboardingPraiseStep,
+  plan: OnboardingPlanStep,
+  whatGet: OnboardingWhatGetStep,
+};
+
+/**
+ * Initialize all onboarding step renderers.
+ * Must be called once before rendering the funnel.
+ */
+export function initOnboardingRenderers(): void {
+  registerStepRenderer("screen", (step, ctx) => {
+    const Component = SCREEN_REGISTRY[step.id];
+    if (!Component) {
+      console.warn(
+        `[Onboarding] No screen component registered for id="${step.id}"`
+      );
+      return null;
+    }
+    return <Component key={step.id} onComplete={ctx.onComplete} />;
+  });
+
+  registerStepRenderer("option", (step, ctx) => (
+    <OnbordingOptionsStep
+      key={step.id}
+      className={clsx(ctx.animClass)}
+      title={ctx.resolvedContent?.title ?? step.title}
+      description={ctx.resolvedContent?.description ?? step.description}
+      onClick={ctx.onChangeOption(step.id)}
+      options={step.options.map((opt) => ({
+        title: opt.label,
+        subTitle: opt.subLabel,
+        value: opt.value,
+        icon: opt.icon,
+        type: opt.type,
+        checked: !!ctx.formData[step.id]?.[opt.value],
+        isRecommended: opt.isRecommended,
+      }))}
+    />
+  ));
+
+  registerStepRenderer("feedback", (step, ctx) => (
+    <OnbordingFeedbackStep
+      key={step.id}
+      img={ctx.resolvedContent?.img ?? step.img ?? ""}
+      title={ctx.resolvedContent?.title ?? step.title}
+      description={
+        ctx.resolvedContent?.description ?? step.description ?? ""
+      }
+    />
+  ));
+
+  registerStepRenderer("input", (step, ctx) => {
+    const fieldKey = step.fieldKey ?? step.id;
+    return (
+      <OnboardingInputStep
+        key={step.id}
+        title={ctx.resolvedContent?.title ?? step.title}
+        description={ctx.resolvedContent?.description ?? step.description}
+        placeholder={step.placeholder}
+        inputType={step.inputType}
+        value={ctx.inputData[fieldKey] ?? ""}
+        onChange={ctx.onChangeInput(fieldKey)}
+      />
+    );
+  });
+
+  registerStepRenderer("paywall", (step, ctx) => (
+    <OnboardingPaywallStep
+      key={step.id}
+      title={ctx.resolvedContent?.title ?? step.title}
+      description={ctx.resolvedContent?.description ?? step.description}
+      plans={step.plans}
+      trialText={step.trialText}
+      selectedPlanId={ctx.inputData[step.id]}
+      onSelectPlan={ctx.onSelectPlan}
+    />
+  ));
+
+  registerStepRenderer("social-proof", (step, ctx) => (
+    <OnboardingSocialProofStep
+      key={step.id}
+      title={ctx.resolvedContent?.title ?? step.title}
+      description={ctx.resolvedContent?.description ?? step.description}
+      reviews={step.reviews}
+      overallRating={step.overallRating}
+      totalReviews={step.totalReviews}
+    />
+  ));
+}
