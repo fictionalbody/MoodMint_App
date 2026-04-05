@@ -24,4 +24,5 @@ export const QUERY_KEYS = {
   feelings: "feelings",
   feelingsBestWorst: "feelingsBestWorst",
   userEntries: "userEntries",
+  aiOnboardingFeedback: "aiOnboardingFeedback",
 };

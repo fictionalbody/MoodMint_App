@@ -2,6 +2,7 @@ import clsx from "clsx";
 
 import { registerStepRenderer } from "@/core/entities/funnel";
 import {
+  OnboardingAiFeedback,
   OnboardingInitStep,
   OnboardingInputStep,
   OnboardingPaywallStep,
@@ -10,7 +11,6 @@ import {
   OnboardingSocialProofStep,
   OnboardingSummaryStep,
   OnboardingWhatGetStep,
-  OnbordingFeedbackStep,
   OnbordingOptionsStep,
 } from "../components";
 
@@ -65,13 +65,12 @@ export function initOnboardingRenderers(): void {
   ));
 
   registerStepRenderer("feedback", (step, ctx) => (
-    <OnbordingFeedbackStep
+    <OnboardingAiFeedback
       key={step.id}
-      img={ctx.resolvedContent?.img ?? step.img ?? ""}
-      title={ctx.resolvedContent?.title ?? step.title}
-      description={
-        ctx.resolvedContent?.description ?? step.description ?? ""
-      }
+      step={step}
+      staticTitle={ctx.resolvedContent?.title ?? step.title}
+      staticDescription={ctx.resolvedContent?.description ?? step.description ?? ""}
+      formData={ctx.formData}
     />
   ));
 
@@ -99,6 +98,7 @@ export function initOnboardingRenderers(): void {
       trialText={step.trialText}
       selectedPlanId={ctx.inputData[step.id]}
       onSelectPlan={ctx.onSelectPlan}
+      onCheckout={ctx.onCheckout}
     />
   ));
 
