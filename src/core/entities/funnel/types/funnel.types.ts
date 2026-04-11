@@ -125,16 +125,17 @@ export interface FunnelInputStep extends FunnelBaseStep {
 /** Paywall step — plan selection + payment trigger. */
 export interface PaywallPlan {
   id: string;
-  name: string;
+  /** Display name — fetched from provider if not set */
+  name?: string;
   interval: "monthly" | "yearly";
-  /** Display price, e.g. "$9.99/mo" */
-  price: string;
+  /** Display price, e.g. "$9.99/mo" — fetched from provider if not set */
+  price?: string;
   /** Additional price info, e.g. "billed as $59.99/year" */
   priceNote?: string;
   trialDays?: number;
   /** Payment provider price ID (e.g. Paddle price ID) */
-  providerPriceId?: string;
-  isPopular?: boolean;
+  providerPriceId: string;
+  badge?: string;
 }
 
 export interface FunnelPaywallStep extends FunnelBaseStep {
@@ -144,6 +145,7 @@ export interface FunnelPaywallStep extends FunnelBaseStep {
   description?: string;
   plans: PaywallPlan[];
   trialText?: string;
+  defaultSelectedPlanId?: string;
 }
 
 /** Social proof step — reviews and ratings display. */
@@ -163,6 +165,11 @@ export interface FunnelSocialProofStep extends FunnelBaseStep {
   totalReviews?: number;
 }
 
+/** Personal summary step — shows calculating animation + personalized results. */
+export interface FunnelPersonalSummaryStep extends FunnelBaseStep {
+  type: "personal-summary";
+}
+
 // ── Union ────────────────────────────────────────────────────
 
 export type AnyFunnelStep =
@@ -171,7 +178,8 @@ export type AnyFunnelStep =
   | FunnelFeedbackStep
   | FunnelInputStep
   | FunnelPaywallStep
-  | FunnelSocialProofStep;
+  | FunnelSocialProofStep
+  | FunnelPersonalSummaryStep;
 
 // ── Flow Config ──────────────────────────────────────────────
 
