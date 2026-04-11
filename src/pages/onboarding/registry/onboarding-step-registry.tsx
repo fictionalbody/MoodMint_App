@@ -12,6 +12,7 @@ import {
   OnboardingSummaryStep,
   OnboardingWhatGetStep,
   OnbordingOptionsStep,
+  PersonalSummaryStep,
 } from "../components";
 
 /**
@@ -111,5 +112,9 @@ export function initOnboardingRenderers(): void {
       overallRating={step.overallRating}
       totalReviews={step.totalReviews}
     />
+  ));
+
+  registerStepRenderer("personal-summary", (step, ctx) => (
+    <PersonalSummaryStep key="personal-summary" step={step} formData={ctx.formData} />
   ));
 }

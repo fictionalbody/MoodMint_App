@@ -14,6 +14,7 @@ export type {
   FunnelOptionStep,
   FunnelOptionType,
   FunnelPaywallStep,
+  FunnelPersonalSummaryStep,
   FunnelScreenStep,
   FunnelSocialProofStep,
   FunnelSubmission,
@@ -49,3 +50,4 @@ export {
 } from "./utils/step-registry";
 export type { StepRenderCtx, StepRenderer, StepTypeMap } from "./utils/step-registry";
 export { preloadImages, extractFlowImages } from "./utils/image-preload";
+export { formDataToAnswers } from "./utils/formDataToAnswers";

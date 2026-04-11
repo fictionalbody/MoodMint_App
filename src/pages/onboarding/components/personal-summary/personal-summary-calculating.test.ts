@@ -24,7 +24,7 @@ const STEPS = [
 
 const STAGGER_MS = 1000;
 const BAR_DURATION_MS = 2000;
-const TOTAL_DURATION_MS = 5000;
+const TOTAL_DURATION_MS = 8000;
 
 // ─── Pure helpers (mirrored from the component) ──────────────────────────────
 
@@ -186,7 +186,7 @@ describe("computeAllProgress — full 4-bar array", () => {
     progress.forEach((p) => expect(p).toBeGreaterThan(0));
   });
 
-  it("all bars reach 100 at elapsed=5000 ms (TOTAL_DURATION_MS)", () => {
+  it("all bars reach 100 at elapsed=8000 ms (TOTAL_DURATION_MS)", () => {
     expect(computeAllProgress(TOTAL_DURATION_MS)).toEqual([100, 100, 100, 100]);
   });
 
@@ -269,9 +269,9 @@ describe("animation constants", () => {
     expect(TOTAL_DURATION_MS).toBeGreaterThanOrEqual(lastBarCompletionTime);
   });
 
-  it("STAGGER_MS * number_of_bars + BAR_DURATION_MS equals TOTAL_DURATION_MS", () => {
-    // 3 * 1000 + 2000 = 5000
-    expect((STEPS.length - 1) * STAGGER_MS + BAR_DURATION_MS).toBe(TOTAL_DURATION_MS);
+  it("STAGGER_MS * number_of_bars + BAR_DURATION_MS is less than or equal to TOTAL_DURATION_MS", () => {
+    // 3 * 1000 + 2000 = 5000 <= 8000 (TOTAL_DURATION_MS includes extra hold time)
+    expect((STEPS.length - 1) * STAGGER_MS + BAR_DURATION_MS).toBeLessThanOrEqual(TOTAL_DURATION_MS);
   });
 
   it("there are exactly 4 STEPS", () => {

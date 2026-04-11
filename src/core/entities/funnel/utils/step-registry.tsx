@@ -7,6 +7,7 @@ import type {
   FunnelInputStep,
   FunnelOptionStep,
   FunnelPaywallStep,
+  FunnelPersonalSummaryStep,
   FunnelScreenStep,
   FunnelSocialProofStep,
 } from "../types/funnel.types";
@@ -26,6 +27,7 @@ export interface StepRenderCtx {
   ) => (value: string, type: "default" | "checkable") => void;
   onChangeInput: (stepId: string) => (value: string) => void;
   onSelectPlan: (planId: string) => void;
+  onCheckout: () => void;
   onComplete: () => void;
 }
 
@@ -42,6 +44,7 @@ export interface StepTypeMap {
   input: FunnelInputStep;
   paywall: FunnelPaywallStep;
   "social-proof": FunnelSocialProofStep;
+  "personal-summary": FunnelPersonalSummaryStep;
 }
 
 // ── Registry ─────────────────────────────────────────────────
