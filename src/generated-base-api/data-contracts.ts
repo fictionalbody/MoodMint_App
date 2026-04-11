@@ -257,7 +257,7 @@ export interface BestWorstFeelingsQueryDto {
 }
 
 export interface BestWorstFeelingDto {
-  Id: string;
+  id: string;
   feelingId: string;
   name: string;
   score: number;
@@ -267,4 +267,49 @@ export interface BestWorstFeelingDto {
 export interface BestWorstFeelingsDto {
   best?: BestWorstFeelingDto;
   worst?: BestWorstFeelingDto;
+}
+
+export interface SubscriberDto {
+  id: string;
+  paddleSubscriptionId: string;
+  status: string;
+  /** @format date-time */
+  createdAt: string;
+}
+
+export interface ManageSubscriptionResponseDto {
+  url: string;
+}
+
+export interface GenerateOnboardingFeedbackDto {
+  /**
+   * User onboarding answers — stepId to selected value(s)
+   * @example {"goal":"reduce_stress","tiredness":["strongly_agree","agree"]}
+   */
+  answers: object;
+}
+
+export interface MetricItemDto {
+  /** Metric identifier (energy | clarity | resilience | balance) */
+  id: string;
+  /** Short descriptive label (3-5 words) */
+  label: string;
+  /** Metric value 0-100 */
+  value: number;
+  /** Short description of this metric for the user */
+  description: string;
+}
+
+export interface PersonalInsightDto {
+  /** Personalized insight paragraph (2-3 sentences) */
+  description: string;
+}
+
+export interface AiResponseDto {
+  /** Short personalized title (optional, legacy) */
+  title?: string;
+  /** Exactly 4 metrics: energy, clarity, resilience, balance */
+  metrics: MetricItemDto[];
+  /** Personal insight paragraph */
+  personalInsight: PersonalInsightDto;
 }

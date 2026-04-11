@@ -1,13 +1,6 @@
 import { baseAPI } from '@/core/api';
-import type { AiOnboardingFeedbackRequest, AiOnboardingFeedbackResponse } from '../types';
+import type { GenerateOnboardingFeedbackDto } from '@/generated-base-api/data-contracts';
 
-export const postOnboardingFeedback = async (
-  params: AiOnboardingFeedbackRequest,
-): Promise<AiOnboardingFeedbackResponse> => {
-  return (
-    await baseAPI.instance.post<AiOnboardingFeedbackResponse>(
-      '/ai/onboarding-feedback',
-      params,
-    )
-  ).data;
+export const postOnboardingFeedback = async (params: GenerateOnboardingFeedbackDto) => {
+  return (await baseAPI.generateOnboardingFeedback(params)).data;
 };

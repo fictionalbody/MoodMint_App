@@ -11,6 +11,7 @@
  */
 
 import {
+  AiResponseDto,
   AuthResponseDto,
   BestWorstFeelingsDto,
   CreateEmotionDto,
@@ -24,13 +25,16 @@ import {
   FeelingDto,
   FeelingFindAllDto,
   FrequentEmotionDto,
+  GenerateOnboardingFeedbackDto,
   LoginUserDto,
+  ManageSubscriptionResponseDto,
   MoodDto,
   MoodFindAllDto,
   PushSubscriptionDto,
   RefreshResponseDto,
   RegisterUserDto,
   ResponseUserEntriesDto,
+  SubscriberDto,
   ThoughtDto,
   ThoughtListDto,
   UpdateMoodDto,
@@ -711,6 +715,70 @@ export class Api<
       method: "GET",
       query: query,
       secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Subscribers
+   * @name SubscribersControllerHandleWebhook
+   * @request POST:/api/v1.0/subscribers/webhook
+   */
+  subscribersControllerHandleWebhook = (params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/subscribers/webhook`,
+      method: "POST",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Subscribers
+   * @name GetMySubscription
+   * @request GET:/api/v1.0/subscribers/me
+   * @secure
+   */
+  getMySubscription = (params: RequestParams = {}) =>
+    this.request<SubscriberDto, any>({
+      path: `/api/v1.0/subscribers/me`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Subscribers
+   * @name ManageSubscription
+   * @request POST:/api/v1.0/subscribers/manage
+   * @secure
+   */
+  manageSubscription = (params: RequestParams = {}) =>
+    this.request<ManageSubscriptionResponseDto, any>({
+      path: `/api/v1.0/subscribers/manage`,
+      method: "POST",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags AI
+   * @name GenerateOnboardingFeedback
+   * @request POST:/api/v1.0/ai/onboarding-feedback
+   */
+  generateOnboardingFeedback = (
+    data: GenerateOnboardingFeedbackDto,
+    params: RequestParams = {},
+  ) =>
+    this.request<AiResponseDto, any>({
+      path: `/api/v1.0/ai/onboarding-feedback`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
       format: "json",
       ...params,
     });

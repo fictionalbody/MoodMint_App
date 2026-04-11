@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useOnboardingFeedbackMutation } from "@/core/entities/ai";
+import { formDataToAnswers } from "@/core/entities/funnel";
 import { OnbordingFeedbackStep } from "./onboarding-feedback.step.comp";
 import type { FunnelFeedbackStep, FunnelFormData } from "@/core/entities/funnel";
 
@@ -19,21 +20,10 @@ export const OnboardingAiFeedback: React.FC<Props> = ({
   const { mutate, data, isPending } = useOnboardingFeedbackMutation();
 
   useEffect(() => {
-    const answers = Object.entries(formData).reduce<
-      Record<string, string | string[]>
-    >((acc, [stepId, stepAnswers]) => {
-      const selected = Object.entries(stepAnswers)
-        .filter(([, isSelected]) => isSelected)
-        .map(([key]) => key);
-      if (selected.length > 0) {
-        acc[stepId] = selected.length === 1 ? selected[0] : selected;
-      }
-      return acc;
-    }, {});
-
-    mutate({ answers });
+    // Fire once on mount — answers won't change while on feedback step
+    mutate({ answers: formDataToAnswers(formData) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Fire once on mount — answers won't change while on feedback step
+  }, []);
 
   const title = data?.title || staticTitle;
   const description = data?.description || staticDescription;

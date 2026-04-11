@@ -1,0 +1,8 @@
+{
+  "project_name": "mood-phant",
+  "detected_stack": ["React 18", "Vite", "TypeScript", "Zustand", "TanStack Query", "Ant Design", "React Router v7", "Paddle.js", "Amplitude", "PWA/Workbox"],
+  "matched_skills": ["vercel-react-best-practices", "vercel-composition-patterns", "typescript-advanced-types", "vite", "tanstack-query-best-practices", "web-design-guidelines"],
+  "missing_skills": [],
+  "warnings": [],
+  "scanned_at": "2026-04-04T00:00:00Z"
+}

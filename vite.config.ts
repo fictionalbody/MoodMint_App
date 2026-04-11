@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import envCompatible from "vite-plugin-env-compatible";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
+/// <reference types="vitest" />
 
 // https://vitejs.dev/config/
 export default defineConfig(() => {
@@ -11,6 +12,11 @@ export default defineConfig(() => {
       alias: {
         "@": resolve(__dirname, "./src"),
       },
+    },
+    test: {
+      globals: true,
+      environment: "node",
+      include: ["src/**/*.{test,spec}.{ts,tsx}"],
     },
     plugins: [
       react(),

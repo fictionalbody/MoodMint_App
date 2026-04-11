@@ -31,7 +31,7 @@ src/pages/onboarding/         ← Concrete funnel implementation
 | `flows/default.flow.ts` | Step config with contentRules and analytics |
 | `registry/onboarding-step-registry.tsx` | Registers renderers for all step types |
 | `components/` | UI components per step type |
-| `services/paddle.service.ts` | Payment provider stub |
+| `services/paddle.service.ts` | Paddle.js integration (see [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md)) |
 
 ## Step Types
 
