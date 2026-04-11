@@ -37,6 +37,18 @@ declare module "antd/es/theme/interface/alias" {
   }
 }
 
+interface ImportMetaEnv {
+  readonly VITE_PADDLE_CLIENT_TOKEN: string;
+  readonly VITE_PADDLE_ENVIRONMENT: "sandbox" | "production";
+  readonly VITE_PADDLE_PRICE_MONTHLY: string;
+  readonly VITE_PADDLE_PRICE_YEARLY: string;
+  readonly VITE_PADDLE_DISCOUNT_ID?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+
 declare global {
   type CustomIconComponentProps = GetProps<typeof Icon>;
   namespace Jss {

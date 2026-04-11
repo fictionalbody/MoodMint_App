@@ -1,4 +1,4 @@
-import { Flex, Typography } from "antd";
+import { Flex, Skeleton, Typography } from "antd";
 
 import { useStyles } from "./onboarding-feedback.step.comp.styles";
 
@@ -8,12 +8,14 @@ interface FeedbackProps {
   img: string;
   title: string;
   description: string;
+  isLoading?: boolean;
 }
 
 export const OnbordingFeedbackStep: React.FC<FeedbackProps> = ({
   img,
   title,
   description,
+  isLoading = false,
 }) => {
   const classes = useStyles();
   return (
@@ -28,7 +30,11 @@ export const OnbordingFeedbackStep: React.FC<FeedbackProps> = ({
         <Title className={classes.feedbackTitle} level={3}>
           {title}
         </Title>
-        <Text className={classes.feedbackContent}>{description}</Text>
+        {isLoading ? (
+          <Skeleton active paragraph={{ rows: 3 }} title={false} />
+        ) : (
+          <Text className={classes.feedbackContent}>{description}</Text>
+        )}
       </Flex>
     </div>
   );

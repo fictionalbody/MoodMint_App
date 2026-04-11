@@ -153,12 +153,7 @@ export function useFunnelNavigation({
     [updateInputData]
   );
 
-  /** Continue button is disabled when checkable step has no selection */
-  const isContinueDisabled = useMemo(() => {
-    if (!optionStep || optionStep.options[0]?.type !== "checkable") return false;
-    const stepValues = formData[optionStep.id] ?? {};
-    return !Object.values(stepValues).some(Boolean);
-  }, [optionStep, formData]);
+  const isContinueDisabled = false;
 
   /**
    * Show Continue if:

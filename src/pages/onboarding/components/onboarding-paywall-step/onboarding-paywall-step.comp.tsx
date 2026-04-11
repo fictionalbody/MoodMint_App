@@ -1,6 +1,8 @@
-import { Button, Flex, Typography } from "antd";
+import { useEffect, useState } from "react";
+import { Button, Flex, Spin, Typography } from "antd";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
+import { PaddleService, type PriceInfo } from "../../services/paddle.service";
 
 import { useStyles } from "./onboarding-paywall-step.comp.styles";
 
@@ -13,6 +15,7 @@ interface PaywallStepProps {
   trialText?: string;
   selectedPlanId?: string;
   onSelectPlan: (planId: string) => void;
+  onCheckout: () => void;
 }
 
 export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
@@ -22,8 +25,47 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   trialText,
   selectedPlanId,
   onSelectPlan,
+  onCheckout,
 }) => {
   const classes = useStyles();
+  const [prices, setPrices] = useState<Record<string, PriceInfo>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const priceIds = plans.map((p) => p.providerPriceId).filter(Boolean);
+
+    if (priceIds.length === 0) {
+      setLoading(false);
+      return;
+    }
+
+    PaddleService.fetchPrices(priceIds, import.meta.env.VITE_PADDLE_DISCOUNT_ID)
+      .then((result) => {
+        const map: Record<string, PriceInfo> = {};
+        for (const info of result) {
+          map[info.priceId] = info;
+        }
+        setPrices(map);
+      })
+      .catch((err) => console.error("[Paddle] Failed to fetch prices:", err))
+      .finally(() => setLoading(false));
+  }, [plans]);
+
+  if (loading) {
+    return (
+      <div className={classes.root}>
+        <Flex
+          vertical
+          gap="middle"
+          align="center"
+          justify="center"
+          style={{ minHeight: 200 }}
+        >
+          <Spin size="large" />
+        </Flex>
+      </div>
+    );
+  }
 
   return (
     <div className={classes.root}>
@@ -36,37 +78,77 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         )}
 
         <Flex vertical gap="small" className={classes.plans}>
-          {plans.map((plan) => (
-            <div
-              key={plan.id}
-              className={`${classes.planCard} ${
-                selectedPlanId === plan.id ? classes.planCardSelected : ""
-              }`}
-              onClick={() => onSelectPlan(plan.id)}
-            >
-              <Flex justify="space-between" align="center">
-                <Flex vertical>
-                  <Text strong>{plan.name}</Text>
-                  <Text className={classes.planPrice}>{plan.price}</Text>
+          {plans.map((plan) => {
+            const priceInfo = prices[plan.providerPriceId];
+            const displayName =
+              plan.name ?? priceInfo?.priceName ?? plan.interval;
+            const displayDescription = priceInfo?.priceDescription ?? null;
+            const displayPrice = plan.price ?? priceInfo?.price ?? "";
+            const originalPrice = priceInfo?.originalPrice ?? null;
+            const discount = priceInfo?.discount ?? null;
+            const trial = plan.trialDays ?? priceInfo?.trialDays ?? null;
+
+            return (
+              <div
+                key={plan.id}
+                className={`${classes.planCard} ${
+                  selectedPlanId === plan.id ? classes.planCardSelected : ""
+                }`}
+                onClick={() => onSelectPlan(plan.id)}
+              >
+                <Flex justify="space-between" align="center">
+                  <Flex vertical>
+                    <Text strong>{displayName}</Text>
+                    {displayDescription && (
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {displayDescription}
+                      </Text>
+                    )}
+                    <Flex gap={6} align="center">
+                      {originalPrice && (
+                        <Text delete type="secondary" style={{ fontSize: 13 }}>
+                          {originalPrice}
+                        </Text>
+                      )}
+                      <Text className={classes.planPrice}>
+                        {displayPrice}
+                        {priceInfo?.billingInterval &&
+                          ` / ${priceInfo.billingInterval}`}
+                      </Text>
+                    </Flex>
+                    {plan.priceNote && (
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {plan.priceNote}
+                      </Text>
+                    )}
+                  </Flex>
+                  <Flex gap={4} align="center">
+                    {trial && (
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {trial}-day trial
+                      </Text>
+                    )}
+                    {discount && (
+                      <div className={classes.badge}>-{discount}</div>
+                    )}
+                    {plan.badge && (
+                      <div className={classes.badge}>{plan.badge}</div>
+                    )}
+                  </Flex>
                 </Flex>
-                {plan.isPopular && (
-                  <div className={classes.badge}>Popular</div>
-                )}
-              </Flex>
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </Flex>
 
-        {trialText && (
-          <Text className={classes.trialText}>{trialText}</Text>
-        )}
+        {trialText && <Text className={classes.trialText}>{trialText}</Text>}
 
         <Button
           type="primary"
           size="large"
           block
           disabled={!selectedPlanId}
-          onClick={() => selectedPlanId && onSelectPlan(selectedPlanId)}
+          onClick={onCheckout}
         >
           Continue
         </Button>

@@ -1,5 +1,5 @@
 import { Button, Col, Row } from "antd";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -17,6 +17,7 @@ import { generalHooks } from "@/core/shared/general";
 import { Stepper } from "./components";
 import { DEFAULT_ONBOARDING_FLOW } from "./flows/default.flow";
 import { initOnboardingRenderers } from "./registry/onboarding-step-registry";
+import { PaddleService } from "./services/paddle.service";
 import { useStyles } from "./onboarding.page.styles";
 import clsx from "clsx";
 
@@ -65,6 +66,11 @@ export const OnboardingPage: React.FC = () => {
     preloadImages([...STATIC_IMAGES, ...extractFlowImages(config)]);
   }, [config]);
 
+  // Preload Paddle SDK
+  useEffect(() => {
+    PaddleService.initialize();
+  }, []);
+
   const {
     currentIndex,
     currentStep,
@@ -90,6 +96,49 @@ export const OnboardingPage: React.FC = () => {
     },
     [store]
   );
+
+  // Pre-select default plan when paywall step becomes active
+  useEffect(() => {
+    if (currentStep.type !== "paywall") return;
+    const defaultId = currentStep.defaultSelectedPlanId ?? currentStep.plans[0]?.id;
+    if (defaultId) store.updateInputData("paywall", defaultId);
+  }, [currentStep.id]);
+
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
+  const onCheckout = useCallback(async () => {
+    const selectedPlanId = store.inputData["paywall"];
+    if (!selectedPlanId || checkoutLoading) return;
+
+    const paywallStep = config.steps.find((s) => s.type === "paywall");
+    if (!paywallStep || paywallStep.type !== "paywall") return;
+
+    const plan = paywallStep.plans.find((p) => p.id === selectedPlanId);
+    if (!plan?.providerPriceId) return;
+
+    const email =
+      store.inputData["email"] ??
+      Object.values(store.inputData).find((v) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+      );
+    if (!email) return;
+
+    setCheckoutLoading(true);
+    try {
+      await PaddleService.openCheckout({
+        priceId: plan.providerPriceId,
+        email,
+        customData: { email },
+        discountId: import.meta.env.VITE_PADDLE_DISCOUNT_ID,
+      });
+      // Checkout completed — advance funnel
+      onContinue();
+    } catch (err) {
+      console.error("[Paddle] Checkout error:", err);
+    } finally {
+      setCheckoutLoading(false);
+    }
+  }, [store.inputData, config.steps, checkoutLoading, onContinue]);
 
   const handleComplete = useCallback(() => {
     const submission = store.getSubmissionObject(config);
@@ -127,6 +176,7 @@ export const OnboardingPage: React.FC = () => {
     onChangeOption,
     onChangeInput,
     onSelectPlan,
+    onCheckout,
     onComplete: handleComplete,
   });
 

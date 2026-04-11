@@ -1,8 +1,2 @@
-export interface AiOnboardingFeedbackRequest {
-  answers: Record<string, string | string[]>;
-}
-
-export interface AiOnboardingFeedbackResponse {
-  title: string;
-  description: string;
-}
+export type { GenerateOnboardingFeedbackDto as AiOnboardingFeedbackRequest } from '@/generated-base-api/data-contracts';
+export type { AiResponseDto as AiOnboardingFeedbackResponse } from '@/generated-base-api/data-contracts';
