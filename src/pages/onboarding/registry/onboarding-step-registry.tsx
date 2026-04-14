@@ -72,6 +72,7 @@ export function initOnboardingRenderers(): void {
       staticTitle={ctx.resolvedContent?.title ?? step.title}
       staticDescription={ctx.resolvedContent?.description ?? step.description ?? ""}
       formData={ctx.formData}
+      steps={ctx.steps}
     />
   ));
 
@@ -115,6 +116,6 @@ export function initOnboardingRenderers(): void {
   ));
 
   registerStepRenderer("personal-summary", (step, ctx) => (
-    <PersonalSummaryStep key="personal-summary" step={step} formData={ctx.formData} />
+    <PersonalSummaryStep key="personal-summary" step={step} formData={ctx.formData} steps={ctx.steps} />
   ));
 }

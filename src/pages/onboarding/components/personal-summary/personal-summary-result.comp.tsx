@@ -135,7 +135,7 @@ export const PersonalSummaryResult: React.FC<Props> = ({
     <div className={classes.root}>
       <Flex vertical align="center" gap="small" className={classes.header}>
         <Title level={3} className={classes.title}>
-          Brain Summary
+          Personal Summary
         </Title>
         <Text className={classes.subtitle}>
           Based on your answers, here is your mental profile

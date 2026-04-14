@@ -80,8 +80,7 @@ export const EXTENDED_ONBOARDING_STEPS: AnyFunnelStep[] = [
   {
     id: "mood_shifts",
     type: "option",
-    title:
-      ""My mood shifts fast, and I often don't know why."",
+    title: "My mood shifts fast, and I often don't know why.",
     description: "How much does this resonate?",
     options: [
       {
@@ -118,7 +117,7 @@ export const EXTENDED_ONBOARDING_STEPS: AnyFunnelStep[] = [
     options: [
       {
         type: "default",
-        label: "I feel anxious about "wasting" it",
+        label: "I feel anxious about wasting it",
         icon: "AnxiousIcon",
         value: "anxious_wasting",
       },
@@ -182,8 +181,7 @@ export const EXTENDED_ONBOARDING_STEPS: AnyFunnelStep[] = [
   {
     id: "feel_off",
     type: "option",
-    title:
-      ""I don't always know what I'm feeling — I just feel off."",
+    title: "I don't always know what I'm feeling — I just feel off.",
     description: "How much does this resonate?",
     options: [
       {

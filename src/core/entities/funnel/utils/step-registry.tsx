@@ -18,6 +18,8 @@ import type {
 export interface StepRenderCtx {
   formData: FunnelFormData;
   inputData: FunnelInputData;
+  /** All steps in the current flow — used for human-readable answer mapping. */
+  steps: AnyFunnelStep[];
   stepDirection: "forward" | "backward";
   animClass: string;
   /** Pre-resolved content from contentRules (if any matched). */
