@@ -170,6 +170,7 @@ export const OnboardingPage: React.FC = () => {
   const renderedStep = renderFunnelStep(currentStep, {
     formData,
     inputData,
+    steps: config.steps,
     stepDirection,
     animClass,
     resolvedContent,

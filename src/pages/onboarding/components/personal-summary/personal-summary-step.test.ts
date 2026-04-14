@@ -7,8 +7,9 @@
  * that do not require a DOM:
  *
  *   1. formDataToAnswers integration — the component converts FunnelFormData
- *      into a flat answers record and passes it to useOnboardingFeedbackQuery.
- *      We test the transformation from formData → answers in isolation.
+ *      into a flat answers record with human-readable keys (step titles) and
+ *      values (option labels), then passes it to useOnboardingFeedbackQuery.
+ *      We test the transformation in isolation via the shared utility.
  *
  *   2. Data passthrough to PersonalSummaryResult — the component reads
  *      `data?.metrics ?? []` and `data?.personalInsight?.description ?? ""`
@@ -18,28 +19,40 @@
  * covered by the rAF lifecycle tests in personal-summary-calculating.test.ts.
  */
 
-import { describe, it, expect } from "vitest";
-import type { FunnelFormData } from "@/core/entities/funnel";
+import { describe, it, expect, vi } from "vitest";
+import { formDataToAnswers } from "@/core/entities/funnel";
+import type { AnyFunnelStep, FunnelFormData } from "@/core/entities/funnel";
 import type { AiResponseDto } from "@/generated-base-api/data-contracts";
 
-// ─── Helpers mirrored from component + formDataToAnswers ──────────────────────
+// ── Fixtures ─────────────────────────────────────────────────────────────────
 
-function formDataToAnswers(
-  formData: FunnelFormData
-): Record<string, string | string[]> {
-  return Object.entries(formData).reduce<Record<string, string | string[]>>(
-    (acc, [stepId, stepAnswers]) => {
-      const selected = Object.entries(stepAnswers)
-        .filter(([, isSelected]) => isSelected)
-        .map(([key]) => key);
-      if (selected.length > 0) {
-        acc[stepId] = selected.length === 1 ? selected[0] : selected;
-      }
-      return acc;
-    },
-    {}
-  );
+function makeOptionStep(
+  id: string,
+  title: string,
+  options: Array<{ value: string; label: string }>
+): AnyFunnelStep {
+  return {
+    id,
+    type: "option",
+    title,
+    options: options.map((o) => ({ ...o, type: "default" as const })),
+  };
 }
+
+const MOOD_STEP = makeOptionStep("mood", "How are you feeling?", [
+  { value: "stressed", label: "Stressed" },
+  { value: "happy", label: "Happy" },
+]);
+
+const GOALS_STEP = makeOptionStep("goals", "What are your goals?", [
+  { value: "sleep", label: "Sleep better" },
+  { value: "focus", label: "Improve focus" },
+  { value: "calm", label: "Feel calmer" },
+]);
+
+const ALL_STEPS: AnyFunnelStep[] = [MOOD_STEP, GOALS_STEP];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Mirrors: data?.metrics ?? [] */
 function resolveMetrics(data: AiResponseDto | undefined) {
@@ -51,60 +64,79 @@ function resolvePersonalInsight(data: AiResponseDto | undefined): string {
   return data?.personalInsight?.description ?? "";
 }
 
-// ─── formDataToAnswers integration ───────────────────────────────────────────
+// ── formDataToAnswers integration ─────────────────────────────────────────────
 
 describe("PersonalSummaryStep — formDataToAnswers integration", () => {
-  it("converts a single-option step into a string answer", () => {
+  it("converts a single-option step into a string answer using its label", () => {
     const formData: FunnelFormData = {
       mood: { stressed: true, happy: false },
     };
-    expect(formDataToAnswers(formData)).toEqual({ mood: "stressed" });
+    expect(formDataToAnswers(formData, ALL_STEPS)).toEqual({
+      "How are you feeling?": "Stressed",
+    });
   });
 
-  it("converts a multi-option step into an array answer", () => {
+  it("converts a multi-option step into an array of labels", () => {
     const formData: FunnelFormData = {
       goals: { sleep: true, focus: true, calm: false },
     };
-    expect(formDataToAnswers(formData)).toEqual({ goals: ["sleep", "focus"] });
+    expect(formDataToAnswers(formData, ALL_STEPS)).toEqual({
+      "What are your goals?": ["Sleep better", "Improve focus"],
+    });
   });
 
   it("omits steps where no option is selected", () => {
     const formData: FunnelFormData = {
       mood: { happy: false, stressed: false },
-      goal: { sleep: true },
+      goals: { sleep: true, focus: false, calm: false },
     };
-    const answers = formDataToAnswers(formData);
-    expect(answers).not.toHaveProperty("mood");
-    expect(answers).toEqual({ goal: "sleep" });
+    const answers = formDataToAnswers(formData, ALL_STEPS);
+    expect(answers).not.toHaveProperty("How are you feeling?");
+    expect(answers).toEqual({ "What are your goals?": "Sleep better" });
   });
 
   it("returns an empty object for an empty formData", () => {
-    expect(formDataToAnswers({})).toEqual({});
+    expect(formDataToAnswers({}, ALL_STEPS)).toEqual({});
   });
 
   it("returns an empty object when all steps have nothing selected", () => {
     const formData: FunnelFormData = {
-      step1: { a: false },
-      step2: { b: false, c: false },
+      mood: { stressed: false, happy: false },
+      goals: { sleep: false, focus: false, calm: false },
     };
-    expect(formDataToAnswers(formData)).toEqual({});
+    expect(formDataToAnswers(formData, ALL_STEPS)).toEqual({});
   });
 
   it("handles multiple steps with mixed selection counts", () => {
     const formData: FunnelFormData = {
-      mood: { anxious: true, tired: false },
+      mood: { stressed: true, happy: false },
       goals: { sleep: true, focus: true, calm: false },
-      empty: { x: false },
     };
-    expect(formDataToAnswers(formData)).toEqual({
-      mood: "anxious",
-      goals: ["sleep", "focus"],
+    const answers = formDataToAnswers(formData, ALL_STEPS);
+    expect(answers).toEqual({
+      "How are you feeling?": "Stressed",
+      "What are your goals?": ["Sleep better", "Improve focus"],
     });
-    expect(formDataToAnswers(formData)).not.toHaveProperty("empty");
+  });
+
+  it("falls back to raw stepId as key for unknown steps with a warning", () => {
+    const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const formData: FunnelFormData = {
+      unknown_step: { opt_a: true },
+    };
+    const answers = formDataToAnswers(formData, ALL_STEPS);
+
+    expect(answers).toEqual({ unknown_step: "opt_a" });
+    expect(consoleSpy).toHaveBeenCalledWith(
+      expect.stringContaining('stepId="unknown_step"')
+    );
+
+    consoleSpy.mockRestore();
   });
 });
 
-// ─── metrics prop passthrough ─────────────────────────────────────────────────
+// ── metrics prop passthrough ─────────────────────────────────────────────────
 
 describe("PersonalSummaryStep — metrics passthrough to PersonalSummaryResult", () => {
   const mockData: AiResponseDto = {
@@ -145,7 +177,7 @@ describe("PersonalSummaryStep — metrics passthrough to PersonalSummaryResult",
   });
 });
 
-// ─── personalInsight prop passthrough ────────────────────────────────────────
+// ── personalInsight prop passthrough ─────────────────────────────────────────
 
 describe("PersonalSummaryStep — personalInsight passthrough to PersonalSummaryResult", () => {
   it("passes personalInsight description when data is present", () => {
@@ -183,7 +215,7 @@ describe("PersonalSummaryStep — personalInsight passthrough to PersonalSummary
   });
 });
 
-// ─── showResult state logic ───────────────────────────────────────────────────
+// ── showResult state logic ───────────────────────────────────────────────────
 
 describe("PersonalSummaryStep — showResult state transition", () => {
   /**
