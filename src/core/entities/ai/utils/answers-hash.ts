@@ -11,5 +11,10 @@ export function stableAnswersHash(
       acc[key] = answers[key];
       return acc;
     }, {});
-  return btoa(unescape(encodeURIComponent(JSON.stringify(sorted)))).slice(0, 32);
+  const json = JSON.stringify(sorted);
+  const binary = encodeURIComponent(json).replace(
+    /%([0-9A-F]{2})/gi,
+    (_, h) => String.fromCharCode(parseInt(h, 16)),
+  );
+  return btoa(binary).slice(0, 32);
 }
