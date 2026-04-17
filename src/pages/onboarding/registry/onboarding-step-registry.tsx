@@ -12,7 +12,6 @@ import {
   OnboardingSummaryStep,
   OnboardingWhatGetStep,
   OnbordingOptionsStep,
-  PersonalSummaryStep,
 } from "../components";
 
 /**
@@ -24,7 +23,6 @@ const SCREEN_REGISTRY: Record<
   React.ComponentType<{ onComplete?: () => void }>
 > = {
   init: OnboardingInitStep,
-  summary: OnboardingSummaryStep,
   praise: OnboardingPraiseStep,
   plan: OnboardingPlanStep,
   whatGet: OnboardingWhatGetStep,
@@ -116,6 +114,6 @@ export function initOnboardingRenderers(): void {
   ));
 
   registerStepRenderer("personal-summary", (step, ctx) => (
-    <PersonalSummaryStep key="personal-summary" step={step} formData={ctx.formData} steps={ctx.steps} />
+    <OnboardingSummaryStep key="personal-summary" step={step} formData={ctx.formData} steps={ctx.steps} className={ctx.animClass} />
   ));
 }

@@ -1,13 +1,56 @@
-import { Flex } from "antd";
+import React, { useCallback, useMemo, useState } from "react";
+import { formDataToAnswers } from "@/core/entities/funnel";
+import type {
+  AnyFunnelStep,
+  FunnelFormData,
+  FunnelPersonalSummaryStep,
+} from "@/core/entities/funnel";
+import { OnboardingSummaryStepCalculating } from "./ui/calculating/onboarding-summary-step-calculating.comp";
+import { OnboardingSummaryStepResult } from "./ui/result/onboarding-summary-step-result.comp";
+import { useOnboardingSummaryStepOrchestrator } from "./model/use-onboarding-summary-step-orchestrator.hook";
+import { FALLBACK_INSIGHT, FALLBACK_METRICS } from "./model/onboarding-summary-step.const";
 
-export const OnboardingSummaryStep: React.FC = () => {
-  return (
-    <Flex justify="center">
-      <img
-        src="/onboarding/steps/summary.webp"
-        alt="Hello"
-        style={{ width: "100%", maxWidth: 390 }}
+interface Props {
+  formData: FunnelFormData;
+  step: FunnelPersonalSummaryStep;
+  steps: AnyFunnelStep[];
+  className?: string;
+}
+
+export const OnboardingSummaryStep: React.FC<Props> = ({
+  formData,
+  steps,
+  className,
+}) => {
+  const answers = useMemo(
+    () => formDataToAnswers(formData, steps),
+    [formData, steps],
+  );
+  const { durationMs, data, isFallback } =
+    useOnboardingSummaryStepOrchestrator(answers);
+  const [showResult, setShowResult] = useState(false);
+  const onComplete = useCallback(() => {
+    setShowResult(true);
+  }, [setShowResult]);
+  if (!showResult) {
+    return (
+      <OnboardingSummaryStepCalculating
+        durationMs={durationMs}
+        onComplete={onComplete}
+        className={className}
       />
-    </Flex>
+    );
+  }
+
+  return (
+    <OnboardingSummaryStepResult
+      metrics={isFallback ? FALLBACK_METRICS : (data?.metrics ?? [])}
+      personalInsight={
+        isFallback
+          ? FALLBACK_INSIGHT
+          : (data?.personalInsight?.description ?? "")
+      }
+      className={className}
+    />
   );
 };

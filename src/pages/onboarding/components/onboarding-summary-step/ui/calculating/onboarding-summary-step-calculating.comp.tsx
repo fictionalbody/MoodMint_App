@@ -1,12 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Card, Flex, theme, Typography } from "antd";
 import { PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
-import { useStyles } from "./personal-summary-calculating.comp.styles";
+import { useStyles } from "./onboarding-summary-step-calculating.comp.styles";
 
 const { Title, Text } = Typography;
 
 interface Props {
+  durationMs: number;
   onComplete: () => void;
+  className?: string;
 }
 
 const STEPS = [
@@ -17,21 +19,27 @@ const STEPS = [
 ] as const;
 
 const STAGGER_MS = 1000;
-const BAR_DURATION_MS = 2000;
-const TOTAL_DURATION_MS = 8000;
 
 function easeOutQuad(t: number): number {
   return 1 - (1 - t) * (1 - t);
 }
 
-export const PersonalSummaryCalculating: React.FC<Props> = ({ onComplete }) => {
+export const OnboardingSummaryStepCalculating: React.FC<Props> = ({
+  durationMs,
+  onComplete,
+  className,
+}) => {
   const { token } = theme.useToken();
   const classes = useStyles();
+  const barDurationMs = durationMs - (STEPS.length - 1) * STAGGER_MS;
 
   const [progress, setProgress] = useState<number[]>([0, 0, 0, 0]);
   const startTimeRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
+  const lastFrameRef = useRef<number>(0);
   const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     const animate = (timestamp: number) => {
@@ -40,23 +48,30 @@ export const PersonalSummaryCalculating: React.FC<Props> = ({ onComplete }) => {
         startTimeRef.current = startTime;
       }
 
+      // Throttle to ~60fps to halve React re-renders on 120Hz displays
+      if (timestamp - lastFrameRef.current < 16) {
+        rafRef.current = requestAnimationFrame(animate);
+        return;
+      }
+      lastFrameRef.current = timestamp;
+
       const elapsed = timestamp - startTime;
 
       const nextProgress = STEPS.map((_, i) => {
         const offset = i * STAGGER_MS;
         const barElapsed = Math.max(0, elapsed - offset);
-        const progress = Math.min(1, barElapsed / BAR_DURATION_MS);
-
-        return Math.round(easeOutQuad(progress) * 100);
+        const t = Math.min(1, barElapsed / barDurationMs);
+        // Float value — no rounding, so Recharts bar fills smoothly to the end
+        return easeOutQuad(t) * 100;
       });
 
       setProgress(nextProgress);
 
-      if (elapsed < TOTAL_DURATION_MS) {
+      if (elapsed < durationMs) {
         rafRef.current = requestAnimationFrame(animate);
       } else if (!completedRef.current) {
         completedRef.current = true;
-        onComplete();
+        onCompleteRef.current();
       }
     };
 
@@ -67,14 +82,17 @@ export const PersonalSummaryCalculating: React.FC<Props> = ({ onComplete }) => {
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [onComplete]);
+  }, [durationMs]);
 
-  const FILLS = [
-    token.colorMood1,
-    token.colorMood2,
-    token.colorMood3,
-    token.colorMood5,
-  ];
+  const FILLS = useMemo(
+    () => [
+      token.colorMood1,
+      token.colorMood2,
+      token.colorMood3,
+      token.colorMood5,
+    ],
+    [token],
+  );
 
   const chartData = STEPS.map((step, i) => ({
     fill: FILLS[i],
@@ -83,8 +101,10 @@ export const PersonalSummaryCalculating: React.FC<Props> = ({ onComplete }) => {
   }));
 
   return (
-    <div className={classes.root}>
-      <Title level={3}>Analyzing your profile</Title>
+    <div className={[classes.root, className].filter(Boolean).join(" ")}>
+      <Title className={classes.title} level={2}>
+        Analyzing your profile
+      </Title>
       <Card className={classes.card}>
         <RadialBarChart
           style={{
@@ -96,10 +116,12 @@ export const PersonalSummaryCalculating: React.FC<Props> = ({ onComplete }) => {
           outerRadius="210%"
           cx="50%"
           cy="100%"
-          endAngle={180}
+          startAngle={180}
+          endAngle={0}
           innerRadius={80}
           layout="radial"
           data={chartData}
+          accessibilityLayer={false}
         >
           <PolarAngleAxis
             type="number"
@@ -120,7 +142,7 @@ export const PersonalSummaryCalculating: React.FC<Props> = ({ onComplete }) => {
                 {step}
               </Text>
               <Text style={{ color: FILLS[i] }} strong>
-                {progress[i]}%
+                {Math.round(progress[i])}%
               </Text>
             </Flex>
           ))}

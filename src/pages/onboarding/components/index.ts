@@ -10,4 +10,3 @@ export * from "./onboarding-instruction-step";
 export * from "./onboarding-input-step";
 export * from "./onboarding-paywall-step";
 export * from "./onboarding-social-proof-step";
-export * from "./personal-summary";

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * Tests for PersonalSummaryResult rendering logic.
+ * Tests for OnboardingSummaryStepResult rendering logic.
  *
  * Strategy: the component derives several pieces of computed data from the
  * `metrics` prop that can be extracted and tested in isolation:
@@ -57,7 +57,7 @@ const FULL_METRICS: MetricItemDto[] = [
 
 // ─── radarData transformation ─────────────────────────────────────────────────
 
-describe("PersonalSummaryResult — radarData transformation", () => {
+describe("OnboardingSummaryStepResult — radarData transformation", () => {
   it("produces one entry per metric", () => {
     const result = buildRadarData(FULL_METRICS);
     expect(result).toHaveLength(4);
@@ -101,7 +101,7 @@ describe("PersonalSummaryResult — radarData transformation", () => {
 
 // ─── METRIC_ICONS lookup ──────────────────────────────────────────────────────
 
-describe("PersonalSummaryResult — METRIC_ICONS lookup", () => {
+describe("OnboardingSummaryStepResult — METRIC_ICONS lookup", () => {
   it("returns ⚡ for energy", () => {
     expect(getMetricIcon("energy")).toBe("⚡");
   });
@@ -134,7 +134,7 @@ describe("PersonalSummaryResult — METRIC_ICONS lookup", () => {
 
 // ─── Accent color cycling ─────────────────────────────────────────────────────
 
-describe("PersonalSummaryResult — accent color cycling", () => {
+describe("OnboardingSummaryStepResult — accent color cycling", () => {
   it("metric 0 uses accent index 0", () => {
     expect(getAccentColorIndex(0)).toBe(0);
   });
@@ -168,7 +168,7 @@ describe("PersonalSummaryResult — accent color cycling", () => {
 
 // ─── personalInsight visibility logic ────────────────────────────────────────
 
-describe("PersonalSummaryResult — personalInsight visibility", () => {
+describe("OnboardingSummaryStepResult — personalInsight visibility", () => {
   /**
    * Mirrors: {personalInsight && <div>...</div>}
    */
@@ -191,7 +191,7 @@ describe("PersonalSummaryResult — personalInsight visibility", () => {
 
 // ─── Card data structure ──────────────────────────────────────────────────────
 
-describe("PersonalSummaryResult — card data per metric", () => {
+describe("OnboardingSummaryStepResult — card data per metric", () => {
   function buildCardProps(metric: MetricItemDto, index: number) {
     return {
       icon: getMetricIcon(metric.id),
@@ -261,7 +261,7 @@ describe("PersonalSummaryResult — card data per metric", () => {
 
 // ─── Empty metrics guard ──────────────────────────────────────────────────────
 
-describe("PersonalSummaryResult — empty metrics fallback", () => {
+describe("OnboardingSummaryStepResult — empty metrics fallback", () => {
   it("radar data is empty when metrics is an empty array", () => {
     expect(buildRadarData([])).toEqual([]);
   });

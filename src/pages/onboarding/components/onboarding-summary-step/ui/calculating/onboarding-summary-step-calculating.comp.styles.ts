@@ -9,6 +9,9 @@ export const useStyles = createUseStyles((theme) => ({
     justifyContent: "center",
     gap: theme.marginLG,
   },
+  title: {
+    textAlign: "center",
+  },
   card: {
     width: "100%",
   },
