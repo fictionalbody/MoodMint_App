@@ -1,5 +1,5 @@
 /**
- * Tests for PersonalSummaryCalculating animation logic
+ * Tests for OnboardingSummaryStepCalculating animation logic
  *
  * Strategy: the component's animation is driven by three pure pieces of logic
  * that can be extracted and tested without a DOM environment:
@@ -13,6 +13,8 @@
  * a full render.
  */
 
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
 // ─── Constants (mirrored from the component) ─────────────────────────────────
 
 const STEPS = [
@@ -24,7 +26,11 @@ const STEPS = [
 
 const STAGGER_MS = 1000;
 const BAR_DURATION_MS = 2000;
-const TOTAL_DURATION_MS = 8000;
+/**
+ * durationMs is now a prop on OnboardingSummaryStepCalculating.
+ * Tests mirror the default value used in the cache-hit scenario (8 000 ms).
+ */
+const durationMs = 8000;
 
 // ─── Pure helpers (mirrored from the component) ──────────────────────────────
 
@@ -186,17 +192,17 @@ describe("computeAllProgress — full 4-bar array", () => {
     progress.forEach((p) => expect(p).toBeGreaterThan(0));
   });
 
-  it("all bars reach 100 at elapsed=8000 ms (TOTAL_DURATION_MS)", () => {
-    expect(computeAllProgress(TOTAL_DURATION_MS)).toEqual([100, 100, 100, 100]);
+  it("all bars reach 100 at elapsed=8000 ms (durationMs default for cache-hit)", () => {
+    expect(computeAllProgress(durationMs)).toEqual([100, 100, 100, 100]);
   });
 
-  it("all bars stay at 100 beyond TOTAL_DURATION_MS", () => {
+  it("all bars stay at 100 beyond durationMs", () => {
     expect(computeAllProgress(10000)).toEqual([100, 100, 100, 100]);
   });
 
   it("returns exactly 4 values (one per STEP)", () => {
     expect(computeAllProgress(0)).toHaveLength(4);
-    expect(computeAllProgress(TOTAL_DURATION_MS)).toHaveLength(4);
+    expect(computeAllProgress(durationMs)).toHaveLength(4);
   });
 });
 
@@ -211,7 +217,7 @@ describe("rAF lifecycle simulation", () => {
     vi.useRealTimers();
   });
 
-  it("animation loop should stop at TOTAL_DURATION_MS and not continue", () => {
+  it("animation loop should stop at durationMs and not continue", () => {
     let rafCallCount = 0;
 
     // Simulate the rAF loop tracking how many times it runs
@@ -221,7 +227,7 @@ describe("rAF lifecycle simulation", () => {
       if (startTime === null) startTime = timestamp;
       const elapsed = timestamp - startTime;
       rafCallCount++;
-      if (elapsed < TOTAL_DURATION_MS) {
+      if (elapsed < durationMs) {
         rafId = setTimeout(() => animate(timestamp + 16), 16); // ~60fps
       }
     };
@@ -229,7 +235,7 @@ describe("rAF lifecycle simulation", () => {
     animate(0);
 
     // Run until well past total duration
-    vi.advanceTimersByTime(TOTAL_DURATION_MS + 1000);
+    vi.advanceTimersByTime(durationMs + 1000);
 
     // Should have stopped scheduling after TOTAL_DURATION_MS
     const countAtStop = rafCallCount;
@@ -263,15 +269,15 @@ describe("rAF lifecycle simulation", () => {
 // ─── Constants integrity ──────────────────────────────────────────────────────
 
 describe("animation constants", () => {
-  it("TOTAL_DURATION_MS covers all 4 bars completing (last bar: offset 3000 + duration 2000 = 5000)", () => {
+  it("durationMs (8000 ms cache-hit value) covers all 4 bars completing (last bar: offset 3000 + duration 2000 = 5000)", () => {
     const lastBarOffset = (STEPS.length - 1) * STAGGER_MS;
     const lastBarCompletionTime = lastBarOffset + BAR_DURATION_MS;
-    expect(TOTAL_DURATION_MS).toBeGreaterThanOrEqual(lastBarCompletionTime);
+    expect(durationMs).toBeGreaterThanOrEqual(lastBarCompletionTime);
   });
 
-  it("STAGGER_MS * number_of_bars + BAR_DURATION_MS is less than or equal to TOTAL_DURATION_MS", () => {
-    // 3 * 1000 + 2000 = 5000 <= 8000 (TOTAL_DURATION_MS includes extra hold time)
-    expect((STEPS.length - 1) * STAGGER_MS + BAR_DURATION_MS).toBeLessThanOrEqual(TOTAL_DURATION_MS);
+  it("STAGGER_MS * number_of_bars + BAR_DURATION_MS is less than or equal to durationMs", () => {
+    // 3 * 1000 + 2000 = 5000 <= 8000 (durationMs includes extra hold time)
+    expect((STEPS.length - 1) * STAGGER_MS + BAR_DURATION_MS).toBeLessThanOrEqual(durationMs);
   });
 
   it("there are exactly 4 STEPS", () => {

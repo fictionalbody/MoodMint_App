@@ -12,6 +12,7 @@ import {
   useFlowConfig,
   useFunnelNavigation,
 } from "@/core/entities/funnel";
+import { clearCachedFeedback } from "@/core/entities/ai";
 import { APP_URLS, LOCAL_STORAGE_KEYS } from "@/configs";
 import { generalHooks } from "@/core/shared/general";
 import { Stepper } from "./components";
@@ -23,13 +24,12 @@ import clsx from "clsx";
 
 // ── One-time setup ──────────────────────────────────────────
 const useOnboardingStore = createFunnelStore(
-  LOCAL_STORAGE_KEYS.zustandOnboarding
+  LOCAL_STORAGE_KEYS.zustandOnboarding,
 );
 
 /** Static images not defined in flow config (hardcoded in screen components). */
 const STATIC_IMAGES = [
   "/onboarding/steps/init.webp",
-  "/onboarding/steps/summary.webp",
   "/onboarding/steps/what-get1.webp",
   "/onboarding/steps/what-get2.webp",
   "/onboarding/steps/what-get3.webp",
@@ -58,7 +58,8 @@ export const OnboardingPage: React.FC = () => {
   useEffect(() => {
     const utm = parseUtmParams(window.location.search);
     if (Object.keys(utm).length > 0) store.setUtm(utm);
-    if (!store.funnelStartedAt) store.setFunnelStartedAt(new Date().toISOString());
+    if (!store.funnelStartedAt)
+      store.setFunnelStartedAt(new Date().toISOString());
   }, []);
 
   // Preload all images on mount
@@ -94,13 +95,14 @@ export const OnboardingPage: React.FC = () => {
     (planId: string) => {
       store.updateInputData("paywall", planId);
     },
-    [store]
+    [store],
   );
 
   // Pre-select default plan when paywall step becomes active
   useEffect(() => {
     if (currentStep.type !== "paywall") return;
-    const defaultId = currentStep.defaultSelectedPlanId ?? currentStep.plans[0]?.id;
+    const defaultId =
+      currentStep.defaultSelectedPlanId ?? currentStep.plans[0]?.id;
     if (defaultId) store.updateInputData("paywall", defaultId);
   }, [currentStep.id]);
 
@@ -119,7 +121,7 @@ export const OnboardingPage: React.FC = () => {
     const email =
       store.inputData["email"] ??
       Object.values(store.inputData).find((v) =>
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
       );
     if (!email) return;
 
@@ -142,15 +144,20 @@ export const OnboardingPage: React.FC = () => {
 
   const handleComplete = useCallback(() => {
     const submission = store.getSubmissionObject(config);
-    console.log("[Funnel] Submission:", submission);
+    if (import.meta.env.DEV) {
+      console.log("[Funnel] Submission:", submission);
+    }
 
     const email = Object.values(store.inputData).find((v) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
     );
 
     complete();
+    clearCachedFeedback();
     navigate(
-      email ? `${APP_URLS.signup}?email=${encodeURIComponent(email)}` : APP_URLS.signup
+      email
+        ? `${APP_URLS.signup}?email=${encodeURIComponent(email)}`
+        : APP_URLS.signup,
     );
   }, [store, config, complete, navigate]);
 
@@ -162,7 +169,7 @@ export const OnboardingPage: React.FC = () => {
         backward: stepDirection === "backward",
         forward: stepDirection === "forward",
       }),
-    [classes.step, stepDirection]
+    [classes.step, stepDirection],
   );
 
   const resolvedContent = resolveStepContent(currentStep, formData);

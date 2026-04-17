@@ -1,28 +1,30 @@
 /**
  * @vitest-environment node
  *
- * Tests for PersonalSummaryCalculating — onComplete callback behaviour.
+ * Tests for OnboardingSummaryStepCalculating — onComplete callback behaviour.
  *
  * This file focuses specifically on:
- *   1. The onComplete callback fires after the full TOTAL_DURATION_MS (8000 ms)
+ *   1. The onComplete callback fires after the full durationMs (8000 ms)
  *      has elapsed in the rAF loop.
  *   2. The guard (completedRef) ensures onComplete is called exactly once,
  *      even if the animate function is invoked again after the deadline.
  *   3. Cleanup cancels the ongoing animation before onComplete fires.
  *
  * The pure math (easing, stagger, per-bar progress) is tested in
- * personal-summary-calculating.test.ts.
+ * onboarding-summary-step-calculating.test.ts.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-// ─── Constants mirrored from the component ────────────────────────────────────
+// ─── durationMs mirrors the prop value passed to OnboardingSummaryStepCalculating ──
+// The component no longer uses a hardcoded constant; durationMs is a prop.
+// These tests use 8000 (the cache-hit scenario value) as a representative input.
 
-const TOTAL_DURATION_MS = 8000;
+const durationMs = 8000;
 
 // ─── onComplete callback guard ────────────────────────────────────────────────
 
-describe("PersonalSummaryCalculating — onComplete guard", () => {
+describe("OnboardingSummaryStepCalculating — onComplete guard", () => {
   it("fires onComplete exactly once when animation completes", () => {
     const onComplete = vi.fn();
     let completedRef = false;
@@ -73,9 +75,9 @@ describe("PersonalSummaryCalculating — onComplete guard", () => {
   });
 });
 
-// ─── rAF loop fires onComplete after TOTAL_DURATION_MS ───────────────────────
+// ─── rAF loop fires onComplete after durationMs ───────────────────────
 
-describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_MS", () => {
+describe("OnboardingSummaryStepCalculating — onComplete fires after durationMs", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -84,7 +86,7 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
     vi.useRealTimers();
   });
 
-  it("onComplete is NOT called before TOTAL_DURATION_MS elapses", () => {
+  it("onComplete is NOT called before durationMs elapses", () => {
     const onComplete = vi.fn();
     let completedRef = false;
     let startTime: number | null = null;
@@ -94,7 +96,7 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
       if (startTime === null) startTime = timestamp;
       const elapsed = timestamp - startTime;
 
-      if (elapsed < TOTAL_DURATION_MS) {
+      if (elapsed < durationMs) {
         rafId = setTimeout(() => animate(timestamp + 16), 16);
       } else if (!completedRef) {
         completedRef = true;
@@ -104,14 +106,14 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
 
     animate(0);
 
-    // Advance to just before TOTAL_DURATION_MS
-    vi.advanceTimersByTime(TOTAL_DURATION_MS - 1);
+    // Advance to just before durationMs
+    vi.advanceTimersByTime(durationMs - 1);
     expect(onComplete).not.toHaveBeenCalled();
 
     if (rafId !== null) clearTimeout(rafId);
   });
 
-  it("onComplete fires once TOTAL_DURATION_MS has fully elapsed", () => {
+  it("onComplete fires once durationMs has fully elapsed", () => {
     const onComplete = vi.fn();
     let completedRef = false;
     let startTime: number | null = null;
@@ -120,7 +122,7 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
       if (startTime === null) startTime = timestamp;
       const elapsed = timestamp - startTime;
 
-      if (elapsed < TOTAL_DURATION_MS) {
+      if (elapsed < durationMs) {
         setTimeout(() => animate(timestamp + 16), 16);
       } else if (!completedRef) {
         completedRef = true;
@@ -131,7 +133,7 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
     animate(0);
 
     // Advance past the total duration
-    vi.advanceTimersByTime(TOTAL_DURATION_MS + 200);
+    vi.advanceTimersByTime(durationMs + 200);
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
@@ -144,7 +146,7 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
       if (startTime === null) startTime = timestamp;
       const elapsed = timestamp - startTime;
 
-      if (elapsed < TOTAL_DURATION_MS) {
+      if (elapsed < durationMs) {
         setTimeout(() => animate(timestamp + 16), 16);
       } else if (!completedRef) {
         completedRef = true;
@@ -154,14 +156,14 @@ describe("PersonalSummaryCalculating — onComplete fires after TOTAL_DURATION_M
 
     animate(0);
 
-    vi.advanceTimersByTime(TOTAL_DURATION_MS + 5000);
+    vi.advanceTimersByTime(durationMs + 5000);
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
 
 // ─── Cleanup cancels animation before onComplete ──────────────────────────────
 
-describe("PersonalSummaryCalculating — cleanup prevents onComplete after unmount", () => {
+describe("OnboardingSummaryStepCalculating — cleanup prevents onComplete after unmount", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -183,7 +185,7 @@ describe("PersonalSummaryCalculating — cleanup prevents onComplete after unmou
       const elapsed = timestamp - startTime;
       rafCallCount++;
 
-      if (elapsed < TOTAL_DURATION_MS) {
+      if (elapsed < durationMs) {
         rafId = setTimeout(() => animate(timestamp + 16), 16);
       } else {
         onComplete();
@@ -200,30 +202,30 @@ describe("PersonalSummaryCalculating — cleanup prevents onComplete after unmou
     const countAtCancel = rafCallCount;
 
     // Advance time further — animation should not continue
-    vi.advanceTimersByTime(TOTAL_DURATION_MS + 2000);
+    vi.advanceTimersByTime(durationMs + 2000);
 
     expect(rafCallCount).toBe(countAtCancel);
     expect(onComplete).not.toHaveBeenCalled();
   });
 });
 
-// ─── TOTAL_DURATION_MS constant integrity ────────────────────────────────────
+// ─── durationMs constant integrity ────────────────────────────────────
 
-describe("PersonalSummaryCalculating — TOTAL_DURATION_MS constant", () => {
-  it("TOTAL_DURATION_MS is 8000 ms (8 seconds)", () => {
-    expect(TOTAL_DURATION_MS).toBe(8000);
+describe("OnboardingSummaryStepCalculating — durationMs constant", () => {
+  it("durationMs is 8000 ms (8 seconds)", () => {
+    expect(durationMs).toBe(8000);
   });
 
-  it("TOTAL_DURATION_MS is positive", () => {
-    expect(TOTAL_DURATION_MS).toBeGreaterThan(0);
+  it("durationMs is positive", () => {
+    expect(durationMs).toBeGreaterThan(0);
   });
 
-  it("TOTAL_DURATION_MS covers the last bar (offset 3000 + duration 2000 = 5000 ms)", () => {
+  it("durationMs covers the last bar (offset 3000 + duration 2000 = 5000 ms)", () => {
     const STAGGER_MS = 1000;
     const BAR_DURATION_MS = 2000;
     const STEPS_COUNT = 4;
     const lastBarCompletionTime =
       (STEPS_COUNT - 1) * STAGGER_MS + BAR_DURATION_MS;
-    expect(TOTAL_DURATION_MS).toBeGreaterThanOrEqual(lastBarCompletionTime);
+    expect(durationMs).toBeGreaterThanOrEqual(lastBarCompletionTime);
   });
 });
