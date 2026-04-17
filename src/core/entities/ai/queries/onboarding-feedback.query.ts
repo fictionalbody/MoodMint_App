@@ -1,49 +1,58 @@
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/core/constants';
-import { postOnboardingFeedback } from '../api';
-import { stableAnswersHash } from '../utils/answers-hash';
 import { LOCAL_STORAGE_KEYS } from '@/configs/local-storage-keys';
+import { postOnboardingFeedback } from '../api';
 import type { AiResponseDto } from '@/generated-base-api/data-contracts';
 
 type Answers = Record<string, string | string[]>;
 
-function getCached(hash: string): AiResponseDto | null {
+export type CacheEntry = { hash: string; data: AiResponseDto };
+
+export function getCachedFeedback(): CacheEntry | null {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.aiOnboardingFeedbackCache);
     if (!raw) return null;
-    return (JSON.parse(raw) as Record<string, AiResponseDto>)[hash] ?? null;
+    return JSON.parse(raw) as CacheEntry;
   } catch {
     return null;
   }
 }
 
-function saveCache(hash: string, data: AiResponseDto): void {
+export function saveCachedFeedback(entry: CacheEntry): void {
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.aiOnboardingFeedbackCache);
-    const store = raw ? (JSON.parse(raw) as Record<string, AiResponseDto>) : {};
-    store[hash] = data;
     localStorage.setItem(
       LOCAL_STORAGE_KEYS.aiOnboardingFeedbackCache,
-      JSON.stringify(store)
+      JSON.stringify(entry),
     );
   } catch {
     // silently ignore storage quota errors
   }
 }
 
-export const useOnboardingFeedbackQuery = (answers: Answers) => {
-  const hash = stableAnswersHash(answers);
+export function clearCachedFeedback(): void {
+  localStorage.removeItem(LOCAL_STORAGE_KEYS.aiOnboardingFeedbackCache);
+}
+
+interface FeedbackQueryOptions {
+  enabled?: boolean;
+  initialData?: AiResponseDto;
+}
+
+export const useOnboardingFeedbackQuery = (
+  answers: Answers,
+  hash: string,
+  options: FeedbackQueryOptions = {},
+) => {
+  const hasAnswers = Object.keys(answers).length > 0;
 
   return useQuery({
     queryKey: [QUERY_KEYS.aiOnboardingFeedback, hash],
-    queryFn: async () => {
-      const cached = getCached(hash);
-      if (cached) return cached;
-      const result = await postOnboardingFeedback({ answers });
-      saveCache(hash, result);
+    queryFn: async ({ signal }) => {
+      const result = await postOnboardingFeedback({ answers }, signal);
+      saveCachedFeedback({ hash, data: result });
       return result;
     },
-    enabled: Object.keys(answers).length > 0,
-    // staleTime: Infinity is the global default — same hash deduped in-session
+    enabled: hasAnswers && (options.enabled ?? true),
+    initialData: options.initialData,
   });
 };
