@@ -18,10 +18,8 @@ import {
  * Screen component registry — maps step.id to a React component.
  * To add a new screen: register the component here + add to flow config.
  */
-const SCREEN_REGISTRY: Record<
-  string,
-  React.ComponentType<{ onComplete?: () => void }>
-> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const SCREEN_REGISTRY: Record<string, React.ComponentType<any>> = {
   init: OnboardingInitStep,
   praise: OnboardingPraiseStep,
   plan: OnboardingPlanStep,

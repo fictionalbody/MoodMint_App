@@ -1,4 +1,4 @@
-import { Button, Col, Row } from "antd";
+import { Alert, Button, Col, Row, message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -81,7 +81,6 @@ export const OnboardingPage: React.FC = () => {
     canGoBack,
     showStepper,
     isProgressStep,
-    isContinueDisabled,
     showContinueButton,
     progress,
     onChangeOption,
@@ -161,6 +160,30 @@ export const OnboardingPage: React.FC = () => {
     );
   }, [store, config, complete, navigate]);
 
+  const { isInAppBrowser } = generalHooks.useInAppBrowser();
+
+  const lastContinueIndex = useMemo(() => {
+    for (let i = config.steps.length - 1; i >= 0; i--) {
+      if (!config.steps[i].hideContinueButton) return i;
+    }
+    return -1;
+  }, [config.steps]);
+
+  const isLastContinueStep = currentIndex === lastContinueIndex;
+
+  const handleContinueClick = useCallback(async () => {
+    if (isLastContinueStep && isInAppBrowser) {
+      try {
+        await navigator.clipboard.writeText(window.location.origin);
+        message.success("Copied to clipboard");
+      } catch {
+        message.error("Failed to copy to clipboard");
+      }
+      return;
+    }
+    onContinue();
+  }, [isLastContinueStep, isInAppBrowser, onContinue]);
+
   generalHooks.useScrollToTop(currentIndex);
 
   const animClass = useMemo(
@@ -205,14 +228,19 @@ export const OnboardingPage: React.FC = () => {
 
       {showContinueButton && (
         <div className={classes.btnContinueWrap}>
+          {isLastContinueStep && isInAppBrowser && (
+            <Alert
+              message="For the best experience, please copy this link and open it in your default browser (like Chrome or Safari)."
+              className={classes.alertInAppBrowser}
+            />
+          )}
           <Button
             type="primary"
             size="large"
-            onClick={onContinue}
+            onClick={handleContinueClick}
             block
-            disabled={isContinueDisabled}
           >
-            Continue
+            {isLastContinueStep && isInAppBrowser ? "Copy link" : "Continue"}
           </Button>
         </div>
       )}
