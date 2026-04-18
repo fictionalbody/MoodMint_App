@@ -12,11 +12,6 @@ export const useStyles = createUseStyles((theme) => ({
       bottom: 100,
     },
   },
-  fadeLeft: {
-    animationDuration: "0.6s",
-    animationFillMode: "forwards",
-    animationName: "slideLeft",
-  },
   step: {
     animationDuration: "0.6s",
     animationFillMode: "forwards",
@@ -26,6 +21,12 @@ export const useStyles = createUseStyles((theme) => ({
     "&.forward": {
       animationName: "slideLeft",
     },
+  },
+  alertInAppBrowser: {
+    textAlign: "center",
+    paddingTop: theme.paddingLG,
+    paddingBottom: theme.paddingLG,
+    marginBottom: theme.marginSM,
   },
   btnContinueWrap: {
     maxWidth: 600,
