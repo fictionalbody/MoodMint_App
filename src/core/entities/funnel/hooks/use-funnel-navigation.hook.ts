@@ -157,8 +157,6 @@ export function useFunnelNavigation({
     [updateInputData]
   );
 
-  const isContinueDisabled = false;
-
   /**
    * Show Continue if:
    * - step is not an auto-advance option step (default type)
@@ -190,7 +188,6 @@ export function useFunnelNavigation({
     canGoBack: currentIndex > 0,
     showStepper,
     isProgressStep,
-    isContinueDisabled,
     showContinueButton,
     progress,
     onChangeOption,

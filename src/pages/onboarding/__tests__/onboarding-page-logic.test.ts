@@ -286,6 +286,56 @@ describe("handleContinueClick — normal browser (not in-app)", () => {
   });
 });
 
+// ── onBeforeContinueRef auto-reset on step change ─────────────────────────────
+
+describe("onBeforeContinueRef — auto-reset when step changes", () => {
+  /**
+   * Mirrors the useEffect in OnboardingPage:
+   *
+   *   useEffect(() => {
+   *     onBeforeContinueRef.current = null;
+   *   }, [currentStep.id]);
+   */
+  function simulateStepChangeEffect(
+    ref: { current: (() => Promise<void>) | null },
+  ): void {
+    ref.current = null;
+  }
+
+  it("nulls the ref when the step changes", () => {
+    const ref: { current: (() => Promise<void>) | null } = {
+      current: vi.fn().mockResolvedValue(undefined),
+    };
+
+    expect(ref.current).not.toBeNull();
+    simulateStepChangeEffect(ref);
+    expect(ref.current).toBeNull();
+  });
+
+  it("handleContinueClick bypasses interceptor and calls onContinue directly after ref is reset", async () => {
+    const ref: { current: (() => Promise<void>) | null } = {
+      current: vi.fn().mockResolvedValue(undefined),
+    };
+    const setContinuePending = vi.fn();
+    const onContinue = vi.fn();
+
+    // Simulate step change — ref is reset
+    simulateStepChangeEffect(ref);
+
+    // Build deps reflecting the post-reset state
+    const deps = makeDefaultDeps({
+      onBeforeContinue: ref.current, // null after reset
+      setContinuePending,
+      onContinue,
+    });
+
+    await handleContinueClick(false, false, deps);
+
+    expect(setContinuePending).not.toHaveBeenCalled();
+    expect(onContinue).toHaveBeenCalledOnce();
+  });
+});
+
 // ── isLastContinueStep derived boolean ────────────────────────────────────────
 
 describe("isLastContinueStep — derived boolean", () => {
