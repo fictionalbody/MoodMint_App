@@ -340,7 +340,6 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
     {
       id: "paywall",
       type: "paywall",
-      hideContinueButton: true,
       title: "Choose your plan",
       description: "Start your free trial. Cancel anytime.",
       defaultSelectedPlanId: "yearly",

@@ -29,12 +29,15 @@ interface UseFunnelNavigationParams {
   };
   /** Delay in ms before auto-advancing on single-select options. Default: 200 */
   autoAdvanceDelay?: number;
+  /** Called instead of store.complete() when the last step is completed. */
+  onComplete?: () => void;
 }
 
 export function useFunnelNavigation({
   config,
   store,
   autoAdvanceDelay = 200,
+  onComplete,
 }: UseFunnelNavigationParams) {
   const { steps } = config;
   const {
@@ -106,9 +109,10 @@ export function useFunnelNavigation({
       navigate(next, "forward");
     } else {
       trackCompletion();
-      complete();
+      if (onComplete) onComplete();
+      else complete();
     }
-  }, [currentIndex, optionStep, formData, navigate, complete, steps.length, getStepTimeSpent, flowName, utm, trackCompletion]);
+  }, [currentIndex, optionStep, formData, navigate, complete, steps.length, getStepTimeSpent, flowName, utm, trackCompletion, onComplete]);
 
   const onChangeOption = useCallback(
     (stepId: string) =>
@@ -157,14 +161,12 @@ export function useFunnelNavigation({
 
   /**
    * Show Continue if:
-   * - step doesn't have hideContinueButton
    * - step is not an auto-advance option step (default type)
    */
   const showContinueButton = useMemo(() => {
-    if (currentStep?.hideContinueButton) return false;
     if (optionStep?.options[0]?.type === "default") return false;
     return true;
-  }, [currentStep, optionStep]);
+  }, [optionStep]);
 
   /** Progress bar — show only on option steps */
   const isProgressStep = currentStep?.type === "option";

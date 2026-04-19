@@ -29,7 +29,7 @@ export interface StepRenderCtx {
   ) => (value: string, type: "default" | "checkable") => void;
   onChangeInput: (stepId: string) => (value: string) => void;
   onSelectPlan: (planId: string) => void;
-  onCheckout: () => void;
+  setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
   onComplete: () => void;
 }
 

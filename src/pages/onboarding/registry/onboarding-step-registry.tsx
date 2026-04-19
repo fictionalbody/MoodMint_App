@@ -87,18 +87,27 @@ export function initOnboardingRenderers(): void {
     );
   });
 
-  registerStepRenderer("paywall", (step, ctx) => (
-    <OnboardingPaywallStep
-      key={step.id}
-      title={ctx.resolvedContent?.title ?? step.title}
-      description={ctx.resolvedContent?.description ?? step.description}
-      plans={step.plans}
-      trialText={step.trialText}
-      selectedPlanId={ctx.inputData[step.id]}
-      onSelectPlan={ctx.onSelectPlan}
-      onCheckout={ctx.onCheckout}
-    />
-  ));
+  registerStepRenderer("paywall", (step, ctx) => {
+    const email =
+      ctx.inputData["email"] ??
+      Object.values(ctx.inputData).find((v) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      );
+
+    return (
+      <OnboardingPaywallStep
+        key={step.id}
+        title={ctx.resolvedContent?.title ?? step.title}
+        description={ctx.resolvedContent?.description ?? step.description}
+        plans={step.plans}
+        trialText={step.trialText}
+        selectedPlanId={ctx.inputData[step.id]}
+        email={email}
+        onSelectPlan={ctx.onSelectPlan}
+        setOnBeforeContinue={ctx.setOnBeforeContinue}
+      />
+    );
+  });
 
   registerStepRenderer("social-proof", (step, ctx) => (
     <OnboardingSocialProofStep

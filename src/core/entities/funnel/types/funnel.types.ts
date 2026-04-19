@@ -71,8 +71,6 @@ export interface FunnelOption {
 export interface FunnelBaseStep {
   id: string;
   type: string;
-  /** Hide the global Continue button (step has its own CTA). */
-  hideContinueButton?: boolean;
   /** Per-step analytics events (fires in addition to global tracking). */
   analytics?: StepAnalyticsConfig;
   /** Content personalization rules. First matching rule wins. */
@@ -140,7 +138,6 @@ export interface PaywallPlan {
 
 export interface FunnelPaywallStep extends FunnelBaseStep {
   type: "paywall";
-  hideContinueButton: true;
   title: string;
   description?: string;
   plans: PaywallPlan[];
