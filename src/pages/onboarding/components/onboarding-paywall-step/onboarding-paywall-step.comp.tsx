@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Flex, Spin, Typography } from "antd";
+import { Flex, Spin, Typography } from "antd";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
 import { PaddleService, type PriceInfo } from "../../services/paddle.service";
@@ -14,8 +14,9 @@ interface PaywallStepProps {
   plans: PaywallPlan[];
   trialText?: string;
   selectedPlanId?: string;
+  email?: string;
   onSelectPlan: (planId: string) => void;
-  onCheckout: () => void;
+  setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
 }
 
 export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
@@ -24,8 +25,9 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   plans,
   trialText,
   selectedPlanId,
+  email,
   onSelectPlan,
-  onCheckout,
+  setOnBeforeContinue,
 }) => {
   const classes = useStyles();
   const [prices, setPrices] = useState<Record<string, PriceInfo>>({});
@@ -50,6 +52,31 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
       .catch((err) => console.error("[Paddle] Failed to fetch prices:", err))
       .finally(() => setLoading(false));
   }, [plans]);
+
+  useEffect(() => {
+    setOnBeforeContinue(async () => {
+      if (!selectedPlanId) throw new Error("No plan selected");
+
+      const plan = plans.find((p) => p.id === selectedPlanId);
+      if (!plan) throw new Error(`Plan not found: ${selectedPlanId}`);
+
+      const priceId = plan.providerPriceId;
+      if (!priceId) throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
+
+      if (!email) throw new Error("Email is required for checkout");
+
+      await PaddleService.openCheckout({
+        priceId,
+        email,
+        customData: { email },
+        discountId: import.meta.env.VITE_PADDLE_DISCOUNT_ID,
+      });
+    });
+
+    return () => {
+      setOnBeforeContinue(null);
+    };
+  }, [selectedPlanId, plans, email, setOnBeforeContinue]);
 
   if (loading) {
     return (
@@ -142,16 +169,6 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         </Flex>
 
         {trialText && <Text className={classes.trialText}>{trialText}</Text>}
-
-        <Button
-          type="primary"
-          size="large"
-          block
-          disabled={!selectedPlanId}
-          onClick={onCheckout}
-        >
-          Continue
-        </Button>
       </Flex>
     </div>
   );

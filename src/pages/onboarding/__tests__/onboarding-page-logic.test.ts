@@ -3,40 +3,28 @@
  *
  * Tests for OnboardingPage — extracted pure logic.
  *
- * Strategy: the two pieces of new behaviour added to OnboardingPage are:
+ * Strategy: the key behaviours tested here are:
  *
- *   1. `lastContinueIndex` — a generic algorithm that scans a steps array
- *      backwards and returns the index of the last step whose
- *      `hideContinueButton` is falsy (-1 when all steps hide it).
+ *   1. `handleContinueClick` in-app browser branch — when
+ *      `isLastContinueStep && isInAppBrowser` the handler copies the link
+ *      and returns early without calling `onContinue`.
  *
- *   2. `handleContinueClick` branch — when `isLastContinueStep && isInAppBrowser`
- *      is true the handler calls `navigator.clipboard.writeText` and returns
- *      early (does not call `onContinue`). Otherwise it delegates to `onContinue`.
+ *   2. `handleContinueClick` async interceptor — when `onBeforeContinue` is
+ *      set, it is awaited before calling `onContinue`. If it rejects,
+ *      `onContinue` is NOT called.
  *
- * Both pieces are extracted as pure functions mirroring the component's
+ *   3. `isLastContinueStep` derived boolean.
+ *
+ *   4. In-app browser UI conditions (Alert visibility, button label).
+ *
+ * All pieces are extracted as pure functions mirroring the component's
  * implementation exactly, so tests stay independent of React rendering and
  * require no DOM.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import type { FunnelBaseStep } from "@/core/entities/funnel";
 
 // ── Pure-logic mirrors of OnboardingPage internals ────────────────────────────
-
-/**
- * Mirrors the `lastContinueIndex` useMemo computation in OnboardingPage:
- *
- *   for (let i = config.steps.length - 1; i >= 0; i--) {
- *     if (!config.steps[i].hideContinueButton) return i;
- *   }
- *   return -1;
- */
-function computeLastContinueIndex(steps: Pick<FunnelBaseStep, "hideContinueButton">[]): number {
-  for (let i = steps.length - 1; i >= 0; i--) {
-    if (!steps[i].hideContinueButton) return i;
-  }
-  return -1;
-}
 
 /**
  * Mirrors the `handleContinueClick` useCallback in OnboardingPage:
@@ -50,6 +38,12 @@ function computeLastContinueIndex(steps: Pick<FunnelBaseStep, "hideContinueButto
  *     }
  *     return;
  *   }
+ *   if (onBeforeContinue) {
+ *     setContinuePending(true);
+ *     try { await onBeforeContinue(); }
+ *     catch { setContinuePending(false); return; }
+ *     setContinuePending(false);
+ *   }
  *   onContinue();
  */
 async function handleContinueClick(
@@ -60,6 +54,8 @@ async function handleContinueClick(
     locationOrigin: string;
     onSuccess: (msg: string) => void;
     onError: (msg: string) => void;
+    onBeforeContinue: (() => Promise<void>) | null;
+    setContinuePending: (v: boolean) => void;
     onContinue: () => void;
   },
 ): Promise<void> {
@@ -72,106 +68,132 @@ async function handleContinueClick(
     }
     return;
   }
+
+  if (deps.onBeforeContinue) {
+    deps.setContinuePending(true);
+    try {
+      await deps.onBeforeContinue();
+    } catch (err) {
+      console.error("[Funnel] onBeforeContinue rejected:", err);
+      deps.setContinuePending(false);
+      return;
+    }
+    deps.setContinuePending(false);
+  }
+
   deps.onContinue();
 }
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-function makeStep(id: string, hideContinueButton?: boolean): Pick<FunnelBaseStep, "id" | "hideContinueButton"> {
-  return hideContinueButton !== undefined ? { id, hideContinueButton } : { id };
+function makeDefaultDeps(
+  overrides: Partial<Parameters<typeof handleContinueClick>[2]> = {},
+): Parameters<typeof handleContinueClick>[2] {
+  return {
+    clipboardWriteText: vi.fn().mockResolvedValue(undefined),
+    locationOrigin: "https://app.example.com",
+    onSuccess: vi.fn(),
+    onError: vi.fn(),
+    onBeforeContinue: null,
+    setContinuePending: vi.fn(),
+    onContinue: vi.fn(),
+    ...overrides,
+  };
 }
 
-// ── lastContinueIndex ─────────────────────────────────────────────────────────
+// ── handleContinueClick — async interceptor ───────────────────────────────────
 
-describe("computeLastContinueIndex — basic cases", () => {
-  it("returns the last index when no step hides the button", () => {
-    const steps = [makeStep("a"), makeStep("b"), makeStep("c")];
-    expect(computeLastContinueIndex(steps)).toBe(2);
+describe("handleContinueClick — onBeforeContinue interceptor", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("skips the last step when it hides the continue button", () => {
-    const steps = [makeStep("a"), makeStep("b"), makeStep("c", true)];
-    expect(computeLastContinueIndex(steps)).toBe(1);
+  it("calls onBeforeContinue before onContinue", async () => {
+    const callOrder: string[] = [];
+    const onBeforeContinue = vi.fn().mockImplementation(async () => {
+      callOrder.push("before");
+    });
+    const onContinue = vi.fn().mockImplementation(() => {
+      callOrder.push("continue");
+    });
+    const deps = makeDefaultDeps({ onBeforeContinue, onContinue });
+
+    await handleContinueClick(false, false, deps);
+
+    expect(callOrder).toEqual(["before", "continue"]);
   });
 
-  it("skips multiple trailing hidden steps", () => {
-    const steps = [
-      makeStep("a"),
-      makeStep("b"),
-      makeStep("c", true),
-      makeStep("d", true),
-    ];
-    expect(computeLastContinueIndex(steps)).toBe(1);
+  it("does NOT call onContinue when onBeforeContinue rejects", async () => {
+    const onBeforeContinue = vi
+      .fn()
+      .mockRejectedValue(new Error("Checkout closed"));
+    const onContinue = vi.fn();
+    const deps = makeDefaultDeps({ onBeforeContinue, onContinue });
+
+    await handleContinueClick(false, false, deps);
+
+    expect(onContinue).not.toHaveBeenCalled();
   });
 
-  it("returns 0 when only the first step shows the button", () => {
-    const steps = [makeStep("a"), makeStep("b", true), makeStep("c", true)];
-    expect(computeLastContinueIndex(steps)).toBe(0);
+  it("sets continuePending to true then false when onBeforeContinue resolves", async () => {
+    const setContinuePending = vi.fn();
+    const onBeforeContinue = vi.fn().mockResolvedValue(undefined);
+    const deps = makeDefaultDeps({ onBeforeContinue, setContinuePending });
+
+    await handleContinueClick(false, false, deps);
+
+    expect(setContinuePending).toHaveBeenCalledWith(true);
+    expect(setContinuePending).toHaveBeenCalledWith(false);
+    expect(setContinuePending).toHaveBeenCalledTimes(2);
   });
 
-  it("returns -1 when every step hides the continue button", () => {
-    const steps = [makeStep("a", true), makeStep("b", true), makeStep("c", true)];
-    expect(computeLastContinueIndex(steps)).toBe(-1);
+  it("sets continuePending to false and returns early when onBeforeContinue rejects", async () => {
+    const setContinuePending = vi.fn();
+    const onBeforeContinue = vi
+      .fn()
+      .mockRejectedValue(new Error("Checkout closed"));
+    const onContinue = vi.fn();
+    const deps = makeDefaultDeps({
+      onBeforeContinue,
+      setContinuePending,
+      onContinue,
+    });
+
+    await handleContinueClick(false, false, deps);
+
+    expect(setContinuePending).toHaveBeenCalledWith(true);
+    expect(setContinuePending).toHaveBeenCalledWith(false);
+    expect(onContinue).not.toHaveBeenCalled();
   });
 
-  it("returns -1 for an empty steps array", () => {
-    expect(computeLastContinueIndex([])).toBe(-1);
+  it("calls onContinue directly when onBeforeContinue is null", async () => {
+    const onContinue = vi.fn();
+    const deps = makeDefaultDeps({ onBeforeContinue: null, onContinue });
+
+    await handleContinueClick(false, false, deps);
+
+    expect(onContinue).toHaveBeenCalledOnce();
   });
 
-  it("returns 0 for a single visible step", () => {
-    expect(computeLastContinueIndex([makeStep("only")])).toBe(0);
-  });
+  it("does NOT call onContinue in in-app browser branch even with onBeforeContinue set", async () => {
+    const onBeforeContinue = vi.fn().mockResolvedValue(undefined);
+    const onContinue = vi.fn();
+    const deps = makeDefaultDeps({ onBeforeContinue, onContinue });
 
-  it("returns -1 for a single hidden step", () => {
-    expect(computeLastContinueIndex([makeStep("only", true)])).toBe(-1);
-  });
-});
+    await handleContinueClick(true, true, deps);
 
-describe("computeLastContinueIndex — hideContinueButton falsy variants", () => {
-  it("treats hideContinueButton=false as visible (not skipped)", () => {
-    const steps = [makeStep("a", false), makeStep("b", true)];
-    expect(computeLastContinueIndex(steps)).toBe(0);
-  });
-
-  it("treats missing hideContinueButton as visible", () => {
-    const steps = [{ id: "x" }, { id: "y", hideContinueButton: true }] as FunnelBaseStep[];
-    expect(computeLastContinueIndex(steps)).toBe(0);
-  });
-});
-
-describe("computeLastContinueIndex — default onboarding flow shape", () => {
-  /**
-   * The default flow ends with `{ id: "paywall", hideContinueButton: true }`.
-   * The step just before it is `{ id: "whatGet" }` — visible.
-   * We mirror that shape here to confirm the algorithm finds the right index.
-   */
-  it("returns the index of 'whatGet' when 'paywall' is the last hidden step", () => {
-    const steps = [
-      makeStep("init"),
-      makeStep("achieve"),
-      makeStep("email"),
-      makeStep("whatGet"),
-      makeStep("paywall", true),
-    ];
-    const result = computeLastContinueIndex(steps);
-    expect(result).toBe(3); // "whatGet" is at index 3
-    expect(steps[result].id).toBe("whatGet");
+    expect(onBeforeContinue).not.toHaveBeenCalled();
+    expect(onContinue).not.toHaveBeenCalled();
   });
 });
 
 // ── handleContinueClick — in-app browser branch ───────────────────────────────
 
 describe("handleContinueClick — in-app browser on last continue step", () => {
-  let clipboardWriteText: ReturnType<typeof vi.fn>;
-  let onSuccess: ReturnType<typeof vi.fn>;
-  let onError: ReturnType<typeof vi.fn>;
-  let onContinue: ReturnType<typeof vi.fn>;
+  let deps: ReturnType<typeof makeDefaultDeps>;
 
   beforeEach(() => {
-    clipboardWriteText = vi.fn().mockResolvedValue(undefined);
-    onSuccess = vi.fn();
-    onError = vi.fn();
-    onContinue = vi.fn();
+    deps = makeDefaultDeps();
   });
 
   afterEach(() => {
@@ -179,143 +201,88 @@ describe("handleContinueClick — in-app browser on last continue step", () => {
   });
 
   it("calls clipboardWriteText with the location origin", async () => {
-    await handleContinueClick(true, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(clipboardWriteText).toHaveBeenCalledWith("https://app.example.com");
+    await handleContinueClick(true, true, deps);
+    expect(deps.clipboardWriteText).toHaveBeenCalledWith(
+      "https://app.example.com",
+    );
   });
 
   it("calls onSuccess with 'Copied to clipboard' message", async () => {
-    await handleContinueClick(true, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(onSuccess).toHaveBeenCalledWith("Copied to clipboard");
+    await handleContinueClick(true, true, deps);
+    expect(deps.onSuccess).toHaveBeenCalledWith("Copied to clipboard");
   });
 
   it("does NOT call onContinue when in-app browser on last step", async () => {
-    await handleContinueClick(true, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(onContinue).not.toHaveBeenCalled();
+    await handleContinueClick(true, true, deps);
+    expect(deps.onContinue).not.toHaveBeenCalled();
   });
 
   it("calls onError when clipboard write throws", async () => {
-    clipboardWriteText = vi.fn().mockRejectedValue(new Error("Permission denied"));
-    await handleContinueClick(true, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
+    const failDeps = makeDefaultDeps({
+      clipboardWriteText: vi
+        .fn()
+        .mockRejectedValue(new Error("Permission denied")),
     });
-    expect(onError).toHaveBeenCalledWith("Failed to copy to clipboard");
+    await handleContinueClick(true, true, failDeps);
+    expect(failDeps.onError).toHaveBeenCalledWith("Failed to copy to clipboard");
   });
 
   it("does NOT call onSuccess when clipboard write throws", async () => {
-    clipboardWriteText = vi.fn().mockRejectedValue(new Error("Permission denied"));
-    await handleContinueClick(true, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
+    const failDeps = makeDefaultDeps({
+      clipboardWriteText: vi
+        .fn()
+        .mockRejectedValue(new Error("Permission denied")),
     });
-    expect(onSuccess).not.toHaveBeenCalled();
+    await handleContinueClick(true, true, failDeps);
+    expect(failDeps.onSuccess).not.toHaveBeenCalled();
   });
 
   it("still does NOT call onContinue when clipboard write throws", async () => {
-    clipboardWriteText = vi.fn().mockRejectedValue(new Error("Permission denied"));
-    await handleContinueClick(true, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
+    const failDeps = makeDefaultDeps({
+      clipboardWriteText: vi
+        .fn()
+        .mockRejectedValue(new Error("Permission denied")),
     });
-    expect(onContinue).not.toHaveBeenCalled();
+    await handleContinueClick(true, true, failDeps);
+    expect(failDeps.onContinue).not.toHaveBeenCalled();
   });
 });
 
 // ── handleContinueClick — normal browser branch ───────────────────────────────
 
 describe("handleContinueClick — normal browser (not in-app)", () => {
-  let clipboardWriteText: ReturnType<typeof vi.fn>;
-  let onSuccess: ReturnType<typeof vi.fn>;
-  let onError: ReturnType<typeof vi.fn>;
-  let onContinue: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    clipboardWriteText = vi.fn().mockResolvedValue(undefined);
-    onSuccess = vi.fn();
-    onError = vi.fn();
-    onContinue = vi.fn();
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("calls onContinue when not in-app browser, regardless of step", async () => {
-    await handleContinueClick(true, false, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(onContinue).toHaveBeenCalledOnce();
+    const deps = makeDefaultDeps();
+    await handleContinueClick(true, false, deps);
+    expect(deps.onContinue).toHaveBeenCalledOnce();
   });
 
   it("does NOT call clipboard when not in-app browser", async () => {
-    await handleContinueClick(true, false, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(clipboardWriteText).not.toHaveBeenCalled();
+    const deps = makeDefaultDeps();
+    await handleContinueClick(true, false, deps);
+    expect(deps.clipboardWriteText).not.toHaveBeenCalled();
   });
 
   it("calls onContinue when not on last continue step, even in-app browser", async () => {
-    await handleContinueClick(false, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(onContinue).toHaveBeenCalledOnce();
+    const deps = makeDefaultDeps();
+    await handleContinueClick(false, true, deps);
+    expect(deps.onContinue).toHaveBeenCalledOnce();
   });
 
   it("does NOT call clipboard when not on last continue step", async () => {
-    await handleContinueClick(false, true, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(clipboardWriteText).not.toHaveBeenCalled();
+    const deps = makeDefaultDeps();
+    await handleContinueClick(false, true, deps);
+    expect(deps.clipboardWriteText).not.toHaveBeenCalled();
   });
 
   it("calls onContinue when both flags are false", async () => {
-    await handleContinueClick(false, false, {
-      clipboardWriteText,
-      locationOrigin: "https://app.example.com",
-      onSuccess,
-      onError,
-      onContinue,
-    });
-    expect(onContinue).toHaveBeenCalledOnce();
+    const deps = makeDefaultDeps();
+    await handleContinueClick(false, false, deps);
+    expect(deps.onContinue).toHaveBeenCalledOnce();
   });
 });
 
@@ -325,7 +292,10 @@ describe("isLastContinueStep — derived boolean", () => {
   /**
    * Mirrors: const isLastContinueStep = currentIndex === lastContinueIndex
    */
-  function isLastContinueStep(currentIndex: number, lastContinueIndex: number): boolean {
+  function isLastContinueStep(
+    currentIndex: number,
+    lastContinueIndex: number,
+  ): boolean {
     return currentIndex === lastContinueIndex;
   }
 
@@ -359,11 +329,17 @@ describe("in-app browser UI conditions", () => {
    *   {isLastContinueStep && isInAppBrowser ? "Copy link" : "Continue"}
    */
 
-  function shouldShowAlert(isLastContinueStep: boolean, isInAppBrowser: boolean): boolean {
+  function shouldShowAlert(
+    isLastContinueStep: boolean,
+    isInAppBrowser: boolean,
+  ): boolean {
     return isLastContinueStep && isInAppBrowser;
   }
 
-  function buttonLabel(isLastContinueStep: boolean, isInAppBrowser: boolean): string {
+  function buttonLabel(
+    isLastContinueStep: boolean,
+    isInAppBrowser: boolean,
+  ): string {
     return isLastContinueStep && isInAppBrowser ? "Copy link" : "Continue";
   }
 

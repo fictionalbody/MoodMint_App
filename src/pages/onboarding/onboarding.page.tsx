@@ -72,6 +72,25 @@ export const OnboardingPage: React.FC = () => {
     PaddleService.initialize();
   }, []);
 
+  const handleComplete = useCallback(() => {
+    const submission = store.getSubmissionObject(config);
+    if (import.meta.env.DEV) {
+      console.log("[Funnel] Submission:", submission);
+    }
+
+    const email = Object.values(store.inputData).find((v) =>
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    );
+
+    store.complete();
+    clearCachedFeedback();
+    navigate(
+      email
+        ? `${APP_URLS.signup}?email=${encodeURIComponent(email)}`
+        : APP_URLS.signup,
+    );
+  }, [store, config, navigate]);
+
   const {
     currentIndex,
     currentStep,
@@ -87,8 +106,7 @@ export const OnboardingPage: React.FC = () => {
     onChangeInput,
     onContinue,
     onBack,
-    complete,
-  } = useFunnelNavigation({ config, store });
+  } = useFunnelNavigation({ config, store, onComplete: handleComplete });
 
   const onSelectPlan = useCallback(
     (planId: string) => {
@@ -105,69 +123,26 @@ export const OnboardingPage: React.FC = () => {
     if (defaultId) store.updateInputData("paywall", defaultId);
   }, [currentStep.id]);
 
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  // onBeforeContinue interceptor — set by the active step (e.g. paywall)
+  const onBeforeContinueRef = useRef<(() => Promise<void>) | null>(null);
 
-  const onCheckout = useCallback(async () => {
-    const selectedPlanId = store.inputData["paywall"];
-    if (!selectedPlanId || checkoutLoading) return;
+  const setOnBeforeContinue = useCallback(
+    (fn: (() => Promise<void>) | null) => {
+      onBeforeContinueRef.current = fn;
+    },
+    [],
+  );
 
-    const paywallStep = config.steps.find((s) => s.type === "paywall");
-    if (!paywallStep || paywallStep.type !== "paywall") return;
+  // Reset interceptor whenever the step changes
+  useEffect(() => {
+    onBeforeContinueRef.current = null;
+  }, [currentStep.id]);
 
-    const plan = paywallStep.plans.find((p) => p.id === selectedPlanId);
-    if (!plan?.providerPriceId) return;
-
-    const email =
-      store.inputData["email"] ??
-      Object.values(store.inputData).find((v) =>
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-      );
-    if (!email) return;
-
-    setCheckoutLoading(true);
-    try {
-      await PaddleService.openCheckout({
-        priceId: plan.providerPriceId,
-        email,
-        customData: { email },
-        discountId: import.meta.env.VITE_PADDLE_DISCOUNT_ID,
-      });
-      // Checkout completed — advance funnel
-      onContinue();
-    } catch (err) {
-      console.error("[Paddle] Checkout error:", err);
-    } finally {
-      setCheckoutLoading(false);
-    }
-  }, [store.inputData, config.steps, checkoutLoading, onContinue]);
-
-  const handleComplete = useCallback(() => {
-    const submission = store.getSubmissionObject(config);
-    if (import.meta.env.DEV) {
-      console.log("[Funnel] Submission:", submission);
-    }
-
-    const email = Object.values(store.inputData).find((v) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-    );
-
-    complete();
-    clearCachedFeedback();
-    navigate(
-      email
-        ? `${APP_URLS.signup}?email=${encodeURIComponent(email)}`
-        : APP_URLS.signup,
-    );
-  }, [store, config, complete, navigate]);
+  const [continuePending, setContinuePending] = useState(false);
 
   const { isInAppBrowser } = generalHooks.useInAppBrowser();
 
-  const lastContinueIndex = useMemo(() => {
-    for (let i = config.steps.length - 1; i >= 0; i--) {
-      if (!config.steps[i].hideContinueButton) return i;
-    }
-    return -1;
-  }, [config.steps]);
+  const lastContinueIndex = config.steps.length - 1;
 
   const isLastContinueStep = currentIndex === lastContinueIndex;
 
@@ -181,6 +156,19 @@ export const OnboardingPage: React.FC = () => {
       }
       return;
     }
+
+    if (onBeforeContinueRef.current) {
+      setContinuePending(true);
+      try {
+        await onBeforeContinueRef.current();
+      } catch (err) {
+        console.error("[Funnel] onBeforeContinue rejected:", err);
+        setContinuePending(false);
+        return;
+      }
+      setContinuePending(false);
+    }
+
     onContinue();
   }, [isLastContinueStep, isInAppBrowser, onContinue]);
 
@@ -207,7 +195,7 @@ export const OnboardingPage: React.FC = () => {
     onChangeOption,
     onChangeInput,
     onSelectPlan,
-    onCheckout,
+    setOnBeforeContinue,
     onComplete: handleComplete,
   });
 
@@ -238,6 +226,7 @@ export const OnboardingPage: React.FC = () => {
             type="primary"
             size="large"
             onClick={handleContinueClick}
+            loading={continuePending}
             block
           >
             {isLastContinueStep && isInAppBrowser ? "Copy link" : "Continue"}
