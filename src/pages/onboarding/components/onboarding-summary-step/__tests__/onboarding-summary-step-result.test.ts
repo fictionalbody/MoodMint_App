@@ -5,7 +5,7 @@
  *
  * Strategy: the component derives several pieces of computed data from the
  * `metrics` prop that can be extracted and tested in isolation:
- *   1. radarData — transformation of MetricItemDto[] into { subject, value }[]
+ *   1. radarData — `buildOnboardingRadarChartData` (subject, value, ring levels)
  *   2. accentColors cycling — which color index each metric card receives
  *   3. METRIC_ICONS lookup — known keys return their emoji, unknown keys fall back to 📊
  *   4. personalInsight visibility — rendered only when the string is non-empty
@@ -14,6 +14,7 @@
 
 import { describe, it, expect } from "vitest";
 import type { MetricItemDto } from "@/generated-base-api/data-contracts";
+import { buildOnboardingRadarChartData } from "../ui/radar/model/build-onboarding-radar-chart-data";
 
 // ─── Data mirrored from the component ────────────────────────────────────────
 
@@ -30,13 +31,9 @@ const FALLBACK_ICON = "📊";
 // The component cycles over `accentColors` with `i % accentColors.length`.
 const ACCENT_COLORS_COUNT = 4;
 
-// ─── Pure helpers (mirrored from component logic) ────────────────────────────
+// ─── Radar chart data: production helper (Recharts + ring baselines) ───────
 
-function buildRadarData(
-  metrics: MetricItemDto[]
-): { subject: string; value: number }[] {
-  return metrics.map((m) => ({ subject: m.label, value: m.value }));
-}
+const buildRadarData = buildOnboardingRadarChartData;
 
 function getMetricIcon(id: string): string {
   return METRIC_ICONS[id] ?? FALLBACK_ICON;
@@ -95,6 +92,16 @@ describe("OnboardingSummaryStepResult — radarData transformation", () => {
     result.forEach((entry) => {
       expect(entry).not.toHaveProperty("id");
       expect(entry).not.toHaveProperty("description");
+    });
+  });
+
+  it("includes fixed ring level keys for background radars", () => {
+    const result = buildRadarData(FULL_METRICS);
+    expect(result[0]).toMatchObject({
+      ring100: 100,
+      ring75: 75,
+      ring50: 50,
+      ring20: 20,
     });
   });
 });

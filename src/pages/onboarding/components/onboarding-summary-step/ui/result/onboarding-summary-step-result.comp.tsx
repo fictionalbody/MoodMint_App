@@ -41,7 +41,10 @@ export const OnboardingSummaryStepResult: React.FC<Props> = ({
       </Flex>
       <Flex gap="middle" vertical>
         {screens.sm && (
-          <OnboardingSummaryStepRadar metrics={metrics} accentColors={accentColors} />
+          <OnboardingSummaryStepRadar
+            metrics={metrics}
+            accentColors={accentColors}
+          />
         )}
         <Row gutter={[16, 16]}>
           {metrics.map((metric, i) => (
