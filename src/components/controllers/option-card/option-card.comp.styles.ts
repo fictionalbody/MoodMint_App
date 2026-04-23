@@ -9,6 +9,7 @@ export const useStyles = createUseStyles((theme) => ({
     border: `2px solid transparent`,
     cursor: "pointer",
     boxSizing: "border-box",
+    transition: "border-color 0.2s ease",
     "&.selected": {
       borderColor: theme.colorPrimary,
     },
