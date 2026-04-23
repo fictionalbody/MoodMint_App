@@ -22,11 +22,6 @@ export const useStyles = createUseStyles((theme) => ({
   content: {
     flex: 1,
   },
-  subtitle: {
-    marginTop: theme.marginXXS,
-    fontSize: theme.fontSizeSM,
-    color: theme.colorText,
-  },
   wrapCircle: {
     width: 22,
     height: 22,
@@ -56,12 +51,3 @@ export const useStyles = createUseStyles((theme) => ({
     lineHeight: 1.3,
   },
 }));
-
-// display: "flex",
-// alignItems: "center",
-// padding: 16,
-// background: disabled ? "#38686A99" : "#38686A",
-// borderRadius: 12,
-// border: checked ? "2px solid #E6DB9A" : "none",
-// cursor: disabled ? "default" : "pointer",
-// opacity: disabled ? 0.6 : 1,
