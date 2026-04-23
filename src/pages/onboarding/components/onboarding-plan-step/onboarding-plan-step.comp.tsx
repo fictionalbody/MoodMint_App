@@ -15,25 +15,17 @@ export const OnboardingPlanStep: React.FC = () => {
   const [startMonth, endMonth] = getMonthLabels();
 
   const barRadius = token.borderRadiusSM;
-  const t = token as unknown as {
-    red7: string;
-    red8: string;
-    volcano8: string;
-    orange8: string;
-    green7: string;
-    green8: string;
-  };
 
   const barColors: string[] = [
-    t.red7,
-    t.red8,
-    t.volcano8,
-    t.orange8,
-    t.green7,
-    t.green8,
+    token.red7,
+    token.red8,
+    token.volcano8,
+    token.orange8,
+    token.green7,
+    token.green8,
   ];
 
-  const goalDotColor = t.green7;
+  const goalDotColor = token.green7;
 
   return (
     <Flex vertical gap="large" className={classes.root}>
@@ -47,9 +39,6 @@ export const OnboardingPlanStep: React.FC = () => {
       </Text>
 
       <OnboardingPlanStepChart
-        chartCardClassName={classes.chartCard}
-        monthLabelsClassName={classes.monthLabels}
-        monthLabelClassName={classes.monthLabel}
         barRadius={barRadius}
         barColors={barColors}
         goalDotColor={goalDotColor}

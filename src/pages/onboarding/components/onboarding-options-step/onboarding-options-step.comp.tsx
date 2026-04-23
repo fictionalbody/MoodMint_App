@@ -3,7 +3,7 @@ import * as CustomIcons from "@/icons";
 import { Flex, Typography } from "antd";
 
 import type { FunnelOptionType } from "@/core/entities/funnel";
-import { OptionCard } from "@/components";
+import { OptionCard, OptionCardTextContent } from "@/components";
 import clsx from "clsx";
 import { useStyles } from "./onboarding-options-step.comp.styles";
 
@@ -55,14 +55,15 @@ export const OnbordingOptionsStep: React.FC<TProps> = ({
           <OptionCard
             key={option.value}
             type={option.type}
-            subtitle={option.subTitle}
             value={option.value}
             onClick={onClick}
             icon={renderIcon(option.icon)}
             badge={option.isRecommended ? "recommended" : undefined}
             checked={!!option.checked}
           >
-            {option.title}
+            <OptionCardTextContent subtitle={option.subTitle}>
+              {option.title}
+            </OptionCardTextContent>
           </OptionCard>
         ))}
       </Flex>

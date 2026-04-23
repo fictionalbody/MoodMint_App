@@ -28,7 +28,7 @@ export const themeAntD = {
     colorMood3: colorMood3HEX,
     colorMood4: colorMood4HEX,
     colorMood5: colorMood5HEX,
-    colorErrorText: "#ab3131",
+    colorErrorText: "#f37370",
     colorInfo: colorMood1HEX,
     borderRadius: 32,
     colorContainer: colorContainer,
