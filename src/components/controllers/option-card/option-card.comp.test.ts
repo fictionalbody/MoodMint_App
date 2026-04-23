@@ -24,7 +24,7 @@
  *   - Does NOT set root onClick when disabled=true
  */
 
-import { describe, it, expect, vi, beforeAll } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import React from "react";
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
@@ -43,6 +43,28 @@ vi.mock("react", async (importOriginal) => {
     useCallback: (fn: unknown) => fn,
   };
 });
+
+vi.mock("framer-motion", () => ({
+  AnimatePresence: ({ children }: { children: React.ReactNode }) =>
+    React.createElement(React.Fragment, null, children),
+  motion: {
+    div: React.forwardRef(
+      (
+        props: React.ComponentPropsWithoutRef<"div"> & {
+          whileTap?: unknown;
+          initial?: unknown;
+          animate?: unknown;
+          exit?: unknown;
+          transition?: unknown;
+        },
+        ref: React.Ref<HTMLDivElement>,
+      ) => {
+        const { whileTap, initial, animate, exit, transition, ...rest } = props;
+        return React.createElement("div", { ...rest, ref });
+      },
+    ),
+  },
+}));
 
 // ── Import component after mocks ──────────────────────────────────────────────
 
@@ -236,15 +258,23 @@ describe("OptionCard — type='default'", () => {
 
 describe("OptionCard — onClick handler", () => {
   /**
-   * The component passes onClick(value, type) as the root element's onClick
-   * prop when not disabled. We extract and invoke it directly.
+   * Click lives on the inner Flex; the outer node is a motion wrapper.
    */
   function getRootOnClick(
     tree: React.ReactElement,
   ): ((...args: unknown[]) => void) | undefined {
-    return (tree.props as Record<string, unknown>).onClick as
-      | ((...args: unknown[]) => void)
-      | undefined;
+    const own = (tree.props as Record<string, unknown>).onClick;
+    if (typeof own === "function") {
+      return own as (...args: unknown[]) => void;
+    }
+    const child = (tree.props as Record<string, unknown>).children;
+    if (React.isValidElement(child)) {
+      const ch = (child.props as Record<string, unknown>).onClick;
+      if (typeof ch === "function") {
+        return ch as (...args: unknown[]) => void;
+      }
+    }
+    return undefined;
   }
 
   it("root element has an onClick prop when not disabled", () => {
@@ -296,7 +326,9 @@ describe("OptionCard — interface contract: no subtitle prop", () => {
      * `subtitle` was removed in the refactor. The component no longer reads it,
      * so any extra prop is silently ignored.
      */
-    const tree = (OptionCard as (p: Record<string, unknown>) => React.ReactElement)({
+    const tree = (
+      OptionCard as unknown as (p: Record<string, unknown>) => React.ReactElement
+    )({
       type: "default",
       value: "v",
       children: "Label",
