@@ -1,27 +1,36 @@
 ---
-description: /feature-dev — обов’язковий повний workflow (research → planning → код лише після схвалення → testing → review → deploy).
+description: When /feature-dev is used, enforce full feature-dev workflow, mandatory planning approval before code, and required skill usage per the feature-dev skill.
 alwaysApply: true
 ---
 
 # Feature development (`/feature-dev`)
 
-**Коли застосовувати:** повідомлення містить `/feature-dev`, або ти продовжуєш ту саму сесію, розпочату з `/feature-dev`. Інакше цей workflow **не** накладається на звичайні запити.
+**When this applies:** The user message includes `/feature-dev`, or you are continuing the same session that was started with `/feature-dev`. Otherwise this orchestration is **not** required for normal requests.
 
-**Джерело істини:** повний сценарій у skill **feature-dev** (наприклад `~/.cursor/skills/feature-dev/SKILL.md`). Нижче — мінімум, який **не можна порушувати**.
+**Canonical procedure:** Follow the **feature-dev** skill end-to-end (e.g. `~/.cursor/skills/feature-dev/SKILL.md`). The sections below are **non-negotiable** minimums.
 
-## Заборони
+## Mandatory skills
 
-- Не писати / не комітити **реалізацію** до завершення **Planning** і **явного схвалення плану** користувачем (так / approved / ready / proceed / «роби» після плану).
-- Не пропускати кроки: **Research → Planning → Development → Testing → Review → Deploy**.
-- Не переходити з Development до Testing без **явного підтвердження** користувачем, що реалізація ок.
-- Не вибирати за користувача підхід / бібліотеку / архітектуру без вибору з запропонованих варіантів.
+- **Read and follow** the **feature-dev** skill at the start of any `/feature-dev` run; use it as the source of step order and agent instructions.
+- During **Research**, run or reuse **stack-detector** (with cache if applicable) and record **`workflow_context.matched_skills`** (and note missing skills if relevant).
+- Before **Planning**, **Planning output**, **Development**, **Testing**, and **Review**, **read** each listed skill from `workflow_context.matched_skills` (use the **Read** tool on the skill file path) and **apply** its guidance for that phase—do not skip skills because of time pressure.
+- When delegating to planner / developer / tester / reviewer, include an explicit instruction such as: **"REQUIRED: Before proceeding, read and follow these skills: [concrete list from workflow_context.matched_skills]."** Pass a **literal list of skill names/paths**, not a vague "use context".
+- If the stack includes **JavaScript, TypeScript, or a major JS framework** (React, Next.js, etc.), include **`typescript-advanced-types`** in the developer’s required skill list, as specified in the feature-dev skill.
+- If no skill clearly fits a subtask, still prefer **clean-code** (or project `CLAUDE.md`) before improvising patterns.
 
-## Planning (жорстко)
+## Do not
 
-- Питання планера — через **AskUserQuestion** (якщо доступно).
-- Варіанти A / B / C — **звичайний markdown**, не AskUserQuestion; в кінці запитати, який варіант обрати.
-- Після плану — отримати **підтвердження плану**; без нього **не кодити**.
+- Write or commit **implementation** until **Planning** is finished and the user **explicitly approves** the plan (yes / approved / ready / proceed / equivalent).
+- Skip steps: **Research → Planning → Development → Testing → Review → Deploy** (per feature-dev).
+- Move from Development to Testing without the user **explicitly confirming** the implementation is acceptable.
+- Choose architecture, libraries, or vendors **for** the user without presenting options and getting a choice.
 
-## Після реалізації
+## Planning (strict)
 
-Обов’язково запитати перевірку (як у skill): очікувана поведінка, баги, готовність до testing.
+- Planner clarifications → **AskUserQuestion** when available.
+- Approaches A / B / C → **markdown** only (not AskUserQuestion); end by asking which option they want.
+- After the written plan → get **explicit plan confirmation**; **no coding** until then.
+
+## After implementation
+
+Ask the user to verify (per feature-dev): expected behavior, bugs, readiness for testing.
