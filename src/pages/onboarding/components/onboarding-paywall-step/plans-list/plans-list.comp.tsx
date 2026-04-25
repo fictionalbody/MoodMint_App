@@ -1,28 +1,32 @@
 import { useMemo } from "react";
-import { Badge, Flex, Typography, theme as antTheme } from "antd";
+import { Badge, Button, Flex, Typography } from "antd";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
 import { OptionCard } from "@/components/controllers/option-card/option-card.comp";
 import type { PriceInfo } from "../../../services/paddle.service";
 import { useStyles } from "./plans-list.comp.styles";
-import clsx from "clsx";
 
-const { Text, Title } = Typography;
+const { Text, Title, Link } = Typography;
+
+const TERMS_URL = "";
+const PRIVACY_URL = "";
 
 interface PlansListProps {
   plans: PaywallPlan[];
   prices: Record<string, PriceInfo>;
   selectedPlanId?: string;
-  trialText?: string;
   onSelectPlan: (planId: string) => void;
+  isLoading: boolean;
+  onClick: () => void;
 }
 
 export const PlansList: React.FC<PlansListProps> = ({
   plans,
   prices,
   selectedPlanId,
-  trialText,
   onSelectPlan,
+  isLoading,
+  onClick,
 }) => {
   const classes = useStyles();
 
@@ -84,11 +88,25 @@ export const PlansList: React.FC<PlansListProps> = ({
           </Badge.Ribbon>
         );
       })}
-      <Flex justify="center">
-        <Text className={classes.footerText}>
-          {trialText ?? "Cancel anytime. Add POLICY!!!!"}
-        </Text>
-      </Flex>
+      <Button
+        type="primary"
+        size="large"
+        block
+        loading={isLoading}
+        onClick={onClick}
+      >
+        GET MY PLAN
+      </Button>
+      <Text className={classes.consentText}>
+        By tapping &quot;GET MY PLAN&quot;, you agree to auto-renewal. Cancel
+        anytime in the app.         <Link href={TERMS_URL} target="_blank" rel="noopener noreferrer">
+          Terms of Service
+        </Link>
+        {" · "}
+        <Link href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </Link>
+      </Text>
     </Flex>
   );
 };

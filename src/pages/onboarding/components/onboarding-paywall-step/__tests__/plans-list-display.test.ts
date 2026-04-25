@@ -88,12 +88,6 @@ describe("PlansList — consent text below button", () => {
   it("consent text includes cancel-anytime notice", () => {
     expect(CONSENT_TEXT).toContain("Cancel anytime in the app");
   });
-
-  it("consent text is positioned below the button (constant is defined after BUTTON_LABEL)", () => {
-    // The structural order in the component: button → consentText paragraph
-    expect(CONSENT_TEXT).toBeDefined();
-    expect(BUTTON_LABEL).toBeDefined();
-  });
 });
 
 // ── Consent links ─────────────────────────────────────────────────────────────
