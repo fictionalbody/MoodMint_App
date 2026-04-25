@@ -63,13 +63,13 @@ export const useStyles = createUseStyles((theme) => ({
   baStatValueNow: {
     fontSize: `${theme.fontSize}px !important`,
     fontWeight: "700 !important",
-    color: `${theme.colorMood5} !important`,
+    color: `${theme.colorMood1} !important`,
     textTransform: "uppercase",
   },
   baStatValueGoal: {
     fontSize: `${theme.fontSize}px !important`,
     fontWeight: "700 !important",
-    color: `${theme.colorMood3} !important`,
+    color: `${theme.colorMood5} !important`,
     textTransform: "uppercase",
   },
 }));

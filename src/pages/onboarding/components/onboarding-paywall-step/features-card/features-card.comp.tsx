@@ -1,4 +1,4 @@
-import { Card, Flex, Typography } from "antd";
+import { Flex, Typography } from "antd";
 import clsx from "clsx";
 import { ImprintLogoIcon } from "@/icons";
 import { useStyles } from "./features-card.comp.styles";
@@ -10,7 +10,7 @@ const FEATURES: {
   moodClass: string;
 }[] = [
   {
-    text: "Know what you're actually feeling — every day",
+    text: "Know exactly what you're feeling, daily",
     moodClass: "mood1",
   },
   {
@@ -20,6 +20,10 @@ const FEATURES: {
   {
     text: "Journal without the blank-page panic",
     moodClass: "mood3",
+  },
+  {
+    text: "Feel proud of showing up for yourself",
+    moodClass: "mood4",
   },
   {
     text: "Your whole mood story, always with you",

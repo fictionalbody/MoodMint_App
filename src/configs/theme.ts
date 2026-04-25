@@ -9,9 +9,9 @@ const colorContainer = "#699394";
 
 const colorMood1HEX = "#6B8CBF";
 const colorMood2HEX = "#5AA8A7";
-const colorMood3HEX = "#BBC74A";
-const colorMood4HEX = "#FFDD95";
-const colorMood5HEX = "#FFA384";
+const colorMood3HEX = "#FFDD95";
+const colorMood4HEX = "#FFA384";
+const colorMood5HEX = "#BBC74A";
 
 export const themeAntD = {
   token: {
