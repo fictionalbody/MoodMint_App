@@ -37,8 +37,14 @@ export const useStyles = createUseStyles((theme) => ({
     borderRadius: 20,
     marginBottom: theme.marginXXS,
   },
-  footerText: {
+  consentText: {
     fontSize: theme.fontSizeSM,
-    color: theme.colorTextSecondary,
+    color: theme.colorTextDescription,
+    textAlign: "center",
+    "& .ant-typography-link": {
+      color: theme.colorTextDescription,
+      textDecoration: "underline",
+      fontSize: theme.fontSizeSM,
+    },
   },
 }));

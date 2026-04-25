@@ -1,4 +1,4 @@
-import { Button, Flex, Spin, Typography } from "antd";
+import { Flex, Spin, Typography } from "antd";
 import { useState } from "react";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
@@ -26,7 +26,6 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   title,
   description,
   plans,
-  trialText,
   selectedPlanId,
   email,
   onSelectPlan,
@@ -66,21 +65,21 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         plans={plans}
         prices={prices}
         selectedPlanId={selectedPlanId}
-        trialText={trialText}
         onSelectPlan={onSelectPlan}
-      />
-      <Button
-        type="primary"
-        size="large"
-        block
-        loading={pending}
+        isLoading={pending || loading}
         onClick={handleClick}
-      >
-        GET MY PLAN
-      </Button>
+      />
 
       <ComparisonCard />
 
+      <PlansList
+        plans={plans}
+        prices={prices}
+        selectedPlanId={selectedPlanId}
+        onSelectPlan={onSelectPlan}
+        isLoading={pending || loading}
+        onClick={handleClick}
+      />
       <FeaturesCard />
     </Flex>
   );
