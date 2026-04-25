@@ -340,6 +340,7 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
     {
       id: "paywall",
       type: "paywall",
+      hideContinueButton: true,
       title: "Your moods have a story.",
       description:
         "Most people guess how they feel. You're about to actually know.",
