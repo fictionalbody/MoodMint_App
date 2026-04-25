@@ -77,6 +77,8 @@ export interface FunnelBaseStep {
   contentRules?: ContentRule[];
   /** Fallback content when no contentRule matches. */
   fallback?: ContentOverride;
+  /** When true, the default Continue button is hidden for this step. */
+  hideContinueButton?: boolean;
 }
 
 // ── Step Types ───────────────────────────────────────────────

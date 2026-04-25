@@ -196,6 +196,7 @@ export const OnboardingPage: React.FC = () => {
     onChangeInput,
     onSelectPlan,
     setOnBeforeContinue,
+    onContinue: handleContinueClick,
     onComplete: handleComplete,
   });
 
@@ -214,7 +215,7 @@ export const OnboardingPage: React.FC = () => {
 
       <Col span={24}>{renderedStep}</Col>
 
-      {showContinueButton && (
+      {showContinueButton && !currentStep.hideContinueButton && (
         <div className={classes.btnContinueWrap}>
           {isLastContinueStep && isInAppBrowser && (
             <Alert
