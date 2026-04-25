@@ -105,6 +105,7 @@ export function initOnboardingRenderers(): void {
         email={email}
         onSelectPlan={ctx.onSelectPlan}
         setOnBeforeContinue={ctx.setOnBeforeContinue}
+        onContinue={ctx.onContinue}
       />
     );
   });

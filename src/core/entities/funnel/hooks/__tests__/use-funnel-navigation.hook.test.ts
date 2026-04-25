@@ -7,15 +7,18 @@
  * run without React rendering or DOM.
  *
  * Covers:
- *   1. showContinueButton — true for paywall step (hideContinueButton removed)
+ *   1. showContinueButton — true for paywall step (hideContinueButton hides it separately)
  *   2. showContinueButton — false for auto-advance option step
  *   3. showContinueButton — true for non-auto-advance option step (checkable)
  *   4. onContinue calls onComplete instead of store.complete() on last step
  *   5. onContinue calls store.complete() when onComplete is not provided
  *   6. onContinue advances index when not on last step
+ *   7. combined continue-button visibility (showContinueButton && !hideContinueButton)
+ *   8. hideContinueButton type contract on FunnelBaseStep
  */
 
 import { describe, it, expect, vi } from "vitest";
+import type { FunnelBaseStep } from "../../types/funnel.types";
 
 // ── Pure-logic mirrors ────────────────────────────────────────────────────────
 
@@ -190,5 +193,69 @@ describe("onContinue — navigation on non-last steps", () => {
 
     expect(onComplete).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+// ── Combined continue-button visibility ───────────────────────────────────────
+
+/**
+ * Mirrors the combined visibility guard in onboarding.page.tsx:
+ *
+ *   showContinueButton && !currentStep.hideContinueButton
+ *
+ * showContinueButton comes from the hook (option-step heuristic).
+ * hideContinueButton is a per-step flag that lets a step render its own button.
+ */
+function isContinueButtonVisible(
+  showContinueButton: boolean,
+  hideContinueButton: boolean | undefined,
+): boolean {
+  return showContinueButton && !hideContinueButton;
+}
+
+describe("combined continue-button visibility", () => {
+  it("shows button when hook returns true and hideContinueButton is absent", () => {
+    expect(isContinueButtonVisible(true, undefined)).toBe(true);
+  });
+
+  it("shows button when hook returns true and hideContinueButton is false", () => {
+    expect(isContinueButtonVisible(true, false)).toBe(true);
+  });
+
+  it("hides button when hideContinueButton is true — even though hook returns true", () => {
+    expect(isContinueButtonVisible(true, true)).toBe(false);
+  });
+
+  it("hides button when hook returns false — regardless of hideContinueButton", () => {
+    expect(isContinueButtonVisible(false, undefined)).toBe(false);
+    expect(isContinueButtonVisible(false, false)).toBe(false);
+    expect(isContinueButtonVisible(false, true)).toBe(false);
+  });
+});
+
+// ── FunnelBaseStep.hideContinueButton type contract ───────────────────────────
+
+describe("FunnelBaseStep.hideContinueButton type contract", () => {
+  it("is undefined by default when the field is omitted", () => {
+    const step: FunnelBaseStep = { id: "screen-step", type: "screen" };
+    expect(step.hideContinueButton).toBeUndefined();
+  });
+
+  it("accepts true to signal that the step owns its own continue button", () => {
+    const step: FunnelBaseStep = {
+      id: "paywall",
+      type: "paywall",
+      hideContinueButton: true,
+    };
+    expect(step.hideContinueButton).toBe(true);
+  });
+
+  it("accepts false as an explicit opt-in to show the default button", () => {
+    const step: FunnelBaseStep = {
+      id: "paywall",
+      type: "paywall",
+      hideContinueButton: false,
+    };
+    expect(step.hideContinueButton).toBe(false);
   });
 });

@@ -30,6 +30,7 @@ export interface StepRenderCtx {
   onChangeInput: (stepId: string) => (value: string) => void;
   onSelectPlan: (planId: string) => void;
   setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
+  onContinue: () => Promise<void>;
   onComplete: () => void;
 }
 

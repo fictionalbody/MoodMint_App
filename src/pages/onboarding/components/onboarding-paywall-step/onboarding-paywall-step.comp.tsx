@@ -1,4 +1,5 @@
-import { Flex, Spin, Typography } from "antd";
+import { Button, Flex, Spin, Typography } from "antd";
+import { useState } from "react";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
 import { ComparisonCard } from "./comparison-card";
@@ -18,6 +19,7 @@ interface PaywallStepProps {
   email?: string;
   onSelectPlan: (planId: string) => void;
   setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
+  onContinue: () => Promise<void>;
 }
 
 export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
@@ -29,10 +31,21 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   email,
   onSelectPlan,
   setOnBeforeContinue,
+  onContinue,
 }) => {
   const { prices, loading } = usePaddlePrices(plans);
+  const [pending, setPending] = useState(false);
 
   usePaywallCheckout({ selectedPlanId, plans, email, setOnBeforeContinue });
+
+  const handleClick = async () => {
+    setPending(true);
+    try {
+      await onContinue();
+    } finally {
+      setPending(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -49,8 +62,6 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         {description && <Text>{description}</Text>}
       </Flex>
 
-      <ComparisonCard />
-
       <PlansList
         plans={plans}
         prices={prices}
@@ -58,6 +69,17 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         trialText={trialText}
         onSelectPlan={onSelectPlan}
       />
+      <Button
+        type="primary"
+        size="large"
+        block
+        loading={pending}
+        onClick={handleClick}
+      >
+        GET MY PLAN
+      </Button>
+
+      <ComparisonCard />
 
       <FeaturesCard />
     </Flex>
