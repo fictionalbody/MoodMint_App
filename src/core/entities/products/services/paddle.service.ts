@@ -6,6 +6,8 @@ import {
   CheckoutEventNames,
 } from "@paddle/paddle-js";
 
+import { APP_URLS } from "@/configs";
+
 let paddleInstance: Paddle | null = null;
 let initPromise: Promise<Paddle | null> | null = null;
 
@@ -53,7 +55,7 @@ export interface PriceInfo {
 
 interface OpenCheckoutParams {
   priceId: string;
-  email: string;
+  email?: string;
   customData?: Record<string, string>;
   discountId?: string;
 }
@@ -122,13 +124,13 @@ export const PaddleService = {
 
       paddle.Checkout.open({
         items: [{ priceId: params.priceId, quantity: 1 }],
-        customer: { email: params.email },
-        customData: params.customData ?? { email: params.email },
+        ...(params.email && { customer: { email: params.email } }),
+        ...(params.customData && { customData: params.customData }),
         ...(params.discountId && { discountId: params.discountId }),
         settings: {
           displayMode: "overlay",
           theme: "light",
-          successUrl: `${window.location.origin}/onboarding`,
+          successUrl: `${window.location.origin}${APP_URLS.login}`,
         },
       });
     });

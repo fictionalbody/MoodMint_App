@@ -46,14 +46,14 @@ export const usePaywallCheckout = ({
       const plan = plans.find((p) => p.id === selectedPlanId);
       if (!plan) throw new Error(`Plan not found: ${selectedPlanId}`);
       const priceId = plan.providerPriceId;
-      if (!priceId) throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
-      if (!email) throw new Error("Email is required for checkout");
+      if (!priceId)
+        throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
       const unlockPageScroll = lockPageScroll();
       try {
         await PaddleService.openCheckout({
           priceId,
           email,
-          customData: { email },
+          customData: email ? { email } : undefined,
           discountId: import.meta.env.VITE_PADDLE_DISCOUNT_ID,
         });
       } finally {

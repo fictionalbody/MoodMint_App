@@ -16,7 +16,7 @@ import {
 import { clearCachedFeedback } from "@/core/entities/ai";
 import { QUERY_KEYS } from "@/core/constants";
 import { PaddleService } from "@/core/entities/products";
-import { APP_URLS, LOCAL_STORAGE_KEYS } from "@/configs";
+import { LOCAL_STORAGE_KEYS } from "@/configs";
 import { generalHooks } from "@/core/shared/general";
 import { Stepper } from "./components";
 import { DEFAULT_ONBOARDING_FLOW } from "./flows/default.flow";
@@ -82,19 +82,10 @@ export const OnboardingPage: React.FC = () => {
       console.log("[Funnel] Submission:", submission);
     }
 
-    const email = Object.values(store.inputData).find((v) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-    );
-
     store.complete();
     clearCachedFeedback();
     queryClient.removeQueries({ queryKey: [QUERY_KEYS.aiOnboardingFeedback] });
     queryClient.removeQueries({ queryKey: [QUERY_KEYS.paddlePrices] });
-    navigate(
-      email
-        ? `${APP_URLS.signup}?email=${encodeURIComponent(email)}`
-        : APP_URLS.signup,
-    );
   }, [store, config, navigate, queryClient]);
 
   const {
@@ -138,11 +129,6 @@ export const OnboardingPage: React.FC = () => {
     },
     [],
   );
-
-  // Reset interceptor whenever the step changes
-  useEffect(() => {
-    onBeforeContinueRef.current = null;
-  }, [currentStep.id]);
 
   const [continuePending, setContinuePending] = useState(false);
 

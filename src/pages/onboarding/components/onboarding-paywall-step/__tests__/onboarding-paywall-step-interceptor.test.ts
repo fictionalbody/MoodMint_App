@@ -10,11 +10,11 @@
  *   1. Interceptor throws when no plan is selected (selectedPlanId is undefined)
  *   2. Interceptor throws when selected plan is not found in plans list
  *   3. Interceptor throws when the selected plan has no providerPriceId
- *   4. Interceptor throws when email is not provided
+ *   4. Interceptor allows checkout when email is not provided
  *   5. Interceptor calls PaddleService.openCheckout with correct args on success
  *   6. setOnBeforeContinue(null) clears the interceptor —
  *      subsequent handleContinueClick calls go straight to onContinue
- *   7. Interceptor passes email and customData.email to openCheckout
+ *   7. Interceptor passes email and customData.email to openCheckout when present
  *   8. Interceptor passes discountId to openCheckout when present
  */
 
@@ -25,7 +25,7 @@ import type { PaywallPlan } from "@/core/entities/funnel";
 
 interface OpenCheckoutParams {
   priceId: string;
-  email: string;
+  email?: string;
   customData?: Record<string, string>;
   discountId?: string;
 }
@@ -42,8 +42,7 @@ interface OpenCheckoutParams {
  *     if (!plan) throw new Error(`Plan not found: ${selectedPlanId}`);
  *     const priceId = plan.providerPriceId;
  *     if (!priceId) throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
- *     if (!email) throw new Error("Email is required for checkout");
- *     await PaddleService.openCheckout({ priceId, email, customData: { email }, discountId });
+ *     await PaddleService.openCheckout({ priceId, email, customData: email ? { email } : undefined, discountId });
  *   });
  */
 async function buildCheckoutInterceptor(
@@ -61,9 +60,12 @@ async function buildCheckoutInterceptor(
   const priceId = plan.providerPriceId;
   if (!priceId) throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
 
-  if (!email) throw new Error("Email is required for checkout");
-
-  await openCheckout({ priceId, email, customData: { email }, discountId });
+  await openCheckout({
+    priceId,
+    email,
+    customData: email ? { email } : undefined,
+    discountId,
+  });
 }
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -161,27 +163,35 @@ describe("paywall interceptor — missing providerPriceId", () => {
   });
 });
 
-// ── Validation: missing email ─────────────────────────────────────────────────
+// ── Optional email ────────────────────────────────────────────────────────────
 
-describe("paywall interceptor — missing email", () => {
-  it("throws 'Email is required for checkout' when email is undefined", async () => {
-    const openCheckout = vi.fn();
-    await expect(
-      buildCheckoutInterceptor("yearly", ALL_PLANS, undefined, openCheckout),
-    ).rejects.toThrow("Email is required for checkout");
+describe("paywall interceptor — optional email", () => {
+  it("opens checkout when email is undefined", async () => {
+    const openCheckout = vi.fn().mockResolvedValue(undefined);
+
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, undefined, openCheckout);
+
+    expect(openCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        priceId: "pri_yearly_123",
+        email: undefined,
+        customData: undefined,
+      }),
+    );
   });
 
-  it("throws 'Email is required for checkout' when email is empty string", async () => {
-    const openCheckout = vi.fn();
-    await expect(
-      buildCheckoutInterceptor("yearly", ALL_PLANS, "", openCheckout),
-    ).rejects.toThrow("Email is required for checkout");
-  });
+  it("opens checkout when email is an empty string", async () => {
+    const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-  it("does NOT call openCheckout when email is missing", async () => {
-    const openCheckout = vi.fn();
-    await buildCheckoutInterceptor("yearly", ALL_PLANS, undefined, openCheckout).catch(() => {});
-    expect(openCheckout).not.toHaveBeenCalled();
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, "", openCheckout);
+
+    expect(openCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        priceId: "pri_yearly_123",
+        email: "",
+        customData: undefined,
+      }),
+    );
   });
 });
 

@@ -4,6 +4,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CheckoutEventNames, type PaddleEventData } from "@paddle/paddle-js";
 
+import { APP_URLS } from "@/configs";
+
 // Captures the eventCallback registered inside initializePaddle so tests can
 // simulate Paddle events without a real browser widget.
 let capturedEventCallback: ((event: PaddleEventData) => void) | null = null;
@@ -110,6 +112,36 @@ describe("PaddleService.openCheckout", () => {
 
     const result = await checkoutPromise;
     expect(result.name).toBe(CheckoutEventNames.CHECKOUT_COMPLETED);
+  });
+
+  it("opens checkout with the login page as the success redirect", async () => {
+    const checkoutPromise = PaddleService.openCheckout(defaultParams);
+    await waitForCheckoutOpen();
+
+    expect(paddleMockState.checkoutOpen).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({
+          successUrl: `${window.location.origin}${APP_URLS.login}`,
+        }),
+      }),
+    );
+
+    fireEvent(CheckoutEventNames.CHECKOUT_COMPLETED);
+    await checkoutPromise;
+  });
+
+  it("opens checkout without customer data when email is missing", async () => {
+    const checkoutPromise = PaddleService.openCheckout({
+      priceId: defaultParams.priceId,
+    });
+    await waitForCheckoutOpen();
+
+    const checkoutOptions = paddleMockState.checkoutOpen.mock.calls[0][0];
+    expect(checkoutOptions).not.toHaveProperty("customer");
+    expect(checkoutOptions).not.toHaveProperty("customData");
+
+    fireEvent(CheckoutEventNames.CHECKOUT_COMPLETED);
+    await checkoutPromise;
   });
 
   it("second CHECKOUT_CLOSED after cleanup is a no-op (handlers are nulled out)", async () => {
