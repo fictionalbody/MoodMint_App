@@ -305,6 +305,15 @@ export interface PersonalInsightDto {
   description: string;
 }
 
+export interface ComparisonItemDto {
+  /** Short label for the comparison dimension (2-4 words) */
+  label: string;
+  /** Current state phrase (2-5 words, UI-ready) */
+  now: string;
+  /** Goal state phrase (2-5 words, UI-ready) */
+  goal: string;
+}
+
 export interface AiResponseDto {
   /** Short personalized title (optional, legacy) */
   title?: string;
@@ -312,4 +321,6 @@ export interface AiResponseDto {
   metrics: MetricItemDto[];
   /** Personal insight paragraph */
   personalInsight: PersonalInsightDto;
+  /** Exactly 3 comparison rows: now vs goal state */
+  comparisonItems?: ComparisonItemDto[];
 }

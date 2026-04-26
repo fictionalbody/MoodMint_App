@@ -31,7 +31,15 @@ describe("useOnboardingFeedbackMutation", () => {
   });
 
   it("uses postOnboardingFeedback as the mutationFn", async () => {
-    const mockResponse = { title: "Great insight", description: "You are on the right path." };
+    const mockResponse = {
+      metrics: [
+        { id: 'energy', label: 'Energy Level', value: 70, description: 'Your energy is high.' },
+        { id: 'clarity', label: 'Mental Clarity', value: 65, description: 'Your clarity is solid.' },
+        { id: 'resilience', label: 'Resilience', value: 60, description: 'Resilience is strong.' },
+        { id: 'balance', label: 'Life Balance', value: 55, description: 'Balance is good.' },
+      ],
+      personalInsight: { description: 'You are on the right path.' },
+    };
     vi.mocked(postOnboardingFeedback).mockResolvedValue(mockResponse);
 
     useOnboardingFeedbackMutation();

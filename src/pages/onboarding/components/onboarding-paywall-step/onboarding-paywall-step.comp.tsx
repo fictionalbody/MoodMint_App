@@ -1,7 +1,8 @@
 import { Flex, Spin, Typography } from "antd";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
+import { getCachedFeedback } from "@/core/entities/ai";
 import { ComparisonCard } from "./comparison-card";
 import { FeaturesCard } from "./features-card";
 import { usePaddlePrices } from "./hooks/use-paddle-prices.hook";
@@ -37,6 +38,11 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
 
   usePaywallCheckout({ selectedPlanId, plans, email, setOnBeforeContinue });
 
+  const comparisonItems = useMemo(() => {
+    const cached = getCachedFeedback();
+    return cached?.data?.comparisonItems;
+  }, []);
+
   const handleClick = async () => {
     setPending(true);
     try {
@@ -70,7 +76,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         onClick={handleClick}
       />
 
-      <ComparisonCard />
+      <ComparisonCard items={comparisonItems} />
 
       <PlansList
         plans={plans}
