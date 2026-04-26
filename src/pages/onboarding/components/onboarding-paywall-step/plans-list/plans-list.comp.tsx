@@ -98,9 +98,9 @@ export const PlansList: React.FC<PlansListProps> = ({
       <Text className={classes.consentText}>
         By tapping &quot;GET MY PLAN&quot;, you agree to auto-renewal, our
         <br />
-        <Link href={APP_URLS.terms} target="_blank" rel="noopener noreferrer">Terms of Service</Link>
+        <Link href={APP_URLS.terms}>Terms of Service</Link>
         {" and "}
-        <Link href={APP_URLS.privacy} target="_blank" rel="noopener noreferrer">Privacy Policy</Link>. Cancel anytime in
+        <Link href={APP_URLS.privacy}>Privacy Policy</Link>. Cancel anytime in
         the app.
       </Text>
     </Flex>
