@@ -49,7 +49,9 @@ export const PlansList: React.FC<PlansListProps> = ({
         const originalPrice = priceInfo?.originalPrice ?? null;
         const interval =
           priceInfo?.billingInterval ?? (isYearly ? "year" : "month");
-        const planDescription = priceInfo?.priceDescription ?? null;
+        const planDescription = isYearly
+          ? (priceInfo?.priceDescription ?? null)
+          : null;
 
         const planCard = (
             <OptionCard
@@ -76,7 +78,9 @@ export const PlansList: React.FC<PlansListProps> = ({
                   <Text className={classes.planInterval}>/ {interval}</Text>
                 </Flex>
               </Flex>
-              <Text className={classes.planDescription}>{planDescription}</Text>
+              {planDescription && (
+                <Text className={classes.planDescription}>{planDescription}</Text>
+              )}
             </OptionCard>
         );
 

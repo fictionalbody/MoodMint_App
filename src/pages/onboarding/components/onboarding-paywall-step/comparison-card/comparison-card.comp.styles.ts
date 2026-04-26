@@ -9,13 +9,28 @@ export const useStyles = createUseStyles((theme) => ({
   baTab: {
     flex: 1,
     textAlign: "center",
+    gap: 2,
+  },
+  baTabTitle: {
     textTransform: "uppercase",
     fontWeight: 700,
     color: theme.colorText,
   },
+  baTabScoreNow: {
+    fontSize: `${theme.fontSizeLG}px !important`,
+    fontWeight: "800 !important",
+    color: `${theme.colorMood1} !important`,
+    lineHeight: 1.1,
+  },
+  baTabScoreGoal: {
+    fontSize: `${theme.fontSizeLG}px !important`,
+    fontWeight: "800 !important",
+    color: `${theme.colorMood5} !important`,
+    lineHeight: 1.1,
+  },
   baTabDivider: {
     width: 2,
-    height: 14,
+    height: 28,
     background: theme.colorSecondary,
   },
   baImagesRow: {

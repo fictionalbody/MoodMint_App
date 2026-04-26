@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { ImprintLogoIcon } from "@/icons";
 import { useStyles } from "./features-card.comp.styles";
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 const FEATURES: {
   text: string;
@@ -35,21 +35,25 @@ export const FeaturesCard: React.FC = () => {
   const classes = useStyles();
 
   return (
-    <Flex className={classes.features} gap="middle" vertical>
-      {FEATURES.map(({ text, moodClass }) => (
-        <Flex
-          key={text}
-          className={classes.featureItem}
-          align="center"
-          gap="small"
-          vertical
-        >
-          <ImprintLogoIcon
-            className={clsx(moodClass, classes.featureIconWrap)}
-          />
-          <Text className={`${classes.featureText} `}>{text}</Text>
-        </Flex>
-      ))}
+    <Flex className={classes.features} vertical>
+      <Title className={classes.title} level={3}>
+        Your goals
+      </Title>
+      <Flex gap="middle" vertical>
+        {FEATURES.map(({ text, moodClass }) => (
+          <Flex
+            key={text}
+            className={classes.featureItem}
+            align="center"
+            gap="small"
+          >
+            <ImprintLogoIcon
+              className={clsx(moodClass, classes.featureIconWrap)}
+            />
+            <Text className={`${classes.featureText} `}>{text}</Text>
+          </Flex>
+        ))}
+      </Flex>
     </Flex>
   );
 };

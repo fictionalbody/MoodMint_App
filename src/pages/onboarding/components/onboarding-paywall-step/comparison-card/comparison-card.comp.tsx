@@ -2,6 +2,7 @@ import { Card, Flex, Typography } from "antd";
 import { DoubleRightOutlined } from "@ant-design/icons";
 
 import type { ComparisonItemDto } from "@/generated-base-api/data-contracts";
+import type { ComparisonScore } from "./model/comparison-score";
 import { useStyles } from "./comparison-card.comp.styles";
 
 const { Text } = Typography;
@@ -17,9 +18,10 @@ export const FALLBACK_COMPARISON_ITEMS: ComparisonItemDto[] = [
 
 interface ComparisonCardProps {
   items?: ComparisonItemDto[];
+  score?: ComparisonScore;
 }
 
-export const ComparisonCard: React.FC<ComparisonCardProps> = ({ items }) => {
+export const ComparisonCard: React.FC<ComparisonCardProps> = ({ items, score }) => {
   const classes = useStyles();
   const rows =
     items && items.length > 0 ? items : FALLBACK_COMPARISON_ITEMS;
@@ -27,9 +29,19 @@ export const ComparisonCard: React.FC<ComparisonCardProps> = ({ items }) => {
   return (
     <Card>
       <Flex align="center" className={classes.baTabBar}>
-        <Text className={classes.baTab}>Now</Text>
+        <Flex vertical align="center" className={classes.baTab}>
+          <Text className={classes.baTabTitle}>Now</Text>
+          {score && (
+            <Text className={classes.baTabScoreNow}>{score.now}/100</Text>
+          )}
+        </Flex>
         <div className={classes.baTabDivider} />
-        <Text className={classes.baTab}>Your Goal</Text>
+        <Flex vertical align="center" className={classes.baTab}>
+          <Text className={classes.baTabTitle}>Your Goal</Text>
+          {score && (
+            <Text className={classes.baTabScoreGoal}>{score.goal}/100</Text>
+          )}
+        </Flex>
       </Flex>
 
       <Flex align="center" justify="center" className={classes.baImagesRow}>

@@ -6,6 +6,7 @@ import { formDataToAnswers } from "@/core/entities/funnel";
 import { stableAnswersHash, useOnboardingFeedbackQuery } from "@/core/entities/ai";
 import { usePaddlePricesQuery } from "@/core/entities/products";
 import { ComparisonCard } from "./comparison-card";
+import { buildComparisonScore } from "./comparison-card/model/comparison-score";
 import { FeaturesCard } from "./features-card";
 import { usePaywallCheckout } from "./hooks/use-paywall-checkout.hook";
 import { PlansList } from "./plans-list";
@@ -56,6 +57,10 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   usePaywallCheckout({ selectedPlanId, plans, email, setOnBeforeContinue });
 
   const comparisonItems = feedbackData?.comparisonItems;
+  const comparisonScore = useMemo(
+    () => buildComparisonScore(feedbackData?.metrics),
+    [feedbackData?.metrics],
+  );
 
   const handleClick = async () => {
     setPending(true);
@@ -90,7 +95,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         onClick={handleClick}
       />
 
-      <ComparisonCard items={comparisonItems} />
+      <ComparisonCard items={comparisonItems} score={comparisonScore} />
 
       <PlansList
         plans={plans}
