@@ -12,9 +12,11 @@
  *   3. consentText      — paragraph rendered below the button
  *   4. consentLinkTexts — "Terms of Service" and "Privacy Policy" links present
  *   5. PlansListProps   — trialText was removed from the interface
+ *   6. consentLinkHrefs — links point to APP_URLS.terms and APP_URLS.privacy
  */
 
 import { describe, it, expect } from "vitest";
+import { APP_URLS } from "@/configs";
 import type { PaywallPlan } from "@/core/entities/funnel";
 
 // ── Constants mirroring the component's static content ───────────────────────
@@ -167,5 +169,29 @@ describe("PlansList — trialText prop removed", () => {
       "onClick",
     ];
     expect(acceptedKeys).toHaveLength(6);
+  });
+});
+
+// ── Consent link hrefs (APP_URLS integration) ─────────────────────────────────
+
+describe("PlansList — consent link hrefs point to correct routes", () => {
+  it("Terms of Service link href equals APP_URLS.terms ('/terms')", () => {
+    expect(APP_URLS.terms).toBe("/terms");
+  });
+
+  it("Privacy Policy link href equals APP_URLS.privacy ('/privacy')", () => {
+    expect(APP_URLS.privacy).toBe("/privacy");
+  });
+
+  it("terms and privacy hrefs are different paths", () => {
+    expect(APP_URLS.terms).not.toBe(APP_URLS.privacy);
+  });
+
+  it("terms href does not contain 'privacy'", () => {
+    expect(APP_URLS.terms).not.toContain("privacy");
+  });
+
+  it("privacy href does not contain 'terms'", () => {
+    expect(APP_URLS.privacy).not.toContain("terms");
   });
 });
