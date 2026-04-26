@@ -9,7 +9,7 @@ export const OnboardingWhatGetStep: React.FC = () => {
   return (
     <Flex align="center" gap={"large"} className={classes.root} vertical>
       <Title level={3} className={classes.title}>
-        WHAT YOU GET
+        What you get
       </Title>
       <img
         src="/onboarding/steps/what-get1.webp"

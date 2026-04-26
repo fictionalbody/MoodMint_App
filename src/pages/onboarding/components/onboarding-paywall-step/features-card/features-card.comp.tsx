@@ -35,7 +35,7 @@ export const FeaturesCard: React.FC = () => {
   const classes = useStyles();
 
   return (
-    <Flex className={classes.features} vertical>
+    <Flex className={classes.features} vertical align="center">
       <Title className={classes.title} level={3}>
         Your goals
       </Title>

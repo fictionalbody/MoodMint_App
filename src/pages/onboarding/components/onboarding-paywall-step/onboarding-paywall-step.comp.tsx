@@ -1,17 +1,23 @@
-import { Flex, Spin, Typography } from "antd";
+import { Flex, Spin } from "antd";
 import { useMemo, useState } from "react";
 
-import type { AnyFunnelStep, FunnelFormData, PaywallPlan } from "@/core/entities/funnel";
+import type {
+  AnyFunnelStep,
+  FunnelFormData,
+  PaywallPlan,
+} from "@/core/entities/funnel";
 import { formDataToAnswers } from "@/core/entities/funnel";
-import { stableAnswersHash, useOnboardingFeedbackQuery } from "@/core/entities/ai";
+import {
+  stableAnswersHash,
+  useOnboardingFeedbackQuery,
+} from "@/core/entities/ai";
 import { usePaddlePricesQuery } from "@/core/entities/products";
 import { ComparisonCard } from "./comparison-card";
 import { buildComparisonScore } from "./comparison-card/model/comparison-score";
 import { FeaturesCard } from "./features-card";
 import { usePaywallCheckout } from "./hooks/use-paywall-checkout.hook";
 import { PlansList } from "./plans-list";
-
-const { Title, Text } = Typography;
+import { OnboardingStepHeader } from "../onboarding-step-header";
 
 interface PaywallStepProps {
   title: string;
@@ -48,7 +54,10 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
     import.meta.env.VITE_PADDLE_DISCOUNT_ID,
   );
 
-  const answers = useMemo(() => formDataToAnswers(formData, steps), [formData, steps]);
+  const answers = useMemo(
+    () => formDataToAnswers(formData, steps),
+    [formData, steps],
+  );
   const hash = useMemo(() => stableAnswersHash(answers), [answers]);
   const { data: feedbackData } = useOnboardingFeedbackQuery(answers, hash);
 
@@ -81,10 +90,11 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
 
   return (
     <Flex gap="large" vertical>
-      <Flex vertical align="center">
-        <Title level={3}>{title}</Title>
-        {description && <Text>{description}</Text>}
-      </Flex>
+      <OnboardingStepHeader
+        title={title}
+        subtitle={description}
+        align="center"
+      />
 
       <PlansList
         plans={plans}
