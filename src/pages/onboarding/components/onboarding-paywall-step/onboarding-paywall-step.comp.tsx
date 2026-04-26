@@ -90,11 +90,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
 
   return (
     <Flex gap="large" vertical>
-      <OnboardingStepHeader
-        title={title}
-        subtitle={description}
-        align="center"
-      />
+      <OnboardingStepHeader title={title} subtitle={description} />
 
       <PlansList
         plans={plans}

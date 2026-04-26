@@ -1,15 +1,25 @@
 import React from "react";
 import { Flex, theme, Typography } from "antd";
+import type { FunnelScreenStep } from "@/core/entities/funnel";
 import { useOnboardingPlanStepStyles } from "./onboarding-plan-step.comp.styles";
 import {
   getGoalMonthLabel,
   getMonthLabels,
 } from "./model/get-onboarding-plan-month-labels";
 import { OnboardingPlanStepChart } from "./ui/chart/onboarding-plan-step-chart.comp";
+import { OnboardingStepHeader } from "../onboarding-step-header";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
-export const OnboardingPlanStep: React.FC = () => {
+interface OnboardingPlanStepProps {
+  title?: FunnelScreenStep["title"];
+  description?: FunnelScreenStep["description"];
+}
+
+export const OnboardingPlanStep: React.FC<OnboardingPlanStepProps> = ({
+  title,
+  description,
+} = {}) => {
   const { token } = theme.useToken();
   const classes = useOnboardingPlanStepStyles();
   const [startMonth, endMonth] = getMonthLabels();
@@ -26,17 +36,11 @@ export const OnboardingPlanStep: React.FC = () => {
   ];
 
   const goalDotColor = token.green7;
+  const subtitle = description?.replace("{goalMonth}", getGoalMonthLabel());
 
   return (
     <Flex vertical gap="large" className={classes.root}>
-      <Title level={2} className={classes.title}>
-        Your mood has a brighter path ahead
-      </Title>
-
-      <Text className={classes.subtitle} type="secondary">
-        Based on your answers, people like you typically feel a real shift by{" "}
-        {getGoalMonthLabel()}
-      </Text>
+      {title && <OnboardingStepHeader title={title} subtitle={subtitle} />}
 
       <OnboardingPlanStepChart
         barRadius={barRadius}

@@ -1,26 +1,28 @@
 import React, { useMemo } from "react";
-import { Col, Flex, Grid, Row, theme, Typography } from "antd";
+import { Col, Flex, Grid, Row, theme } from "antd";
 import type { MetricItemDto } from "@/generated-base-api/data-contracts";
+import { OnboardingStepHeader } from "../../../onboarding-step-header";
 import { OnboardingSummaryStepMetricCard } from "../metric-card/onboarding-summary-step-metric-card.comp";
 import { OnboardingSummaryStepInsightCard } from "../insight-card/onboarding-summary-step-insight-card.comp";
 import { OnboardingSummaryStepRadar } from "../radar/onboarding-summary-step-radar.comp";
-import { useStyles } from "../../onboarding-summary-step.comp.styles";
-const { Title, Text } = Typography;
 
 interface Props {
   metrics: MetricItemDto[];
   personalInsight: string;
+  title: string;
+  description?: string;
   className?: string;
 }
 
 export const OnboardingSummaryStepResult: React.FC<Props> = ({
   metrics,
   personalInsight,
+  title,
+  description,
   className,
 }) => {
   const { token } = theme.useToken();
   const screens = Grid.useBreakpoint();
-  const classes = useStyles();
   const accentColors = useMemo(
     () => [
       token.colorMood1,
@@ -33,12 +35,7 @@ export const OnboardingSummaryStepResult: React.FC<Props> = ({
 
   return (
     <Flex vertical className={className}>
-      <Flex className={classes.summaryHeader} vertical align="center">
-        <Title style={{ textAlign: "center" }} level={2}>
-          Personal Summary
-        </Title>
-        <Text>Based on your answers, here is your mental profile</Text>
-      </Flex>
+      <OnboardingStepHeader title={title} subtitle={description} />
       <Flex gap="middle" vertical>
         {screens.sm && (
           <OnboardingSummaryStepRadar

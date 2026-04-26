@@ -316,11 +316,23 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
         },
       ],
     },
-    { id: "personal-summary", type: "personal-summary" },
+    {
+      id: "personal-summary",
+      type: "personal-summary",
+      calculatingTitle: "Analyzing your profile",
+      title: "Personal Summary",
+      description: "Based on your answers, here is your mental profile",
+    },
 
     // ── Post-quiz screens ─────────────────────────────────────
     { id: "praise", type: "screen" },
-    { id: "plan", type: "screen" },
+    {
+      id: "plan",
+      type: "screen",
+      title: "Your mood has a brighter path ahead",
+      description:
+        "Based on your answers, people like you typically feel a real shift by {goalMonth}",
+    },
 
     // ── Email + Paywall ─────────────────────────────────────
     {
@@ -336,7 +348,11 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
         message: "Please enter a valid email",
       },
     },
-    { id: "whatGet", type: "screen" },
+    {
+      id: "whatGet",
+      type: "screen",
+      title: "What you get",
+    },
     {
       id: "paywall",
       type: "paywall",

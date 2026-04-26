@@ -86,6 +86,8 @@ export interface FunnelBaseStep {
 /** Static screen — content lives inside a registered component. */
 export interface FunnelScreenStep extends FunnelBaseStep {
   type: "screen";
+  title?: string;
+  description?: string;
 }
 
 /** Quiz step with selectable options (single or multi-select). */
@@ -167,6 +169,9 @@ export interface FunnelSocialProofStep extends FunnelBaseStep {
 /** Personal summary step — shows calculating animation + personalized results. */
 export interface FunnelPersonalSummaryStep extends FunnelBaseStep {
   type: "personal-summary";
+  calculatingTitle: string;
+  title: string;
+  description?: string;
 }
 
 // ── Union ────────────────────────────────────────────────────

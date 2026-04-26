@@ -22,7 +22,12 @@ export const OnboardingStepHeader: FC<OnboardingStepHeaderProps> = ({
 
   return (
     <div className={clsx(classes.root, classes[align], className)}>
-      <Title level={3}>{title}</Title>
+      <Title
+        className={clsx(!subtitle && classes.titleWithoutSubtitle)}
+        level={3}
+      >
+        {title}
+      </Title>
       {subtitle && <Text>{subtitle}</Text>}
     </div>
   );

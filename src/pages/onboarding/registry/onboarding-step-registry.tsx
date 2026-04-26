@@ -39,7 +39,15 @@ export function initOnboardingRenderers(): void {
       );
       return null;
     }
-    return <Component key={step.id} onComplete={ctx.onComplete} />;
+    return (
+      <Component
+        key={step.id}
+        step={step}
+        title={ctx.resolvedContent?.title ?? step.title}
+        description={ctx.resolvedContent?.description ?? step.description}
+        onComplete={ctx.onComplete}
+      />
+    );
   });
 
   registerStepRenderer("option", (step, ctx) => (
@@ -124,6 +132,12 @@ export function initOnboardingRenderers(): void {
   ));
 
   registerStepRenderer("personal-summary", (step, ctx) => (
-    <OnboardingSummaryStep key="personal-summary" step={step} formData={ctx.formData} steps={ctx.steps} className={ctx.animClass} />
+    <OnboardingSummaryStep
+      key="personal-summary"
+      step={step}
+      formData={ctx.formData}
+      steps={ctx.steps}
+      className={ctx.animClass}
+    />
   ));
 }

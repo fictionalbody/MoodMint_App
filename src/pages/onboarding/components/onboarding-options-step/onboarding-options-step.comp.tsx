@@ -1,11 +1,11 @@
 import * as CustomIcons from "@/icons";
 
-import { Flex, Typography } from "antd";
+import { Flex } from "antd";
 
 import type { FunnelOptionType } from "@/core/entities/funnel";
 import { OptionCard, OptionCardTextContent } from "@/components";
 import clsx from "clsx";
-import { useStyles } from "./onboarding-options-step.comp.styles";
+import { OnboardingStepHeader } from "../onboarding-step-header";
 
 function isIconName(name: string): name is keyof typeof CustomIcons {
   return name in CustomIcons;
@@ -16,7 +16,6 @@ function renderIcon(iconName?: string) {
   const IconComp = CustomIcons[iconName];
   return <IconComp style={{ fontSize: 24 }} />;
 }
-const { Title } = Typography;
 type TProps = {
   title: string;
   description?: string;
@@ -39,17 +38,9 @@ export const OnbordingOptionsStep: React.FC<TProps> = ({
   onClick,
   className,
 }) => {
-  const classes = useStyles();
   return (
     <div className={clsx(className)}>
-      <div className={classes.header}>
-        <Title className={classes.title} level={3}>
-          {title}
-        </Title>
-        {description && (
-          <div className={classes.description}>{description}</div>
-        )}
-      </div>
+      <OnboardingStepHeader title={title} subtitle={description} />
       <Flex vertical gap="middle">
         {options.map((option) => (
           <OptionCard

@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Card, Flex, theme, Typography } from "antd";
 import { PolarAngleAxis, RadialBar, RadialBarChart } from "recharts";
+import { OnboardingStepHeader } from "../../../onboarding-step-header";
 import { useStyles } from "./onboarding-summary-step-calculating.comp.styles";
+import clsx from "clsx";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 interface Props {
   durationMs: number;
   onComplete: () => void;
+  title: string;
   className?: string;
 }
 
@@ -27,6 +30,7 @@ function easeOutQuad(t: number): number {
 export const OnboardingSummaryStepCalculating: React.FC<Props> = ({
   durationMs,
   onComplete,
+  title,
   className,
 }) => {
   const { token } = theme.useToken();
@@ -101,10 +105,8 @@ export const OnboardingSummaryStepCalculating: React.FC<Props> = ({
   }));
 
   return (
-    <div className={[classes.root, className].filter(Boolean).join(" ")}>
-      <Title className={classes.title} level={2}>
-        Analyzing your profile
-      </Title>
+    <div className={clsx(className)}>
+      <OnboardingStepHeader title={title} />
       <Card className={classes.card}>
         <RadialBarChart
           style={{

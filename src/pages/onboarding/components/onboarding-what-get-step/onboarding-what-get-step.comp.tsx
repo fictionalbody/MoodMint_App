@@ -1,36 +1,42 @@
-import { Flex, Typography } from "antd";
+import { Flex } from "antd";
+import type { FunnelScreenStep } from "@/core/entities/funnel";
+import { OnboardingStepHeader } from "../onboarding-step-header";
 import { useStyles } from "./onboarding-what-get-step.comp.styles";
 
-const { Title } = Typography;
+interface OnboardingWhatGetStepProps {
+  title?: FunnelScreenStep["title"];
+}
 
-export const OnboardingWhatGetStep: React.FC = () => {
+export const OnboardingWhatGetStep: React.FC<OnboardingWhatGetStepProps> = ({
+  title,
+} = {}) => {
   const classes = useStyles();
 
   return (
-    <Flex align="center" gap={"large"} className={classes.root} vertical>
-      <Title level={3} className={classes.title}>
-        What you get
-      </Title>
-      <img
-        src="/onboarding/steps/what-get1.webp"
-        alt="What you get"
-        className={classes.image}
-      />
-      <img
-        src="/onboarding/steps/what-get2.webp"
-        alt="What you get"
-        className={classes.image}
-      />
-      <img
-        src="/onboarding/steps/what-get3.webp"
-        alt="What you get"
-        className={classes.image}
-      />
-      <img
-        src="/onboarding/steps/what-get4.webp"
-        alt="What you get"
-        className={classes.image}
-      />
+    <Flex vertical>
+      {title && <OnboardingStepHeader title={title} />}
+      <Flex align="center" gap={"large"} vertical>
+        <img
+          src="/onboarding/steps/what-get1.webp"
+          alt="What you get"
+          className={classes.image}
+        />
+        <img
+          src="/onboarding/steps/what-get2.webp"
+          alt="What you get"
+          className={classes.image}
+        />
+        <img
+          src="/onboarding/steps/what-get3.webp"
+          alt="What you get"
+          className={classes.image}
+        />
+        <img
+          src="/onboarding/steps/what-get4.webp"
+          alt="What you get"
+          className={classes.image}
+        />
+      </Flex>
     </Flex>
   );
 };

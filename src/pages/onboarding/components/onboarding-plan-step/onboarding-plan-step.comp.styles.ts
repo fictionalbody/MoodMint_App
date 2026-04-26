@@ -7,14 +7,6 @@ export const useOnboardingPlanStepStyles = createUseStyles((theme: any) => ({
     alignItems: "stretch",
     gap: theme.marginLG,
   },
-  title: {
-    textAlign: "center",
-    margin: "0 !important",
-  },
-  subtitle: {
-    textAlign: "center",
-    display: "block",
-  },
   disclaimer: {
     textAlign: "center",
     display: "block",

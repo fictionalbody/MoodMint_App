@@ -1,8 +1,7 @@
-import { Flex, Input, Typography } from "antd";
+import { Flex, Input } from "antd";
 
+import { OnboardingStepHeader } from "../onboarding-step-header";
 import { useStyles } from "./onboarding-input-step.comp.styles";
-
-const { Title, Text } = Typography;
 
 interface InputStepProps {
   title: string;
@@ -27,15 +26,9 @@ export const OnboardingInputStep: React.FC<InputStepProps> = ({
 
   return (
     <div className={classes.root}>
+      <OnboardingStepHeader title={title} subtitle={description} />
       <Flex vertical gap="middle" align="flex-start">
-        <Title className={classes.title} level={3}>
-          {title}
-        </Title>
-        {description && (
-          <Text className={classes.description}>{description}</Text>
-        )}
         <Input
-          className={classes.input}
           type={htmlType}
           placeholder={placeholder}
           value={value}

@@ -19,6 +19,7 @@ interface Props {
 
 export const OnboardingSummaryStep: React.FC<Props> = ({
   formData,
+  step,
   steps,
   className,
 }) => {
@@ -37,6 +38,7 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
       <OnboardingSummaryStepCalculating
         durationMs={durationMs}
         onComplete={onComplete}
+        title={step.calculatingTitle}
         className={className}
       />
     );
@@ -50,6 +52,8 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
           ? FALLBACK_INSIGHT
           : (data?.personalInsight?.description ?? "")
       }
+      title={step.title}
+      description={step.description}
       className={className}
     />
   );

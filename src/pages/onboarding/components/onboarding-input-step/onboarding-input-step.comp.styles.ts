@@ -7,16 +7,4 @@ export const useStyles = createUseStyles((theme) => ({
     animationName: "slideLeft",
     padding: [0, theme.paddingMD],
   },
-  title: {
-    fontWeight: "bold",
-    marginBottom: "0 !important",
-  },
-  description: {
-    fontSize: theme.fontSizeLG,
-    color: theme.colorTextSecondary,
-  },
-  input: {
-    marginTop: theme.marginSM,
-    fontSize: theme.fontSizeLG,
-  },
 }));
