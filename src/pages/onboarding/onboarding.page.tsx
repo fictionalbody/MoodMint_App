@@ -131,6 +131,7 @@ export const OnboardingPage: React.FC = () => {
   );
 
   const [continuePending, setContinuePending] = useState(false);
+  const [continueButtonDisabled, setContinueButtonDisabled] = useState(false);
 
   const { isInAppBrowser } = generalHooks.useInAppBrowser();
 
@@ -188,6 +189,7 @@ export const OnboardingPage: React.FC = () => {
     onChangeInput,
     onSelectPlan,
     setOnBeforeContinue,
+    setContinueButtonDisabled,
     onContinue: handleContinueClick,
     onComplete: handleComplete,
   });
@@ -220,6 +222,7 @@ export const OnboardingPage: React.FC = () => {
             size="large"
             onClick={handleContinueClick}
             loading={continuePending}
+            disabled={continueButtonDisabled}
             block
           >
             {isLastContinueStep && isInAppBrowser ? "Copy link" : "Continue"}

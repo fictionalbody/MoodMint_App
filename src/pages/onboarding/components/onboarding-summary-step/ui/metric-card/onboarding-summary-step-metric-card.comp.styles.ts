@@ -21,11 +21,20 @@ export const useStyles = createUseStyles((theme) => ({
     fontWeight: 700,
     textTransform: "uppercase",
   },
+  cardScore: {
+    display: "inline-flex",
+    alignItems: "baseline",
+  },
   cardValue: {
-    fontSize: 32,
+    fontSize: theme.fontSizeHeading2,
     fontWeight: 800,
     lineHeight: 1,
     color: theme.colorText,
+  },
+  cardMaxValue: {
+    fontSize: theme.fontSizeLG,
+    fontWeight: 700,
+    color: theme.colorTextSecondary,
   },
   cardDescription: {
     lineHeight: 1.4,

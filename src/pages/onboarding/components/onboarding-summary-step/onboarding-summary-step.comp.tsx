@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { formDataToAnswers } from "@/core/entities/funnel";
 import type {
   AnyFunnelStep,
@@ -8,13 +8,17 @@ import type {
 import { OnboardingSummaryStepCalculating } from "./ui/calculating/onboarding-summary-step-calculating.comp";
 import { OnboardingSummaryStepResult } from "./ui/result/onboarding-summary-step-result.comp";
 import { useOnboardingSummaryStepOrchestrator } from "./model/use-onboarding-summary-step-orchestrator.hook";
-import { FALLBACK_INSIGHT, FALLBACK_METRICS } from "./model/onboarding-summary-step.const";
+import {
+  FALLBACK_INSIGHT,
+  FALLBACK_METRICS,
+} from "./model/onboarding-summary-step.const";
 
 interface Props {
   formData: FunnelFormData;
   step: FunnelPersonalSummaryStep;
   steps: AnyFunnelStep[];
   className?: string;
+  setContinueButtonDisabled: (disabled: boolean) => void;
 }
 
 export const OnboardingSummaryStep: React.FC<Props> = ({
@@ -22,17 +26,27 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
   step,
   steps,
   className,
+  setContinueButtonDisabled,
 }) => {
   const answers = useMemo(
     () => formDataToAnswers(formData, steps),
     [formData, steps],
   );
-  const { durationMs, data, isFallback } =
-    useOnboardingSummaryStepOrchestrator(answers, steps);
+  const { durationMs, data, isFallback } = useOnboardingSummaryStepOrchestrator(
+    answers,
+    steps,
+  );
   const [showResult, setShowResult] = useState(false);
   const onComplete = useCallback(() => {
     setShowResult(true);
   }, [setShowResult]);
+
+  useEffect(() => {
+    setContinueButtonDisabled(!showResult);
+
+    return () => setContinueButtonDisabled(false);
+  }, [setContinueButtonDisabled, showResult]);
+
   if (!showResult) {
     return (
       <OnboardingSummaryStepCalculating

@@ -35,7 +35,7 @@ export function initOnboardingRenderers(): void {
     const Component = SCREEN_REGISTRY[step.id];
     if (!Component) {
       console.warn(
-        `[Onboarding] No screen component registered for id="${step.id}"`
+        `[Onboarding] No screen component registered for id="${step.id}"`,
       );
       return null;
     }
@@ -74,7 +74,9 @@ export function initOnboardingRenderers(): void {
       key={step.id}
       step={step}
       staticTitle={ctx.resolvedContent?.title ?? step.title}
-      staticDescription={ctx.resolvedContent?.description ?? step.description ?? ""}
+      staticDescription={
+        ctx.resolvedContent?.description ?? step.description ?? ""
+      }
       formData={ctx.formData}
       steps={ctx.steps}
     />
@@ -138,6 +140,7 @@ export function initOnboardingRenderers(): void {
       formData={ctx.formData}
       steps={ctx.steps}
       className={ctx.animClass}
+      setContinueButtonDisabled={ctx.setContinueButtonDisabled}
     />
   ));
 }

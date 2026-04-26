@@ -25,11 +25,12 @@ export interface StepRenderCtx {
   /** Pre-resolved content from contentRules (if any matched). */
   resolvedContent: ContentOverride | null;
   onChangeOption: (
-    stepId: string
+    stepId: string,
   ) => (value: string, type: "default" | "checkable") => void;
   onChangeInput: (stepId: string) => (value: string) => void;
   onSelectPlan: (planId: string) => void;
   setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
+  setContinueButtonDisabled: (disabled: boolean) => void;
   onContinue: () => Promise<void>;
   onComplete: () => void;
 }
@@ -54,7 +55,7 @@ export interface StepTypeMap {
 
 export type StepRenderer<S extends AnyFunnelStep = AnyFunnelStep> = (
   step: S,
-  ctx: StepRenderCtx
+  ctx: StepRenderCtx,
 ) => React.ReactNode;
 
 const STEP_RENDERERS = new Map<string, StepRenderer>();
@@ -71,7 +72,7 @@ const STEP_RENDERERS = new Map<string, StepRenderer>();
  */
 export function registerStepRenderer<T extends keyof StepTypeMap>(
   type: T,
-  renderer: StepRenderer<StepTypeMap[T]>
+  renderer: StepRenderer<StepTypeMap[T]>,
 ): void {
   STEP_RENDERERS.set(type, renderer as StepRenderer);
 }
@@ -82,12 +83,12 @@ export function registerStepRenderer<T extends keyof StepTypeMap>(
  */
 export function renderFunnelStep(
   step: AnyFunnelStep,
-  ctx: StepRenderCtx
+  ctx: StepRenderCtx,
 ): React.ReactNode {
   const renderer = STEP_RENDERERS.get(step.type);
   if (!renderer) {
     console.warn(
-      `[Funnel] No renderer registered for step type="${step.type}" (id="${step.id}")`
+      `[Funnel] No renderer registered for step type="${step.type}" (id="${step.id}")`,
     );
     return null;
   }
