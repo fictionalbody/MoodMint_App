@@ -1,15 +1,13 @@
 import { useMemo } from "react";
 import { Badge, Button, Flex, Typography } from "antd";
 
+import { APP_URLS } from "@/configs";
 import type { PaywallPlan } from "@/core/entities/funnel";
 import { OptionCard } from "@/components/controllers/option-card/option-card.comp";
 import type { PriceInfo } from "../../../services/paddle.service";
 import { useStyles } from "./plans-list.comp.styles";
 
 const { Text, Title, Link } = Typography;
-
-const TERMS_URL = "";
-const PRIVACY_URL = "";
 
 interface PlansListProps {
   plans: PaywallPlan[];
@@ -63,7 +61,7 @@ export const PlansList: React.FC<PlansListProps> = ({
               type="checkable"
               value={plan.id}
               checked={isSelected}
-              onClick={(value) => onSelectPlan(value)}
+              onClick={onSelectPlan}
             >
               <Title className={classes.planName} level={5}>
                 {displayName}
@@ -98,14 +96,12 @@ export const PlansList: React.FC<PlansListProps> = ({
         GET MY PLAN
       </Button>
       <Text className={classes.consentText}>
-        By tapping &quot;GET MY PLAN&quot;, you agree to auto-renewal. Cancel
-        anytime in the app.         <Link href={TERMS_URL} target="_blank" rel="noopener noreferrer">
-          Terms of Service
-        </Link>
-        {" · "}
-        <Link href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-          Privacy Policy
-        </Link>
+        By tapping &quot;GET MY PLAN&quot;, you agree to auto-renewal, our
+        <br />
+        <Link href={APP_URLS.terms} target="_blank" rel="noopener noreferrer">Terms of Service</Link>
+        {" and "}
+        <Link href={APP_URLS.privacy} target="_blank" rel="noopener noreferrer">Privacy Policy</Link>. Cancel anytime in
+        the app.
       </Text>
     </Flex>
   );

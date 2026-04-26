@@ -51,6 +51,20 @@ const config = [
           })),
       },
       {
+        path: APP_URLS.terms,
+        lazy: () =>
+          import("@/pages/terms").then((m) => ({
+            Component: m.TermsPage,
+          })),
+      },
+      {
+        path: APP_URLS.privacy,
+        lazy: () =>
+          import("@/pages/privacy").then((m) => ({
+            Component: m.PrivacyPage,
+          })),
+      },
+      {
         path: "/",
         element: <InternalLayout />,
         children: [
