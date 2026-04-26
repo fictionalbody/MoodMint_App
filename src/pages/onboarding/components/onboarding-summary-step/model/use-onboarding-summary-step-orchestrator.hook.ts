@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/core/constants';
 import { getCachedFeedback, stableAnswersHash, useOnboardingFeedbackQuery } from '@/core/entities/ai';
+import { usePrefetchPaddlePrices } from '@/core/entities/products';
+import type { AnyFunnelStep, FunnelPaywallStep } from '@/core/entities/funnel';
 import type { AiResponseDto } from '@/generated-base-api/data-contracts';
 
 type Answers = Record<string, string | string[]>;
@@ -16,7 +18,17 @@ interface OrchestratorResult {
   isFallback: boolean;
 }
 
-export function useOnboardingSummaryStepOrchestrator(answers: Answers): OrchestratorResult {
+function extractPaywallPriceIds(steps: AnyFunnelStep[]): string[] {
+  return steps
+    .filter((s): s is FunnelPaywallStep => s.type === 'paywall')
+    .flatMap((s) => s.plans.map((p) => p.providerPriceId))
+    .filter(Boolean);
+}
+
+export function useOnboardingSummaryStepOrchestrator(
+  answers: Answers,
+  steps: AnyFunnelStep[],
+): OrchestratorResult {
   const queryClient = useQueryClient();
   const hash = useMemo(() => stableAnswersHash(answers), [answers]);
 
@@ -30,8 +42,15 @@ export function useOnboardingSummaryStepOrchestrator(answers: Answers): Orchestr
 
   const { data, isError } = useOnboardingFeedbackQuery(answers, hash, {
     enabled: !isCacheHit,
-    initialData: cached,
   });
+
+  const prefetchPaddlePrices = usePrefetchPaddlePrices();
+
+  useEffect(() => {
+    const priceIds = extractPaywallPriceIds(steps);
+    prefetchPaddlePrices(priceIds, import.meta.env.VITE_PADDLE_DISCOUNT_ID);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (isCacheHit) return;

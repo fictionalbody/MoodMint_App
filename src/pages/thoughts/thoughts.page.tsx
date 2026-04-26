@@ -39,8 +39,9 @@ export const ThoughtsPage: React.FC = () => {
       data.pages.flatMap((page) =>
         page.thoughts.map((thought) => ({
           id: thought.id,
-          title: thought.title,
+          title: thought.content.slice(0, 80) || "Untitled thought",
           content: thought.content,
+          date: dayjs(thought.createdAt),
         }))
       ) ?? EMPTY_ARRAY
     );
@@ -48,7 +49,7 @@ export const ThoughtsPage: React.FC = () => {
 
   return (
     <>
-      <Divider orientation="center">
+      <Divider>
         <Title level={3}>💡 Thoughts</Title>
       </Divider>
       {allThoughts.length === 0 && !isFetching && (

@@ -33,9 +33,13 @@ export function clearCachedFeedback(): void {
   localStorage.removeItem(LOCAL_STORAGE_KEYS.aiOnboardingFeedbackCache);
 }
 
+export function getInitialDataForHash(hash: string): AiResponseDto | undefined {
+  const entry = getCachedFeedback();
+  return entry?.hash === hash ? entry.data : undefined;
+}
+
 interface FeedbackQueryOptions {
   enabled?: boolean;
-  initialData?: AiResponseDto;
 }
 
 export const useOnboardingFeedbackQuery = (
@@ -53,6 +57,7 @@ export const useOnboardingFeedbackQuery = (
       return result;
     },
     enabled: hasAnswers && (options.enabled ?? true),
-    initialData: options.initialData,
+    staleTime: Infinity,
+    initialData: () => getInitialDataForHash(hash),
   });
 };

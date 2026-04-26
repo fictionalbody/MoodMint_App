@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
-import { PaddleService } from "../../../services/paddle.service";
+import { PaddleService } from "@/core/entities/products";
 
 function lockPageScroll(): () => void {
   const scrollY = window.scrollY;

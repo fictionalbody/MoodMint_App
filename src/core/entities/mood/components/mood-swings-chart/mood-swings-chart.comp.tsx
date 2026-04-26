@@ -26,17 +26,19 @@ const renderCustomAxisTick = ({
   y,
   payload,
 }: {
-  x: number;
-  y: number;
-  payload: any;
+  x?: number | string;
+  y?: number | string;
+  payload?: { value?: keyof typeof MAP_MOOD_CLASSNAME };
 }) => {
+  if (x === undefined || y === undefined || payload?.value === undefined) {
+    return null;
+  }
+
   return (
     <ImprintSvg
-      x={x - 22}
-      y={y - 12}
-      className={
-        MAP_MOOD_CLASSNAME[payload.value as keyof typeof MAP_MOOD_CLASSNAME]
-      }
+      x={Number(x) - 22}
+      y={Number(y) - 12}
+      className={MAP_MOOD_CLASSNAME[payload.value]}
       fontSize={20}
     />
   );

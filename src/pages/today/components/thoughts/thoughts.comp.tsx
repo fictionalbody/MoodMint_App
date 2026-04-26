@@ -43,7 +43,7 @@ export const Thoughts = () => {
       if (todayThought && typeThoughtFrom === "edit") {
         return {
           id: todayThought.id,
-          title: todayThought.title,
+          title: "Today's thought",
           content: todayThought.content,
           date: dayjs(todayThought.createdAt),
         };
@@ -110,7 +110,7 @@ export const Thoughts = () => {
                     }
                     title={
                       isTodayThought
-                        ? todayThought?.title
+                        ? todayThought?.content
                         : "No thought for today yet."
                     }
                     description={

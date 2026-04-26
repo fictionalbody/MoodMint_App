@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { PredictionTypes } from "..";
+import { predictionTypes } from "..";
 import axios from "axios";
 
 const SessionStorageKey = "predictions";
 
 export const usePredictionsQuery = () => {
-  const [predictions, setPredictions] = useState<PredictionTypes.Prediction[]>(
+  const [predictions, setPredictions] = useState<predictionTypes.Prediction[]>(
     []
   );
   const [error, setError] = useState<string | null>(null);

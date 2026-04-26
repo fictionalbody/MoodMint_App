@@ -1,6 +1,6 @@
 import { createUseStyles } from "react-jss";
 
-export const useStyles = createUseStyles((theme) => ({
+export const useStyles = createUseStyles({
   root: {
     "& .ant-slider-handle": {
       backgroundImage: 'url("/imprint.svg")',
@@ -18,4 +18,4 @@ export const useStyles = createUseStyles((theme) => ({
       },
     },
   },
-}));
+});

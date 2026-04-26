@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { useOnboardingFeedbackMutation } from "@/core/entities/ai";
+import { useMemo } from "react";
+import { stableAnswersHash, useOnboardingFeedbackQuery } from "@/core/entities/ai";
 import { formDataToAnswers } from "@/core/entities/funnel";
 import { OnbordingFeedbackStep } from "./onboarding-feedback.step.comp";
 import type { AnyFunnelStep, FunnelFeedbackStep, FunnelFormData } from "@/core/entities/funnel";
@@ -19,13 +19,10 @@ export const OnboardingAiFeedback: React.FC<Props> = ({
   formData,
   steps,
 }) => {
-  const { mutate, data, isPending } = useOnboardingFeedbackMutation();
+  const answers = useMemo(() => formDataToAnswers(formData, steps), [formData, steps]);
+  const hash = useMemo(() => stableAnswersHash(answers), [answers]);
 
-  useEffect(() => {
-    // Fire once on mount — answers won't change while on feedback step
-    mutate({ answers: formDataToAnswers(formData, steps) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { data, isLoading } = useOnboardingFeedbackQuery(answers, hash);
 
   const title = data?.title || staticTitle;
   const description = data?.personalInsight?.description || staticDescription;
@@ -35,7 +32,7 @@ export const OnboardingAiFeedback: React.FC<Props> = ({
       img={step.img ?? ""}
       title={title}
       description={description}
-      isLoading={isPending}
+      isLoading={isLoading}
     />
   );
 };

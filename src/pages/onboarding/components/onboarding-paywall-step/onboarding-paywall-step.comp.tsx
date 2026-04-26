@@ -1,11 +1,12 @@
 import { Flex, Spin, Typography } from "antd";
 import { useMemo, useState } from "react";
 
-import type { PaywallPlan } from "@/core/entities/funnel";
-import { getCachedFeedback } from "@/core/entities/ai";
+import type { AnyFunnelStep, FunnelFormData, PaywallPlan } from "@/core/entities/funnel";
+import { formDataToAnswers } from "@/core/entities/funnel";
+import { stableAnswersHash, useOnboardingFeedbackQuery } from "@/core/entities/ai";
+import { usePaddlePricesQuery } from "@/core/entities/products";
 import { ComparisonCard } from "./comparison-card";
 import { FeaturesCard } from "./features-card";
-import { usePaddlePrices } from "./hooks/use-paddle-prices.hook";
 import { usePaywallCheckout } from "./hooks/use-paywall-checkout.hook";
 import { PlansList } from "./plans-list";
 
@@ -18,6 +19,8 @@ interface PaywallStepProps {
   trialText?: string;
   selectedPlanId?: string;
   email?: string;
+  formData: FunnelFormData;
+  steps: AnyFunnelStep[];
   onSelectPlan: (planId: string) => void;
   setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
   onContinue: () => Promise<void>;
@@ -29,19 +32,30 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   plans,
   selectedPlanId,
   email,
+  formData,
+  steps,
   onSelectPlan,
   setOnBeforeContinue,
   onContinue,
 }) => {
-  const { prices, loading } = usePaddlePrices(plans);
+  const priceIds = useMemo(
+    () => plans.map((p) => p.providerPriceId).filter(Boolean),
+    [plans],
+  );
+  const { prices, isLoading: pricesLoading } = usePaddlePricesQuery(
+    priceIds,
+    import.meta.env.VITE_PADDLE_DISCOUNT_ID,
+  );
+
+  const answers = useMemo(() => formDataToAnswers(formData, steps), [formData, steps]);
+  const hash = useMemo(() => stableAnswersHash(answers), [answers]);
+  const { data: feedbackData } = useOnboardingFeedbackQuery(answers, hash);
+
   const [pending, setPending] = useState(false);
 
   usePaywallCheckout({ selectedPlanId, plans, email, setOnBeforeContinue });
 
-  const comparisonItems = useMemo(() => {
-    const cached = getCachedFeedback();
-    return cached?.data?.comparisonItems;
-  }, []);
+  const comparisonItems = feedbackData?.comparisonItems;
 
   const handleClick = async () => {
     setPending(true);
@@ -52,7 +66,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
     }
   };
 
-  if (loading) {
+  if (pricesLoading) {
     return (
       <Flex vertical align="center" justify="center" style={{ minHeight: 400 }}>
         <Spin size="large" />
@@ -72,7 +86,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         prices={prices}
         selectedPlanId={selectedPlanId}
         onSelectPlan={onSelectPlan}
-        isLoading={pending || loading}
+        isLoading={pending || pricesLoading}
         onClick={handleClick}
       />
 
@@ -83,7 +97,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
         prices={prices}
         selectedPlanId={selectedPlanId}
         onSelectPlan={onSelectPlan}
-        isLoading={pending || loading}
+        isLoading={pending || pricesLoading}
         onClick={handleClick}
       />
       <FeaturesCard />

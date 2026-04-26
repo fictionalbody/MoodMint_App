@@ -18,11 +18,11 @@ export const IntitTourContext = createContext<IntitTourContextType | undefined>(
   undefined
 );
 
-export const useStyles = createUseStyles((theme) => ({
+export const useStyles = createUseStyles({
   tour: {
     padding: 10,
   },
-}));
+});
 
 const LOCAL_STORAGE_KEY = "isCompleatedTour";
 

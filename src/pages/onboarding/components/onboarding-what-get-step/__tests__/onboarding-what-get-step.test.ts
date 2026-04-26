@@ -15,8 +15,17 @@
  *   - Does NOT render an <Alert> (antd) element
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import React from "react";
+
+vi.mock("../onboarding-what-get-step.comp.styles", () => ({
+  useStyles: () => ({
+    root: "root",
+    title: "title",
+    image: "image",
+  }),
+}));
+
 import { OnboardingWhatGetStep } from "../onboarding-what-get-step.comp";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

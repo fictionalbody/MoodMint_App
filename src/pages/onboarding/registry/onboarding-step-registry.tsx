@@ -103,6 +103,8 @@ export function initOnboardingRenderers(): void {
         trialText={step.trialText}
         selectedPlanId={ctx.inputData[step.id]}
         email={email}
+        formData={ctx.formData}
+        steps={ctx.steps}
         onSelectPlan={ctx.onSelectPlan}
         setOnBeforeContinue={ctx.setOnBeforeContinue}
         onContinue={ctx.onContinue}

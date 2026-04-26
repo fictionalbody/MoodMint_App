@@ -27,7 +27,7 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
     [formData, steps],
   );
   const { durationMs, data, isFallback } =
-    useOnboardingSummaryStepOrchestrator(answers);
+    useOnboardingSummaryStepOrchestrator(answers, steps);
   const [showResult, setShowResult] = useState(false);
   const onComplete = useCallback(() => {
     setShowResult(true);

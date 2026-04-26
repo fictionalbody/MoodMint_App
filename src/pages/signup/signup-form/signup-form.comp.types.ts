@@ -8,5 +8,5 @@ export type TRegisterForm = {
 };
 
 export type TProps = {
-  cbSubmit?: (user: User) => void;
+  cbSubmit?: (email: string) => void;
 };

@@ -10,7 +10,7 @@ export const AssessmentsPage: React.FC = () => {
 
   return (
     <div>
-      <Divider orientation="center">
+      <Divider>
         <Title level={3}>Assessments</Title>
       </Divider>
       <Row gutter={[16, 16]}>

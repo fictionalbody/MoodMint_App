@@ -1,19 +1,18 @@
-import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import {
   PaginatedQueryDto,
-  ThoughtListDto,
 } from "@/generated-base-api/data-contracts";
 
 import { QUERY_KEYS } from "@/core/constants";
 import { thoughtsApi } from "../api";
 
-type TParams<I = ThoughtListDto> = {
+type TParams = {
   baseParams?: PaginatedQueryDto;
 };
 
-export const useInfiniteThoughtsQuery = <I = ThoughtListDto>({
+export const useInfiniteThoughtsQuery = ({
   baseParams,
-}: TParams<I>) => {
+}: TParams) => {
   return useInfiniteQuery({
     queryKey: [QUERY_KEYS.thoughts, baseParams],
     queryFn: async ({ pageParam = 1 }) => {

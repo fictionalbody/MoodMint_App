@@ -1,6 +1,7 @@
 import { Alert, Button, Col, Row, message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 
 import {
   createFunnelStore,
@@ -13,12 +14,13 @@ import {
   useFunnelNavigation,
 } from "@/core/entities/funnel";
 import { clearCachedFeedback } from "@/core/entities/ai";
+import { QUERY_KEYS } from "@/core/constants";
+import { PaddleService } from "@/core/entities/products";
 import { APP_URLS, LOCAL_STORAGE_KEYS } from "@/configs";
 import { generalHooks } from "@/core/shared/general";
 import { Stepper } from "./components";
 import { DEFAULT_ONBOARDING_FLOW } from "./flows/default.flow";
 import { initOnboardingRenderers } from "./registry/onboarding-step-registry";
-import { PaddleService } from "./services/paddle.service";
 import { useStyles } from "./onboarding.page.styles";
 import clsx from "clsx";
 
@@ -72,6 +74,8 @@ export const OnboardingPage: React.FC = () => {
     PaddleService.initialize();
   }, []);
 
+  const queryClient = useQueryClient();
+
   const handleComplete = useCallback(() => {
     const submission = store.getSubmissionObject(config);
     if (import.meta.env.DEV) {
@@ -84,12 +88,14 @@ export const OnboardingPage: React.FC = () => {
 
     store.complete();
     clearCachedFeedback();
+    queryClient.removeQueries({ queryKey: [QUERY_KEYS.aiOnboardingFeedback] });
+    queryClient.removeQueries({ queryKey: [QUERY_KEYS.paddlePrices] });
     navigate(
       email
         ? `${APP_URLS.signup}?email=${encodeURIComponent(email)}`
         : APP_URLS.signup,
     );
-  }, [store, config, navigate]);
+  }, [store, config, navigate, queryClient]);
 
   const {
     currentIndex,

@@ -34,7 +34,7 @@ export const useThoughtsWithToday = (startDate: string) => {
       return {
         id: thought.id,
         label: dayjs(thought.createdAt).format(dateFormats.date),
-        children: thought.title,
+        children: thought.content,
       };
     });
 

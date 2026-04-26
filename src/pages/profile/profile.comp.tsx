@@ -67,7 +67,7 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div>
-      <Divider orientation="center">
+      <Divider>
         <Title level={4}>Notifications</Title>
       </Divider>
       <Flex justify="center" gap={16}>
@@ -78,11 +78,11 @@ export const ProfilePage: React.FC = () => {
           {isSubscribed ? "Disable Notifications" : "Enable Notifications"}
         </Button>
       </Flex>
-      <Divider orientation="center">
+      <Divider>
         <Title level={4}>Change password</Title>
       </Divider>
       <ChangePasswordForm />
-      <Divider orientation="center">
+      <Divider>
         <Title level={4}>Session</Title>
       </Divider>
       <Flex justify="center" gap={16}>

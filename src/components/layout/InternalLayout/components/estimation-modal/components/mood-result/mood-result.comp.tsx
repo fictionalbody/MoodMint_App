@@ -1,4 +1,4 @@
-import { Button, Card, Col, Flex, Row, Space, Tag, Typography } from "antd";
+import { Button, Card, Col, Flex, Row, Tag, Typography } from "antd";
 
 import React from "react";
 import { useStyles } from "./mood-result.comp.styles";

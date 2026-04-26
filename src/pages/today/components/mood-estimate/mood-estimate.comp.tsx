@@ -35,12 +35,14 @@ export const MoodEstimate = () => {
   } = moodsMutations.useMoodMutation();
 
   const saveMood = () => {
+    const createdAt = new Date().toISOString();
+
     mutateMood(
-      { rating: moodRate },
+      { rating: moodRate, createdAt },
       {
         onSuccess: () => {
-          mutateEmotions({ emotions: selectedEmotions });
-          mutateFeelings({ feelings: selectedFeelings });
+          mutateEmotions({ emotions: selectedEmotions, createdAt });
+          mutateFeelings({ feelings: selectedFeelings, createdAt });
         },
       }
     );

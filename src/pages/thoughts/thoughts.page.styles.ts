@@ -10,7 +10,7 @@ export const useStyles = createUseStyles((theme) => ({
     transition: "transform .1s, box-shadow .2s",
     "&:hover": {
       transform: "scale(1.01)",
-      boxShadow: theme.boxShadowPrimary,
+      boxShadow: theme.boxShadowTertiary,
     },
   },
   cardListBtn: {

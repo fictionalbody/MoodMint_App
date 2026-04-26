@@ -7,7 +7,7 @@ import {
   Typography,
   message,
 } from "antd";
-import { EditorFormItem, EditorMdAntFormItem } from "@/components";
+import { EditorFormItem } from "@/components";
 import { MAX_LENGTH_CONTENT, loginFormFields } from "./thought-form.comp.const";
 import { TThoughtForm, TThoughtFormProps } from "./thought-form.comp.types";
 
@@ -71,20 +71,17 @@ export const ThoughtForm: React.FC<TThoughtFormProps> = ({
   }, [isSuccessThoughtMutation, isSuccessUpdThoughtMutation]);
 
   const onSubmitForm = async (thought: TThoughtForm) => {
-    const formDate = thought.date.toDate();
-
     if (thought.id) {
       await updThoughtMutation({
         id: thought.id,
         thought: {
           content: thought.content,
-          title: thought.title,
         },
       });
     } else {
       await thoughtMutation({
         content: thought.content,
-        title: thought.title,
+        createdAt: thought.date.toDate().toISOString(),
       });
     }
   };
