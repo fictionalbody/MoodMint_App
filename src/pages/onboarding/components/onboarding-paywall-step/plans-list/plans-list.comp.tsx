@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { Badge, Button, Flex, Typography } from "antd";
 
 import { APP_URLS } from "@/configs";
@@ -51,12 +51,7 @@ export const PlansList: React.FC<PlansListProps> = ({
           priceInfo?.billingInterval ?? (isYearly ? "year" : "month");
         const planDescription = priceInfo?.priceDescription ?? null;
 
-        return (
-          <Badge.Ribbon
-            className={classes.planBadge}
-            key={plan.id}
-            text={plan.badge}
-          >
+        const planCard = (
             <OptionCard
               type="checkable"
               value={plan.id}
@@ -83,7 +78,18 @@ export const PlansList: React.FC<PlansListProps> = ({
               </Flex>
               <Text className={classes.planDescription}>{planDescription}</Text>
             </OptionCard>
-          </Badge.Ribbon>
+        );
+
+        return (
+          <Fragment key={plan.id}>
+            {plan.badge ? (
+              <Badge.Ribbon className={classes.planBadge} text={plan.badge}>
+                {planCard}
+              </Badge.Ribbon>
+            ) : (
+              planCard
+            )}
+          </Fragment>
         );
       })}
       <Button

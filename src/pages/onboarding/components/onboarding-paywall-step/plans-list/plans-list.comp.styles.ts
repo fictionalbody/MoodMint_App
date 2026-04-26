@@ -12,7 +12,7 @@ export const useStyles = createUseStyles((theme) => ({
   },
   planName: {
     textTransform: "uppercase",
-    margin: 0,
+    marginBottom: "0 !important",
   },
   planPriceRow: { gap: 5 },
   planOriginalPrice: {},
