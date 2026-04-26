@@ -4,9 +4,9 @@
  * Unit tests for useOnboardingSummaryStepOrchestrator hook.
  *
  * Strategy: the hook depends on external modules (getCachedFeedback,
- * useOnboardingFeedbackQuery, useQueryClient, stableAnswersHash).  We mock
- * all of them so the hook logic can be exercised in a plain Node environment
- * without a React tree or DOM.
+ * useOnboardingFeedbackQuery, useQueryClient, stableAnswersHash,
+ * usePrefetchPaddlePrices).  We mock all of them so the hook logic can be
+ * exercised in a plain Node environment without a React tree or DOM.
  *
  * Paths tested:
  *   1. cache hit  — getCachedFeedback returns an entry matching the hash
@@ -18,6 +18,7 @@
  *                   → cancelQueries called, isFallback=true
  *   4. error      — no cache, query returns isError before timeout
  *                   → isFallback=true
+ *   5. prefetch   — extractPaywallPriceIds extracts price IDs from paywall steps
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -249,5 +250,92 @@ describe("useOnboardingSummaryStepOrchestrator — constants", () => {
 
   it("network duration is greater than cache-hit duration", () => {
     expect(NETWORK_DURATION_MS).toBeGreaterThan(CACHE_HIT_DURATION_MS);
+  });
+});
+
+// ─── extractPaywallPriceIds ───────────────────────────────────────────────────
+//
+// Pure mirror of the internal helper in the hook:
+//
+//   function extractPaywallPriceIds(steps: AnyFunnelStep[]): string[] {
+//     return steps
+//       .filter((s): s is FunnelPaywallStep => s.type === 'paywall')
+//       .flatMap((s) => s.plans.map((p) => p.providerPriceId))
+//       .filter(Boolean);
+//   }
+
+import type { AnyFunnelStep, FunnelPaywallStep, PaywallPlan } from "@/core/entities/funnel";
+
+function makePlan(id: string, priceId: string): PaywallPlan {
+  return { id, interval: "yearly", providerPriceId: priceId };
+}
+
+function makePaywallStep(plans: PaywallPlan[]): FunnelPaywallStep {
+  return { id: "paywall", type: "paywall", title: "Upgrade", plans };
+}
+
+function extractPaywallPriceIds(steps: AnyFunnelStep[]): string[] {
+  return steps
+    .filter((s): s is FunnelPaywallStep => s.type === "paywall")
+    .flatMap((s) => s.plans.map((p) => p.providerPriceId))
+    .filter(Boolean);
+}
+
+describe("extractPaywallPriceIds — price ID extraction from steps", () => {
+  it("returns an empty array when no steps are paywall type", () => {
+    const steps: AnyFunnelStep[] = [
+      { id: "mood", type: "option", title: "Mood?", options: [] },
+    ];
+    expect(extractPaywallPriceIds(steps)).toEqual([]);
+  });
+
+  it("returns an empty array when steps list is empty", () => {
+    expect(extractPaywallPriceIds([])).toEqual([]);
+  });
+
+  it("extracts providerPriceIds from a single paywall step", () => {
+    const paywallStep = makePaywallStep([
+      makePlan("yearly", "pri_yearly_123"),
+      makePlan("monthly", "pri_monthly_456"),
+    ]);
+    const steps: AnyFunnelStep[] = [paywallStep];
+
+    expect(extractPaywallPriceIds(steps)).toEqual(["pri_yearly_123", "pri_monthly_456"]);
+  });
+
+  it("filters out empty providerPriceId strings", () => {
+    const paywallStep = makePaywallStep([
+      makePlan("yearly", "pri_yearly_123"),
+      makePlan("free", ""),
+    ]);
+    const steps: AnyFunnelStep[] = [paywallStep];
+
+    expect(extractPaywallPriceIds(steps)).toEqual(["pri_yearly_123"]);
+  });
+
+  it("collects price IDs from multiple paywall steps", () => {
+    const stepA = makePaywallStep([makePlan("yearly", "pri_A")]);
+    const stepB = makePaywallStep([makePlan("monthly", "pri_B")]);
+    const steps: AnyFunnelStep[] = [stepA, stepB];
+
+    expect(extractPaywallPriceIds(steps)).toEqual(["pri_A", "pri_B"]);
+  });
+
+  it("ignores non-paywall steps interspersed with paywall steps", () => {
+    const paywallStep = makePaywallStep([makePlan("yearly", "pri_X")]);
+    const steps: AnyFunnelStep[] = [
+      { id: "intro", type: "option", title: "Intro?", options: [] },
+      paywallStep,
+      { id: "goals", type: "option", title: "Goals?", options: [] },
+    ];
+
+    expect(extractPaywallPriceIds(steps)).toEqual(["pri_X"]);
+  });
+
+  it("returns an empty array when the paywall step has no plans", () => {
+    const paywallStep = makePaywallStep([]);
+    const steps: AnyFunnelStep[] = [paywallStep];
+
+    expect(extractPaywallPriceIds(steps)).toEqual([]);
   });
 });

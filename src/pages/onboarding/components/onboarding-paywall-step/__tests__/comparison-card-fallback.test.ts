@@ -1,16 +1,16 @@
 /**
  * @vitest-environment node
  *
- * Unit tests for ComparisonCard fallback logic and paywall cache extraction.
+ * Unit tests for ComparisonCard fallback logic and paywall AI query data extraction.
  *
  * Strategy: extract the pure expressions that drive ComparisonCard rendering
- * and the paywall's comparisonItems derivation from the AI cache — test both
+ * and the paywall's comparisonItems derivation from AI query data — test both
  * in isolation without mounting a React component.
  *
  * Sections:
  *   1. FALLBACK_COMPARISON_ITEMS constant — shape and content
  *   2. Row selection logic — fallback vs. provided items
- *   3. Paywall cache extraction — comparisonItems from getCachedFeedback result
+ *   3. Paywall AI query — comparisonItems from useOnboardingFeedbackQuery data
  */
 
 import { describe, it, expect } from "vitest";
@@ -31,15 +31,14 @@ function resolveRows(items?: ComparisonItemDto[]): ComparisonItemDto[] {
   return items && items.length > 0 ? items : FALLBACK_COMPARISON_ITEMS;
 }
 
-// ── Pure mirror of the paywall useMemo ────────────────────────────────────────
-// Mirrors:
-//   const cached = getCachedFeedback();
-//   return cached?.data?.comparisonItems;
+// ── Pure mirror of the paywall comparisonItems extraction ─────────────────────
+// Mirrors: const comparisonItems = feedbackData?.comparisonItems;
+// (feedbackData comes from useOnboardingFeedbackQuery)
 
-type CacheEntry = { hash: string; data: AiResponseDto } | null;
+type FeedbackData = AiResponseDto | undefined;
 
-function extractComparisonItems(cacheEntry: CacheEntry): ComparisonItemDto[] | undefined {
-  return cacheEntry?.data?.comparisonItems;
+function extractComparisonItemsFromQuery(feedbackData: FeedbackData): ComparisonItemDto[] | undefined {
+  return feedbackData?.comparisonItems;
 }
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -159,41 +158,37 @@ describe("ComparisonCard — row selection logic", () => {
   });
 });
 
-// ── Paywall cache extraction — comparisonItems from getCachedFeedback ─────────
+// ── Paywall AI query — comparisonItems from useOnboardingFeedbackQuery ─────────
 
-describe("OnboardingPaywallStep — comparisonItems from AI cache", () => {
-  it("returns comparisonItems when cache entry contains them", () => {
-    const entry: CacheEntry = { hash: "abc", data: MOCK_AI_RESPONSE };
-    expect(extractComparisonItems(entry)).toBe(CUSTOM_ITEMS);
+describe("OnboardingPaywallStep — comparisonItems from AI query data", () => {
+  it("returns comparisonItems when feedbackData contains them", () => {
+    expect(extractComparisonItemsFromQuery(MOCK_AI_RESPONSE)).toBe(CUSTOM_ITEMS);
   });
 
-  it("returns undefined when cache entry is null (no cache)", () => {
-    expect(extractComparisonItems(null)).toBeUndefined();
+  it("returns undefined when feedbackData is undefined (query pending)", () => {
+    expect(extractComparisonItemsFromQuery(undefined)).toBeUndefined();
   });
 
-  it("returns undefined when cached data has no comparisonItems field", () => {
+  it("returns undefined when feedbackData has no comparisonItems field", () => {
     const responseWithoutComparison: AiResponseDto = {
       metrics: MOCK_AI_RESPONSE.metrics,
       personalInsight: MOCK_AI_RESPONSE.personalInsight,
     };
-    const entry: CacheEntry = { hash: "xyz", data: responseWithoutComparison };
-    expect(extractComparisonItems(entry)).toBeUndefined();
+    expect(extractComparisonItemsFromQuery(responseWithoutComparison)).toBeUndefined();
   });
 
-  it("returns the exact comparisonItems array from the cached AiResponseDto", () => {
-    const entry: CacheEntry = { hash: "abc", data: MOCK_AI_RESPONSE };
-    const items = extractComparisonItems(entry);
+  it("returns the exact comparisonItems array from the query AiResponseDto", () => {
+    const items = extractComparisonItemsFromQuery(MOCK_AI_RESPONSE);
     expect(items).toHaveLength(3);
     expect(items![0]).toEqual({ label: "Daily energy", now: "Running on empty", goal: "Steady and rested" });
   });
 
-  it("returns undefined comparisonItems when the array is missing (optional field)", () => {
+  it("returns undefined when comparisonItems field is explicitly undefined", () => {
     const minimalResponse: AiResponseDto = {
       metrics: MOCK_AI_RESPONSE.metrics,
       personalInsight: { description: "Minimal." },
       comparisonItems: undefined,
     };
-    const entry: CacheEntry = { hash: "min", data: minimalResponse };
-    expect(extractComparisonItems(entry)).toBeUndefined();
+    expect(extractComparisonItemsFromQuery(minimalResponse)).toBeUndefined();
   });
 });
