@@ -6,7 +6,6 @@ import {
   CheckoutEventNames,
 } from "@paddle/paddle-js";
 
-import { APP_URLS } from "@/configs";
 
 let paddleInstance: Paddle | null = null;
 let initPromise: Promise<Paddle | null> | null = null;
@@ -130,7 +129,6 @@ export const PaddleService = {
         settings: {
           displayMode: "overlay",
           theme: "light",
-          successUrl: `${window.location.origin}${APP_URLS.login}`,
         },
       });
     });

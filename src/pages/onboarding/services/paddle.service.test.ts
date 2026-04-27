@@ -4,8 +4,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CheckoutEventNames, type PaddleEventData } from "@paddle/paddle-js";
 
-import { APP_URLS } from "@/configs";
-
 // Captures the eventCallback registered inside initializePaddle so tests can
 // simulate Paddle events without a real browser widget.
 let capturedEventCallback: ((event: PaddleEventData) => void) | null = null;
@@ -114,17 +112,16 @@ describe("PaddleService.openCheckout", () => {
     expect(result.name).toBe(CheckoutEventNames.CHECKOUT_COMPLETED);
   });
 
-  it("opens checkout with the login page as the success redirect", async () => {
+  it("opens checkout in overlay mode without a successUrl browser redirect", async () => {
     const checkoutPromise = PaddleService.openCheckout(defaultParams);
     await waitForCheckoutOpen();
 
-    expect(paddleMockState.checkoutOpen).toHaveBeenCalledWith(
-      expect.objectContaining({
-        settings: expect.objectContaining({
-          successUrl: `${window.location.origin}${APP_URLS.login}`,
-        }),
-      }),
-    );
+    const checkoutOptions = paddleMockState.checkoutOpen.mock.calls[0][0];
+    expect(checkoutOptions.settings).not.toHaveProperty("successUrl");
+    expect(checkoutOptions.settings).toMatchObject({
+      displayMode: "overlay",
+      theme: "light",
+    });
 
     fireEvent(CheckoutEventNames.CHECKOUT_COMPLETED);
     await checkoutPromise;
