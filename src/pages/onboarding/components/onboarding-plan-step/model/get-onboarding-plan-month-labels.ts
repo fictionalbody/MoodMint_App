@@ -1,18 +1,14 @@
 import dayjs from "dayjs";
 
-const GOAL_OFFSET_MONTHS = 2;
+const GOAL_OFFSET_WEEKS = 4;
 
 export function getGoalMonthLabel(): string {
   return new Intl.DateTimeFormat(undefined, {
     month: "long",
     year: "numeric",
-  }).format(dayjs().add(GOAL_OFFSET_MONTHS, "month").toDate());
+  }).format(dayjs().add(GOAL_OFFSET_WEEKS, "week").toDate());
 }
 
 export function getMonthLabels(): [string, string] {
-  const fmt = new Intl.DateTimeFormat(undefined, { month: "long" });
-  return [
-    fmt.format(dayjs().toDate()).toUpperCase(),
-    fmt.format(dayjs().add(GOAL_OFFSET_MONTHS, "month").toDate()).toUpperCase(),
-  ];
+  return ["TODAY", "FUTURE"];
 }

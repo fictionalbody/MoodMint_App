@@ -46,6 +46,7 @@ export const OnboardingInstructionStep: React.FC = () => {
             right: 7,
             width: "26%",
             height: "4%",
+            cursor: "pointer",
           }}
           onClick={handleCopy}
         ></div>

@@ -7,11 +7,19 @@ export const useOnboardingPlanStepStyles = createUseStyles((theme: any) => ({
     alignItems: "stretch",
     gap: theme.marginLG,
   },
-  disclaimer: {
-    textAlign: "center",
-    display: "block",
-    fontSize: theme.fontSizeSM,
-    opacity: 0.4,
-    lineHeight: 1.5,
+  weekTitle: {
+    marginBottom: "0 !important",
+  },
+  weekOneTitle: {
+    color: `${theme.red7} !important`,
+  },
+  weekTwoTitle: {
+    color: `${theme.red8} !important`,
+  },
+  weekThreeTitle: {
+    color: `${theme.volcano8} !important`,
+  },
+  weekFourTitle: {
+    color: `${theme.green8} !important`,
   },
 }));

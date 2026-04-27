@@ -16,7 +16,7 @@ import {
 import { clearCachedFeedback } from "@/core/entities/ai";
 import { QUERY_KEYS } from "@/core/constants";
 import { PaddleService } from "@/core/entities/products";
-import { LOCAL_STORAGE_KEYS } from "@/configs";
+import { APP_URLS, LOCAL_STORAGE_KEYS } from "@/configs";
 import { generalHooks } from "@/core/shared/general";
 import { Stepper } from "./components";
 import { DEFAULT_ONBOARDING_FLOW } from "./flows/default.flow";
@@ -86,6 +86,7 @@ export const OnboardingPage: React.FC = () => {
     clearCachedFeedback();
     queryClient.removeQueries({ queryKey: [QUERY_KEYS.aiOnboardingFeedback] });
     queryClient.removeQueries({ queryKey: [QUERY_KEYS.paddlePrices] });
+    navigate(APP_URLS.login);
   }, [store, config, navigate, queryClient]);
 
   const {
@@ -135,12 +136,10 @@ export const OnboardingPage: React.FC = () => {
 
   const { isInAppBrowser } = generalHooks.useInAppBrowser();
 
-  const lastContinueIndex = config.steps.length - 1;
-
-  const isLastContinueStep = currentIndex === lastContinueIndex;
+  const shouldCopyAppLink = currentStep.type === "paywall" && isInAppBrowser;
 
   const handleContinueClick = useCallback(async () => {
-    if (isLastContinueStep && isInAppBrowser) {
+    if (shouldCopyAppLink) {
       try {
         await navigator.clipboard.writeText(window.location.origin);
         message.success("Copied to clipboard");
@@ -163,7 +162,7 @@ export const OnboardingPage: React.FC = () => {
     }
 
     onContinue();
-  }, [isLastContinueStep, isInAppBrowser, onContinue]);
+  }, [shouldCopyAppLink, onContinue]);
 
   generalHooks.useScrollToTop(currentIndex);
 
@@ -211,7 +210,7 @@ export const OnboardingPage: React.FC = () => {
 
       {showContinueButton && !currentStep.hideContinueButton && (
         <div className={classes.btnContinueWrap}>
-          {isLastContinueStep && isInAppBrowser && (
+          {shouldCopyAppLink && (
             <Alert
               message="For the best experience, please copy this link and open it in your default browser (like Chrome or Safari)."
               className={classes.alertInAppBrowser}
@@ -225,7 +224,7 @@ export const OnboardingPage: React.FC = () => {
             disabled={continueButtonDisabled}
             block
           >
-            {isLastContinueStep && isInAppBrowser ? "Copy link" : "Continue"}
+            {shouldCopyAppLink ? "Copy link" : "Continue"}
           </Button>
         </div>
       )}

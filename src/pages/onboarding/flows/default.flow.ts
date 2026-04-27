@@ -15,10 +15,16 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "gender",
       type: "option",
       title: "Which gender should we consider when personalizing your plan?",
-      description: "Optional, but it can help us make your summary feel more relevant.",
+      description:
+        "Optional, but it can help us make your summary feel more relevant.",
       options: [
         { type: "default", label: "Male", icon: "MaleIcon", value: "male" },
-        { type: "default", label: "Female", icon: "FemaleIcon", value: "female" },
+        {
+          type: "default",
+          label: "Female",
+          icon: "FemaleIcon",
+          value: "female",
+        },
         {
           type: "default",
           label: "Non-binary or another gender",
@@ -37,7 +43,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "age",
       type: "option",
       title: "What is your age range?",
-      description: "This gives us useful context for your mood and energy patterns.",
+      description:
+        "This gives us useful context for your mood and energy patterns.",
       options: [
         { type: "default", label: "18-24", value: "18-24" },
         { type: "default", label: "25-34", value: "25-34" },
@@ -45,7 +52,11 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
         { type: "default", label: "45-54", value: "45-54" },
         { type: "default", label: "55-64", value: "55-64" },
         { type: "default", label: "65+", value: "65+" },
-        { type: "default", label: "Prefer not to say", value: "prefer_not_to_say" },
+        {
+          type: "default",
+          label: "Prefer not to say",
+          value: "prefer_not_to_say",
+        },
       ],
     },
 
@@ -54,7 +65,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "achieve",
       type: "option",
       title: "What would you most like to feel more of?",
-      description: "Choose all that fit. This becomes the direction of your plan.",
+      description:
+        "Choose all that fit. This becomes the direction of your plan.",
       options: [
         {
           type: "checkable",
@@ -93,7 +105,7 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
     {
       id: "tiredness",
       type: "option",
-      title: "How true does this feel: \"I feel tired even after resting\"?",
+      title: 'How true does this feel: "I feel tired even after resting"?',
       description: "This helps us understand your baseline energy.",
       options: [
         {
@@ -209,7 +221,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "emotions_react",
       type: "option",
       title: "When emotions get intense, what do you usually do?",
-      description: "There is no right answer. This helps us read your coping pattern.",
+      description:
+        "There is no right answer. This helps us read your coping pattern.",
       options: [
         {
           type: "default",
@@ -247,7 +260,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "bad_day",
       type: "option",
       title: "On a hard day, what shows up most?",
-      description: "Choose all that fit. These patterns help personalize your summary.",
+      description:
+        "Choose all that fit. These patterns help personalize your summary.",
       options: [
         {
           type: "checkable",
@@ -285,7 +299,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "mind_pressure",
       type: "option",
       title: "What does your mind feel like under pressure?",
-      description: "Choose all that fit. This shapes your mental clarity score.",
+      description:
+        "Choose all that fit. This shapes your mental clarity score.",
       options: [
         {
           type: "checkable",
@@ -331,7 +346,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "main_stressor",
       type: "option",
       title: "What feels like the biggest source of pressure right now?",
-      description: "This helps your summary point to the real driver, not a generic mood label.",
+      description:
+        "This helps your summary point to the real driver, not a generic mood label.",
       options: [
         {
           type: "default",
@@ -406,7 +422,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "support_style",
       type: "option",
       title: "What kind of support would feel most helpful?",
-      description: "This helps us frame your plan in a way you are more likely to use.",
+      description:
+        "This helps us frame your plan in a way you are more likely to use.",
       options: [
         {
           type: "default",
@@ -441,7 +458,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "checkin_frequency",
       type: "option",
       title: "What check-in rhythm feels doable?",
-      description: "You can change this later. Start with what feels realistic.",
+      description:
+        "You can change this later. Start with what feels realistic.",
       options: [
         {
           type: "default",
@@ -516,7 +534,8 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       type: "personal-summary",
       calculatingTitle: "Building your personal mood profile",
       title: "Your Personal Summary",
-      description: "Based on your answers, here is what your mood and energy patterns suggest.",
+      description:
+        "Based on your answers, here is what your mood and energy patterns suggest.",
     },
 
     // ── Post-quiz screens ─────────────────────────────────────
@@ -524,9 +543,9 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
     {
       id: "plan",
       type: "screen",
-      title: "Your mood has a clearer path ahead",
+      title: "Your mood plan is ready",
       description:
-        "Based on your answers, your first meaningful shift could start by {goalMonth}",
+        "Your next four weeks start with simple check-ins and lead toward clearer mood patterns.",
     },
 
     // ── Email + Paywall ─────────────────────────────────────
@@ -552,9 +571,9 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "paywall",
       type: "paywall",
       hideContinueButton: true,
-      title: "Your moods have a story.",
+      title: "Choose your plan",
       description:
-        "Most people guess how they feel. You're about to actually know.",
+        "Continue now to get your personalized mood plan, daily check-ins, guided journaling, and insights built from your answers.",
       defaultSelectedPlanId: "yearly",
       plans: [
         {
@@ -570,5 +589,6 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
         },
       ],
     },
+    { id: "instruction", type: "screen" },
   ],
 };

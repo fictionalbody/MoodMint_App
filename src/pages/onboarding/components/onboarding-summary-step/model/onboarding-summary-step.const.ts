@@ -9,7 +9,7 @@ export const FALLBACK_METRICS: MetricItemDto[] = [
   },
   {
     id: "resilience",
-    label: "Stress Resilience",
+    label: "Resilience",
     value: 55,
     description:
       "Room to grow here. Even small daily habits compound into real strength.",

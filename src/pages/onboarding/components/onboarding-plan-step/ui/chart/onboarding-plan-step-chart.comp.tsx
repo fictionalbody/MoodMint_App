@@ -66,6 +66,10 @@ export const OnboardingPlanStepChart: React.FC<
         <Text className={classes.monthLabel}>{startMonth}</Text>
         <Text className={classes.monthLabel}>{endMonth}</Text>
       </Flex>
+      <Text className={classes.disclaimer}>
+        Chart is illustrative. Your actual progress unfolds check-in by
+        check-in.
+      </Text>
     </div>
   );
 };

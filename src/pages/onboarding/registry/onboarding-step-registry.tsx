@@ -5,6 +5,7 @@ import {
   OnboardingAiFeedback,
   OnboardingInitStep,
   OnboardingInputStep,
+  OnboardingInstructionStep,
   OnboardingPaywallStep,
   OnboardingPlanStep,
   OnboardingPraiseStep,
@@ -24,6 +25,7 @@ const SCREEN_REGISTRY: Record<string, React.ComponentType<any>> = {
   praise: OnboardingPraiseStep,
   plan: OnboardingPlanStep,
   whatGet: OnboardingWhatGetStep,
+  instruction: OnboardingInstructionStep,
 };
 
 /**

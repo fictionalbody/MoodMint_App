@@ -1,5 +1,5 @@
 import React from "react";
-import { Flex, theme, Typography } from "antd";
+import { Card, Col, Flex, Row, theme, Typography } from "antd";
 import type { FunnelScreenStep } from "@/core/entities/funnel";
 import { useOnboardingPlanStepStyles } from "./onboarding-plan-step.comp.styles";
 import {
@@ -9,7 +9,30 @@ import {
 import { OnboardingPlanStepChart } from "./ui/chart/onboarding-plan-step-chart.comp";
 import { OnboardingStepHeader } from "../onboarding-step-header";
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
+
+const PLAN_WEEKS = [
+  {
+    label: "Week 1",
+    text: "Build awareness",
+    titleClassName: "weekOneTitle",
+  },
+  {
+    label: "Week 2",
+    text: "Notice triggers",
+    titleClassName: "weekTwoTitle",
+  },
+  {
+    label: "Week 3",
+    text: "Find patterns",
+    titleClassName: "weekThreeTitle",
+  },
+  {
+    label: "Week 4",
+    text: "See what helps",
+    titleClassName: "weekFourTitle",
+  },
+] as const;
 
 interface OnboardingPlanStepProps {
   title?: FunnelScreenStep["title"];
@@ -30,7 +53,7 @@ export const OnboardingPlanStep: React.FC<OnboardingPlanStepProps> = ({
     token.red7,
     token.red8,
     token.volcano8,
-    token.orange8,
+    token.green7,
     token.green7,
     token.green8,
   ];
@@ -50,10 +73,21 @@ export const OnboardingPlanStep: React.FC<OnboardingPlanStepProps> = ({
         endMonth={endMonth}
       />
 
-      <Text className={classes.disclaimer}>
-        Chart is illustrative. Your actual progress unfolds check-in by
-        check-in.
-      </Text>
+      <Row gutter={[16, 16]}>
+        {PLAN_WEEKS.map((week) => (
+          <Col span={12} key={week.label}>
+            <Card size="small">
+              <Title
+                level={5}
+                className={`${classes.weekTitle} ${classes[week.titleClassName]}`}
+              >
+                {week.label}
+              </Title>
+              <Text>{week.text}</Text>
+            </Card>
+          </Col>
+        ))}
+      </Row>
     </Flex>
   );
 };

@@ -260,7 +260,7 @@ describe("OnboardingSummaryStep — showResult state transition", () => {
  */
 const FALLBACK_METRICS: MetricItemDto[] = [
   { id: "energy", label: "Emotional Awareness", value: 62, description: "" },
-  { id: "resilience", label: "Stress Resilience", value: 55, description: "" },
+  { id: "resilience", label: "Resilience", value: 55, description: "" },
   { id: "clarity", label: "Mental Energy", value: 58, description: "" },
   { id: "balance", label: "Life Balance", value: 60, description: "" },
 ];
