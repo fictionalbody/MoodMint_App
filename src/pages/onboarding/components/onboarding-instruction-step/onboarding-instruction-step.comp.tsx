@@ -1,7 +1,18 @@
-import { Flex, Typography, message } from "antd";
+import { Flex, message } from "antd";
+import type { FunnelScreenStep } from "@/core/entities/funnel";
+import { OnboardingStepHeader } from "../onboarding-step-header";
 
-const { Title, Text } = Typography;
-export const OnboardingInstructionStep: React.FC = () => {
+interface OnboardingInstructionStepProps {
+  title?: FunnelScreenStep["title"];
+  description?: FunnelScreenStep["description"];
+}
+
+export const OnboardingInstructionStep: React.FC<
+  OnboardingInstructionStepProps
+> = ({
+  title = "Your journey starts in 5 sec",
+  description = "Install MoodPhant like an app for quick access, or simply continue in your browser.",
+} = {}) => {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(location.origin);
@@ -13,23 +24,7 @@ export const OnboardingInstructionStep: React.FC = () => {
   return (
     <div className="">
       <Flex justify="flex-start" align="center" vertical>
-        <Title
-          level={3}
-          style={{ textAlign: "center", marginBottom: 16, fontWeight: "bold" }}
-        >
-          Your journey starts in 5 sec
-        </Title>
-        <Text
-          style={{
-            maxWidth: 300,
-            textAlign: "center",
-            display: "block",
-            marginBottom: 20,
-            fontWeight: "600",
-          }}
-        >
-          Just add to home screen — no download, quick sign-up!
-        </Text>
+        <OnboardingStepHeader title={title} subtitle={description} />
       </Flex>
       <Flex
         justify="center"
