@@ -1,4 +1,5 @@
 import type { FunnelFlowConfig } from "@/core/entities/funnel";
+import { EMAIL_FORMAT_REGEX } from "@/utils/email-format";
 
 export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
   name: "default",
@@ -530,6 +531,20 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       ],
     },
     {
+      id: "email",
+      type: "input",
+      inputType: "email",
+      title: "Enter your email to see your\nPersonal Summary",
+      description:
+        "Use an address you can access: we will create your account with it and send subscription access instructions there.",
+      placeholder: "Enter your email",
+      validation: {
+        required: true,
+        pattern: EMAIL_FORMAT_REGEX.source,
+        message: "Please enter a valid email address",
+      },
+    },
+    {
       id: "personal-summary",
       type: "personal-summary",
       calculatingTitle: "Building your personal mood profile",
@@ -548,20 +563,7 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
         "Your next four weeks start with simple check-ins and lead toward clearer mood patterns.",
     },
 
-    // ── Email + Paywall ─────────────────────────────────────
-    {
-      id: "email",
-      type: "input",
-      inputType: "email",
-      title: "Enter your email to get started",
-      description: "We'll use this to set up your account",
-      placeholder: "your@email.com",
-      validation: {
-        required: true,
-        pattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
-        message: "Please enter a valid email",
-      },
-    },
+    // ── Paywall ───────────────────────────────────────────────
     {
       id: "whatGet",
       type: "screen",
@@ -588,6 +590,13 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
           badge: "Best Value",
         },
       ],
+    },
+    {
+      id: "activation-status",
+      type: "activation-status",
+      title: "Subscription activation",
+      description:
+        "Waiting for payment confirmation. You will receive an email at your address.",
     },
     { id: "instruction", type: "screen" },
   ],

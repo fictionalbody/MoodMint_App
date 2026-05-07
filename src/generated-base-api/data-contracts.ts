@@ -324,3 +324,33 @@ export interface AiResponseDto {
   /** Exactly 3 comparison rows: now vs goal state */
   comparisonItems?: ComparisonItemDto[];
 }
+
+/** @see mood-phant-api OnboardingActivationStatus */
+export type OnboardingActivationStatusDto =
+  | "created"
+  | "paid"
+  | "claimed"
+  | "superseded";
+
+export interface CreateOnboardingActivationDto {
+  email: string;
+  onboardingChoices: Record<string, unknown>;
+}
+
+export interface OnboardingActivationResponseDto {
+  activationId: string;
+  email: string;
+  status: OnboardingActivationStatusDto;
+  /** @format date-time */
+  paidAt?: string;
+  /** @format date-time */
+  claimedAt?: string;
+  /** @format date-time */
+  supersededAt?: string;
+  /** @format date-time */
+  accessEmailSentAt?: string;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+}

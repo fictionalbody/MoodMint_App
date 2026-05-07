@@ -1,7 +1,17 @@
 import clsx from "clsx";
+import { Alert } from "antd";
+import { Link } from "react-router-dom";
 
+import { APP_URLS } from "@/configs";
 import { registerStepRenderer } from "@/core/entities/funnel";
+import type {
+  FunnelActivationStatusStep,
+  FunnelPaywallStep,
+  StepRenderCtx,
+} from "@/core/entities/funnel";
+import { resolveCheckoutEmailFromInputs } from "@/utils/email-format";
 import {
+  OnboardingActivationStatusStep,
   OnboardingAiFeedback,
   OnboardingInitStep,
   OnboardingInputStep,
@@ -14,6 +24,8 @@ import {
   OnboardingWhatGetStep,
   OnbordingOptionsStep,
 } from "../components";
+import { ONBOARDING_EMAIL_STEP_ID } from "../constants/onboarding-funnel.constants";
+import { useOnboardingFunnelStore } from "../onboarding-funnel.store";
 
 /**
  * Screen component registry — maps step.id to a React component.
@@ -28,9 +40,66 @@ const SCREEN_REGISTRY: Record<string, React.ComponentType<any>> = {
   instruction: OnboardingInstructionStep,
 };
 
+function PaywallWithActivation({
+  step,
+  ctx,
+}: {
+  step: FunnelPaywallStep;
+  ctx: StepRenderCtx;
+}) {
+  const activationId = useOnboardingFunnelStore((s) => s.onboardingActivationId);
+  const email = resolveCheckoutEmailFromInputs(
+    ctx.inputData,
+    ONBOARDING_EMAIL_STEP_ID,
+  );
+
+  return (
+    <OnboardingPaywallStep
+      key={step.id}
+      title={ctx.resolvedContent?.title ?? step.title}
+      description={ctx.resolvedContent?.description ?? step.description}
+      plans={step.plans}
+      trialText={step.trialText}
+      selectedPlanId={ctx.inputData[step.id]}
+      email={email}
+      activationId={activationId}
+      formData={ctx.formData}
+      steps={ctx.steps}
+      onSelectPlan={ctx.onSelectPlan}
+      setOnBeforeContinue={ctx.setOnBeforeContinue}
+      onContinue={ctx.onContinue}
+    />
+  );
+}
+
+function ActivationStatusWithStore({
+  step,
+  ctx,
+}: {
+  step: FunnelActivationStatusStep;
+  ctx: StepRenderCtx;
+}) {
+  const lockedEmail = useOnboardingFunnelStore(
+    (s) =>
+      s.inputData[ONBOARDING_EMAIL_STEP_ID] ?? s.onboardingLockedEmail ?? undefined,
+  );
+
+  return (
+    <OnboardingActivationStatusStep
+      key={step.id}
+      step={step}
+      title={ctx.resolvedContent?.title ?? step.title}
+      description={ctx.resolvedContent?.description ?? step.description}
+      lockedEmail={lockedEmail}
+      jumpToStepById={ctx.jumpToStepById}
+      setOnBeforeContinue={ctx.setOnBeforeContinue}
+    />
+  );
+}
+
 /**
- * Initialize all onboarding step renderers.
- * Must be called once before rendering the funnel.
+ * Register all onboarding step renderers in the funnel registry.
+ * Runs on module load and on Vite HMR so dev never keeps a stale renderer closure.
  */
 export function initOnboardingRenderers(): void {
   registerStepRenderer("screen", (step, ctx) => {
@@ -86,43 +155,42 @@ export function initOnboardingRenderers(): void {
 
   registerStepRenderer("input", (step, ctx) => {
     const fieldKey = step.fieldKey ?? step.id;
+    const showConflict =
+      step.id === "email" && ctx.onboardingEmailConflict;
+
     return (
-      <OnboardingInputStep
-        key={step.id}
-        title={ctx.resolvedContent?.title ?? step.title}
-        description={ctx.resolvedContent?.description ?? step.description}
-        placeholder={step.placeholder}
-        inputType={step.inputType}
-        value={ctx.inputData[fieldKey] ?? ""}
-        onChange={ctx.onChangeInput(fieldKey)}
-      />
+      <div key={step.id}>
+        {showConflict ? (
+          <Alert
+            style={{ marginBottom: 16 }}
+            type="warning"
+            showIcon
+            message={
+              <>
+                This email is already registered.{" "}
+                <Link to={APP_URLS.login}>Sign in</Link> or use a different
+                email address.
+              </>
+            }
+          />
+        ) : null}
+        <OnboardingInputStep
+          title={ctx.resolvedContent?.title ?? step.title}
+          description={ctx.resolvedContent?.description ?? step.description}
+          placeholder={step.placeholder}
+          inputType={step.inputType}
+          value={ctx.inputData[fieldKey] ?? ""}
+          onChange={ctx.onChangeInput(fieldKey)}
+          validation={step.validation}
+          setOnBeforeContinue={ctx.setOnBeforeContinue}
+        />
+      </div>
     );
   });
 
-  registerStepRenderer("paywall", (step, ctx) => {
-    const email =
-      ctx.inputData["email"] ??
-      Object.values(ctx.inputData).find((v) =>
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-      );
-
-    return (
-      <OnboardingPaywallStep
-        key={step.id}
-        title={ctx.resolvedContent?.title ?? step.title}
-        description={ctx.resolvedContent?.description ?? step.description}
-        plans={step.plans}
-        trialText={step.trialText}
-        selectedPlanId={ctx.inputData[step.id]}
-        email={email}
-        formData={ctx.formData}
-        steps={ctx.steps}
-        onSelectPlan={ctx.onSelectPlan}
-        setOnBeforeContinue={ctx.setOnBeforeContinue}
-        onContinue={ctx.onContinue}
-      />
-    );
-  });
+  registerStepRenderer("paywall", (step, ctx) => (
+    <PaywallWithActivation step={step} ctx={ctx} />
+  ));
 
   registerStepRenderer("social-proof", (step, ctx) => (
     <OnboardingSocialProofStep
@@ -141,8 +209,22 @@ export function initOnboardingRenderers(): void {
       step={step}
       formData={ctx.formData}
       steps={ctx.steps}
+      flowConfig={ctx.flowConfig}
       className={ctx.animClass}
-      setContinueButtonDisabled={ctx.setContinueButtonDisabled}
+      setContinueButtonLoading={ctx.setContinueButtonLoading}
+      jumpToStepById={ctx.jumpToStepById}
     />
   ));
+
+  registerStepRenderer("activation-status", (step, ctx) => (
+    <ActivationStatusWithStore step={step as FunnelActivationStatusStep} ctx={ctx} />
+  ));
+}
+
+initOnboardingRenderers();
+
+if (import.meta.hot) {
+  import.meta.hot.accept(() => {
+    initOnboardingRenderers();
+  });
 }

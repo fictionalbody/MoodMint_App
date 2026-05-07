@@ -121,6 +121,7 @@ describe("PaddleService.openCheckout", () => {
     expect(checkoutOptions.settings).toMatchObject({
       displayMode: "overlay",
       theme: "light",
+      allowLogout: false,
     });
 
     fireEvent(CheckoutEventNames.CHECKOUT_COMPLETED);

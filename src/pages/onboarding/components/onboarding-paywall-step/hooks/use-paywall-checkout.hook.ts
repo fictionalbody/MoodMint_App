@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import type { PaywallPlan } from "@/core/entities/funnel";
 import { PaddleService } from "@/core/entities/products";
@@ -31,6 +31,7 @@ interface UsePaywallCheckoutParams {
   selectedPlanId?: string;
   plans: PaywallPlan[];
   email?: string;
+  activationId?: string | null;
   setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
 }
 
@@ -38,22 +39,32 @@ export const usePaywallCheckout = ({
   selectedPlanId,
   plans,
   email,
+  activationId,
   setOnBeforeContinue,
 }: UsePaywallCheckoutParams): void => {
+  const plansRef = useRef(plans);
+  plansRef.current = plans;
+
   useEffect(() => {
     setOnBeforeContinue(async () => {
       if (!selectedPlanId) throw new Error("No plan selected");
-      const plan = plans.find((p) => p.id === selectedPlanId);
+      if (!activationId) throw new Error("Missing onboarding activation");
+      const latestPlans = plansRef.current;
+      const plan = latestPlans.find((p) => p.id === selectedPlanId);
       if (!plan) throw new Error(`Plan not found: ${selectedPlanId}`);
       const priceId = plan.providerPriceId;
       if (!priceId)
         throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
       const unlockPageScroll = lockPageScroll();
       try {
+        const customData: Record<string, string> = {
+          activationId,
+        };
+        if (email) customData.email = email;
         await PaddleService.openCheckout({
           priceId,
           email,
-          customData: email ? { email } : undefined,
+          customData,
           discountId: import.meta.env.VITE_PADDLE_DISCOUNT_ID,
         });
       } finally {
@@ -61,5 +72,5 @@ export const usePaywallCheckout = ({
       }
     });
     return () => setOnBeforeContinue(null);
-  }, [selectedPlanId, plans, email, setOnBeforeContinue]);
+  }, [selectedPlanId, email, activationId, setOnBeforeContinue]);
 };

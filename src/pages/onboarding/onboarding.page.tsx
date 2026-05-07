@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-  createFunnelStore,
   extractFlowImages,
   parseUtmParams,
   preloadImages,
@@ -16,18 +15,14 @@ import {
 import { clearCachedFeedback } from "@/core/entities/ai";
 import { QUERY_KEYS } from "@/core/constants";
 import { PaddleService } from "@/core/entities/products";
-import { APP_URLS, LOCAL_STORAGE_KEYS } from "@/configs";
+import { APP_URLS } from "@/configs";
 import { generalHooks } from "@/core/shared/general";
 import { Stepper } from "./components";
 import { DEFAULT_ONBOARDING_FLOW } from "./flows/default.flow";
-import { initOnboardingRenderers } from "./registry/onboarding-step-registry";
+import "./registry/onboarding-step-registry";
+import { useOnboardingFunnelStore } from "./onboarding-funnel.store";
 import { useStyles } from "./onboarding.page.styles";
 import clsx from "clsx";
-
-// ── One-time setup ──────────────────────────────────────────
-const useOnboardingStore = createFunnelStore(
-  LOCAL_STORAGE_KEYS.zustandOnboarding,
-);
 
 /** Static images not defined in flow config (hardcoded in screen components). */
 const STATIC_IMAGES = [
@@ -40,16 +35,9 @@ const STATIC_IMAGES = [
 
 export const OnboardingPage: React.FC = () => {
   const classes = useStyles();
-  const store = useOnboardingStore();
+  const store = useOnboardingFunnelStore();
   const navigate = useNavigate();
   const { config } = useFlowConfig(DEFAULT_ONBOARDING_FLOW);
-
-  // Register renderers once
-  const renderersInitialized = useRef(false);
-  if (!renderersInitialized.current) {
-    initOnboardingRenderers();
-    renderersInitialized.current = true;
-  }
 
   // Reset if previously completed
   useEffect(() => {
@@ -86,7 +74,7 @@ export const OnboardingPage: React.FC = () => {
     clearCachedFeedback();
     queryClient.removeQueries({ queryKey: [QUERY_KEYS.aiOnboardingFeedback] });
     queryClient.removeQueries({ queryKey: [QUERY_KEYS.paddlePrices] });
-    navigate(APP_URLS.login);
+    navigate(APP_URLS.today);
   }, [store, config, navigate, queryClient]);
 
   const {
@@ -132,7 +120,7 @@ export const OnboardingPage: React.FC = () => {
   );
 
   const [continuePending, setContinuePending] = useState(false);
-  const [continueButtonDisabled, setContinueButtonDisabled] = useState(false);
+  const [continueButtonLoading, setContinueButtonLoading] = useState(false);
 
   const { isInAppBrowser } = generalHooks.useInAppBrowser();
 
@@ -161,8 +149,16 @@ export const OnboardingPage: React.FC = () => {
       setContinuePending(false);
     }
 
-    onContinue();
+    await Promise.resolve(onContinue());
   }, [shouldCopyAppLink, onContinue]);
+
+  const jumpToStepById = useCallback(
+    (stepId: string) => {
+      const idx = config.steps.findIndex((s) => s.id === stepId);
+      if (idx >= 0) store.setCurrentIndex(idx);
+    },
+    [config.steps, store],
+  );
 
   generalHooks.useScrollToTop(currentIndex);
 
@@ -180,15 +176,18 @@ export const OnboardingPage: React.FC = () => {
   const renderedStep = renderFunnelStep(currentStep, {
     formData,
     inputData,
+    flowConfig: config,
     steps: config.steps,
     stepDirection,
     animClass,
     resolvedContent,
+    onboardingEmailConflict: store.onboardingEmailConflict,
+    jumpToStepById,
     onChangeOption,
     onChangeInput,
     onSelectPlan,
     setOnBeforeContinue,
-    setContinueButtonDisabled,
+    setContinueButtonLoading,
     onContinue: handleContinueClick,
     onComplete: handleComplete,
   });
@@ -220,8 +219,7 @@ export const OnboardingPage: React.FC = () => {
             type="primary"
             size="large"
             onClick={handleContinueClick}
-            loading={continuePending}
-            disabled={continueButtonDisabled}
+            loading={continuePending || continueButtonLoading}
             block
           >
             {shouldCopyAppLink ? "Copy link" : "Continue"}

@@ -17,6 +17,7 @@ export type {
   FunnelPersonalSummaryStep,
   FunnelScreenStep,
   FunnelSocialProofStep,
+  FunnelActivationStatusStep,
   FunnelSubmission,
   PaywallPlan,
   SocialProofReview,
@@ -28,6 +29,10 @@ export { isOptionStep, isFeedbackWithImg } from "./types/funnel.guards";
 
 // ── Store ────────────────────────────────────────────────────
 export { createFunnelStore } from "./stores/funnel.store";
+export type {
+  CreateFunnelStoreOptions,
+  FunnelStoreState,
+} from "./stores/funnel.store";
 
 // ── Hooks ────────────────────────────────────────────────────
 export { useFunnelNavigation } from "./hooks/use-funnel-navigation.hook";

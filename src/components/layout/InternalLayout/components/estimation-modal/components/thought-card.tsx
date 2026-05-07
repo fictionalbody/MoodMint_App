@@ -16,7 +16,7 @@ export const ThoughtCard: React.FC<ThoughtCardProps> = ({
   <Card className={className} title="What’s on your mind?">
     <Input
       size="large"
-      placeholder="plase input"
+      placeholder="please input"
       value={value}
       onChange={onChange}
       disabled={disabled}

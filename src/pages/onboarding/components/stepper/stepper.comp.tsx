@@ -40,7 +40,7 @@ export const Stepper: React.FC<StepperProps> = ({
           </Title>
         </Flex>
 
-        {/* placeholder для вирівнювання по центру */}
+        {/* Spacer for visual centering (matches back button width) */}
         <span style={{ width: 40 }} />
       </Flex>
 

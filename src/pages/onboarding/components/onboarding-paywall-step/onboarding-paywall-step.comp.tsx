@@ -1,4 +1,4 @@
-import { Flex, Spin } from "antd";
+import { Flex, message, Spin } from "antd";
 import { useMemo, useState } from "react";
 
 import type {
@@ -26,6 +26,7 @@ interface PaywallStepProps {
   trialText?: string;
   selectedPlanId?: string;
   email?: string;
+  activationId?: string | null;
   formData: FunnelFormData;
   steps: AnyFunnelStep[];
   onSelectPlan: (planId: string) => void;
@@ -39,6 +40,7 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   plans,
   selectedPlanId,
   email,
+  activationId,
   formData,
   steps,
   onSelectPlan,
@@ -63,7 +65,13 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
 
   const [pending, setPending] = useState(false);
 
-  usePaywallCheckout({ selectedPlanId, plans, email, setOnBeforeContinue });
+  usePaywallCheckout({
+    selectedPlanId,
+    plans,
+    email,
+    activationId,
+    setOnBeforeContinue,
+  });
 
   const comparisonItems = feedbackData?.comparisonItems;
   const comparisonScore = useMemo(
@@ -72,6 +80,10 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
   );
 
   const handleClick = async () => {
+    if (!activationId) {
+      message.warning("Please wait — preparing checkout…");
+      return;
+    }
     setPending(true);
     try {
       await onContinue();

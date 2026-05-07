@@ -62,7 +62,9 @@ function byTag(tag: string) {
 // ── Component tree ────────────────────────────────────────────────────────────
 
 // Render the component once; React.createElement just builds a plain JS object tree.
-const rendered = (OnboardingWhatGetStep as () => React.ReactElement)();
+const rendered = (
+  OnboardingWhatGetStep as unknown as (p: { title?: string }) => React.ReactElement
+)({ title: "WHAT YOU GET" });
 
 // ── Title ─────────────────────────────────────────────────────────────────────
 
@@ -71,17 +73,14 @@ describe("OnboardingWhatGetStep — title", () => {
     expect(React.isValidElement(rendered)).toBe(true);
   });
 
-  it("renders the 'WHAT YOU GET' text somewhere in the tree", () => {
-    function hasText(node: React.ReactNode, text: string): boolean {
-      if (typeof node === "string") return node === text;
-      if (!React.isValidElement(node)) return false;
-      const children = (node.props as Record<string, unknown>).children as React.ReactNode | undefined;
-      if (children == null) return false;
-      const arr = Array.isArray(children) ? children : [children];
-      return arr.some((c) => hasText(c, text));
-    }
-
-    expect(hasText(rendered, "WHAT YOU GET")).toBe(true);
+  it("passes the title into the header when provided", () => {
+    const kids = (rendered.props as { children?: React.ReactNode }).children;
+    const arr = Array.isArray(kids) ? kids : [kids];
+    const headerEl = arr[0];
+    expect(React.isValidElement(headerEl)).toBe(true);
+    expect(
+      (headerEl as React.ReactElement<{ title?: string }>).props.title,
+    ).toBe("WHAT YOU GET");
   });
 });
 

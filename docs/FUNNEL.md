@@ -101,6 +101,16 @@ export const MyFunnelPage = () => {
 };
 ```
 
+For paid onboarding flows that persist an activation id, pass **`CreateFunnelStoreOptions`** so editing the email step clears stale checkout state:
+
+```ts
+createFunnelStore("my-funnel-storage-key", {
+  activationLockedEmailStepId: "email", // must match your flow config step id
+});
+```
+
+Funnels without activation locking should omit the second argument.
+
 ## Content Personalization
 
 Add `contentRules` to any step to show different content based on previous answers:

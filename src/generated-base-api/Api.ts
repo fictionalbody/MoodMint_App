@@ -17,6 +17,7 @@ import {
   CreateEmotionDto,
   CreateFeelingsDto,
   CreateMoodDto,
+  CreateOnboardingActivationDto,
   CreateOtpDto,
   CreateThoughtDto,
   DictionaryDto,
@@ -30,6 +31,7 @@ import {
   ManageSubscriptionResponseDto,
   MoodDto,
   MoodFindAllDto,
+  OnboardingActivationResponseDto,
   PushSubscriptionDto,
   RefreshResponseDto,
   RegisterUserDto,
@@ -778,6 +780,51 @@ export class Api<
       path: `/api/v1.0/ai/onboarding-feedback`,
       method: "POST",
       body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+
+  /**
+   * @tags Onboarding Activations
+   * @request POST:/api/v1.0/onboarding-activations
+   */
+  createOnboardingActivation = (
+    data: CreateOnboardingActivationDto,
+    params: RequestParams = {},
+  ) =>
+    this.request<OnboardingActivationResponseDto, { code?: string }>({
+      path: `/api/v1.0/onboarding-activations`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+
+  /**
+   * @tags Onboarding Activations
+   * @request GET:/api/v1.0/onboarding-activations/{id}
+   */
+  getOnboardingActivationStatus = (id: string, params: RequestParams = {}) =>
+    this.request<OnboardingActivationResponseDto, any>({
+      path: `/api/v1.0/onboarding-activations/${id}`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+
+  /**
+   * @tags Onboarding Activations
+   * @request POST:/api/v1.0/onboarding-activations/{id}/auth-session
+   */
+  createOnboardingActivationAuthSession = (
+    id: string,
+    params: RequestParams = {},
+  ) =>
+    this.request<AuthResponseDto, any>({
+      path: `/api/v1.0/onboarding-activations/${id}/auth-session`,
+      method: "POST",
       type: ContentType.Json,
       format: "json",
       ...params,

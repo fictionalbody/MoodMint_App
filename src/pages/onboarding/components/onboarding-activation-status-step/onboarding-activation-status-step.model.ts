@@ -1,0 +1,78 @@
+import { isAxiosError } from "axios";
+
+import type { OnboardingActivationResponseDto } from "@/generated-base-api/data-contracts";
+
+import { ACTIVATION_STATUS_STEP_COPY } from "./onboarding-activation-status-step.copy";
+import type { ActivationStatusStepView } from "./onboarding-activation-status-step.types";
+
+export function resolveActivationRefetchIntervalMs(
+  pollExpired: boolean,
+  isError: boolean,
+  data: OnboardingActivationResponseDto | undefined,
+  pollMs: number,
+): number | false {
+  if (pollExpired || isError) return false;
+  const status = data?.status;
+  if (status === "paid" || status === "claimed" || status === "superseded") {
+    return false;
+  }
+  return pollMs;
+}
+
+export function shouldShowActivationPollTimeoutUi(options: {
+  isError: boolean;
+  pollExpired: boolean;
+  isFetching: boolean;
+  data: OnboardingActivationResponseDto | undefined;
+}): boolean {
+  const { isError, pollExpired, isFetching, data } = options;
+  const stillAwaitingWebhook =
+    data === undefined || data.status === "created";
+  return (
+    isError || (pollExpired && stillAwaitingWebhook && !isFetching)
+  );
+}
+
+export interface ResolveActivationStatusStepViewInput {
+  activationId: string | null;
+  authError: string | null;
+  data: OnboardingActivationResponseDto | undefined;
+  showPollTimeout: boolean;
+  lockedEmail?: string;
+}
+
+export function resolveActivationStatusStepView(
+  input: ResolveActivationStatusStepViewInput,
+): ActivationStatusStepView {
+  const emailLine = input.lockedEmail ?? input.data?.email ?? "";
+
+  if (!input.activationId) {
+    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.defaultMessage };
+  }
+  if (input.authError) {
+    return { kind: "error", message: input.authError };
+  }
+  if (input.data?.status === "claimed") {
+    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.claimedMessage };
+  }
+  if (input.data?.status === "superseded") {
+    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.supersededMessage };
+  }
+  if (input.showPollTimeout) {
+    return { kind: "timeout" };
+  }
+  if (input.data?.status === "paid") {
+    return { kind: "paid", emailLine };
+  }
+  return { kind: "awaiting_payment", emailLine };
+}
+
+export function formatOnboardingActivationAuthSessionError(
+  error: unknown,
+): string {
+  if (isAxiosError(error) && error.response?.data) {
+    const m = (error.response.data as { message?: string }).message;
+    if (typeof m === "string") return m;
+  }
+  return ACTIVATION_STATUS_STEP_COPY.error.defaultMessage;
+}

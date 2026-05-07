@@ -7,6 +7,10 @@ export const useStyles = createUseStyles((theme) => ({
   titleWithoutSubtitle: {
     marginBottom: "0 !important",
   },
+  /** Honors `\n` in titles from flow config (e.g. email step). */
+  titleMultiline: {
+    whiteSpace: "pre-line",
+  },
   left: {
     textAlign: "left",
   },

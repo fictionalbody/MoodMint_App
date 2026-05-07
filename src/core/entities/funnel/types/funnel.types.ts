@@ -174,6 +174,13 @@ export interface FunnelPersonalSummaryStep extends FunnelBaseStep {
   description?: string;
 }
 
+/** Post-checkout activation status — polling until paid / failure. */
+export interface FunnelActivationStatusStep extends FunnelBaseStep {
+  type: "activation-status";
+  title?: string;
+  description?: string;
+}
+
 // ── Union ────────────────────────────────────────────────────
 
 export type AnyFunnelStep =
@@ -183,7 +190,8 @@ export type AnyFunnelStep =
   | FunnelInputStep
   | FunnelPaywallStep
   | FunnelSocialProofStep
-  | FunnelPersonalSummaryStep;
+  | FunnelPersonalSummaryStep
+  | FunnelActivationStatusStep;
 
 // ── Flow Config ──────────────────────────────────────────────
 

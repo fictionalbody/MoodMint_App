@@ -52,7 +52,7 @@ export interface PriceInfo {
   trialDays: number | null;
 }
 
-interface OpenCheckoutParams {
+export interface OpenCheckoutParams {
   priceId: string;
   email?: string;
   customData?: Record<string, string>;
@@ -129,6 +129,7 @@ export const PaddleService = {
         settings: {
           displayMode: "overlay",
           theme: "light",
+          allowLogout: false,
         },
       });
     });

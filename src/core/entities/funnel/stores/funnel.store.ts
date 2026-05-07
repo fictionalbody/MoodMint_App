@@ -9,7 +9,7 @@ import type {
   UtmParams,
 } from "../types/funnel.types";
 
-interface FunnelState {
+export interface FunnelStoreState {
   // ── Navigation ──
   currentIndex: number;
   flowName: string;
@@ -23,6 +23,12 @@ interface FunnelState {
   utm: UtmParams;
   funnelStartedAt: string | null;
 
+  /** Paid onboarding activation (persisted for checkout + polling recovery). */
+  onboardingActivationId: string | null;
+  onboardingLockedEmail: string | null;
+  /** Session-only: 409 on create — show conflict UI on email step. */
+  onboardingEmailConflict: boolean;
+
   // ── Actions ──
   setCurrentIndex: (i: number) => void;
   updateFormData: (stepId: string, values: Record<string, boolean>) => void;
@@ -30,13 +36,12 @@ interface FunnelState {
   setUtm: (utm: UtmParams) => void;
   setFunnelStartedAt: (ts: string) => void;
   setFlowName: (name: string) => void;
+  setOnboardingActivation: (id: string, email: string) => void;
+  clearOnboardingActivation: () => void;
+  setOnboardingEmailConflict: (value: boolean) => void;
   complete: () => void;
   reset: () => void;
 
-  /**
-   * Build the submission object from current state + flow config.
-   * Config is needed to identify which inputData keys correspond to email, name, etc.
-   */
   getSubmissionObject: (config: FunnelFlowConfig) => FunnelSubmission;
 }
 
@@ -59,9 +64,24 @@ function flattenFormData(
  * Creates a funnel store instance with persistence.
  *
  * @param storageKey - localStorage key for persistence
+ * @param options - Optional behaviour for paid-onboarding flows
  */
-export function createFunnelStore(storageKey: string) {
-  return create<FunnelState>()(
+export interface CreateFunnelStoreOptions {
+  /**
+   * When set, editing this input step clears persisted paid activation if the
+   * normalized value diverges from `onboardingLockedEmail`. Omit for funnels
+   * that do not use activation locking.
+   */
+  activationLockedEmailStepId?: string;
+}
+
+export function createFunnelStore(
+  storageKey: string,
+  options?: CreateFunnelStoreOptions,
+) {
+  const activationLockedEmailStepId = options?.activationLockedEmailStepId;
+
+  return create<FunnelStoreState>()(
     persist(
       (set, get) => ({
         currentIndex: 0,
@@ -71,6 +91,9 @@ export function createFunnelStore(storageKey: string) {
         isCompleted: false,
         utm: {},
         funnelStartedAt: null,
+        onboardingActivationId: null,
+        onboardingLockedEmail: null,
+        onboardingEmailConflict: false,
 
         setCurrentIndex: (currentIndex) => set({ currentIndex }),
 
@@ -80,13 +103,54 @@ export function createFunnelStore(storageKey: string) {
           })),
 
         updateInputData: (stepId, value) =>
-          set((state) => ({
-            inputData: { ...state.inputData, [stepId]: value },
-          })),
+          set((state) => {
+            const nextInput = { ...state.inputData, [stepId]: value };
+            let onboardingActivationId = state.onboardingActivationId;
+            let onboardingLockedEmail = state.onboardingLockedEmail;
+            let onboardingEmailConflict = state.onboardingEmailConflict;
+
+            if (
+              activationLockedEmailStepId !== undefined &&
+              stepId === activationLockedEmailStepId
+            ) {
+              const nextNorm = value.trim().toLowerCase();
+              if (
+                onboardingActivationId &&
+                onboardingLockedEmail &&
+                nextNorm !== onboardingLockedEmail
+              ) {
+                onboardingActivationId = null;
+                onboardingLockedEmail = null;
+              }
+              onboardingEmailConflict = false;
+            }
+
+            return {
+              inputData: nextInput,
+              onboardingActivationId,
+              onboardingLockedEmail,
+              onboardingEmailConflict,
+            };
+          }),
 
         setUtm: (utm) => set({ utm }),
         setFunnelStartedAt: (funnelStartedAt) => set({ funnelStartedAt }),
         setFlowName: (flowName) => set({ flowName }),
+
+        setOnboardingActivation: (id, email) =>
+          set({
+            onboardingActivationId: id,
+            onboardingLockedEmail: email.trim().toLowerCase(),
+          }),
+
+        clearOnboardingActivation: () =>
+          set({
+            onboardingActivationId: null,
+            onboardingLockedEmail: null,
+          }),
+
+        setOnboardingEmailConflict: (onboardingEmailConflict) =>
+          set({ onboardingEmailConflict }),
 
         complete: () => set({ isCompleted: true }),
 
@@ -97,6 +161,9 @@ export function createFunnelStore(storageKey: string) {
             inputData: {},
             isCompleted: false,
             funnelStartedAt: null,
+            onboardingActivationId: null,
+            onboardingLockedEmail: null,
+            onboardingEmailConflict: false,
           }),
 
         getSubmissionObject: (_config) => {
@@ -120,6 +187,8 @@ export function createFunnelStore(storageKey: string) {
           isCompleted: state.isCompleted,
           utm: state.utm,
           funnelStartedAt: state.funnelStartedAt,
+          onboardingActivationId: state.onboardingActivationId,
+          onboardingLockedEmail: state.onboardingLockedEmail,
         }),
       }
     )

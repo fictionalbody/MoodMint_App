@@ -26,4 +26,9 @@ export const QUERY_KEYS = {
   userEntries: "userEntries",
   aiOnboardingFeedback: "aiOnboardingFeedback",
   paddlePrices: "paddlePrices",
-};
+  onboardingActivation: "onboardingActivation",
+} as const;
+
+/** Hierarchical key for onboarding activation polling — include id (TanStack Query key factories). */
+export const onboardingActivationStatusQueryKey = (activationId: string) =>
+  [QUERY_KEYS.onboardingActivation, activationId] as const;

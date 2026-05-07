@@ -2,6 +2,7 @@ import type {
   AnyFunnelStep,
   ContentOverride,
   FunnelFeedbackStep,
+  FunnelFlowConfig,
   FunnelFormData,
   FunnelInputData,
   FunnelInputStep,
@@ -10,6 +11,7 @@ import type {
   FunnelPersonalSummaryStep,
   FunnelScreenStep,
   FunnelSocialProofStep,
+  FunnelActivationStatusStep,
 } from "../types/funnel.types";
 
 // ── Render Context ───────────────────────────────────────────
@@ -18,19 +20,25 @@ import type {
 export interface StepRenderCtx {
   formData: FunnelFormData;
   inputData: FunnelInputData;
+  flowConfig: FunnelFlowConfig;
   /** All steps in the current flow — used for human-readable answer mapping. */
   steps: AnyFunnelStep[];
   stepDirection: "forward" | "backward";
   animClass: string;
   /** Pre-resolved content from contentRules (if any matched). */
   resolvedContent: ContentOverride | null;
+  /** Navigate funnel to first step with this id (e.g. conflict recovery). */
+  jumpToStepById: (stepId: string) => void;
+  /** True after POST activation returned 409 — show email-step conflict UI. */
+  onboardingEmailConflict: boolean;
   onChangeOption: (
     stepId: string,
   ) => (value: string, type: "default" | "checkable") => void;
   onChangeInput: (stepId: string) => (value: string) => void;
   onSelectPlan: (planId: string) => void;
   setOnBeforeContinue: (fn: (() => Promise<void>) | null) => void;
-  setContinueButtonDisabled: (disabled: boolean) => void;
+  /** Prefer loading over disabling Continue (conversion / UX policy). */
+  setContinueButtonLoading: (loading: boolean) => void;
   onContinue: () => Promise<void>;
   onComplete: () => void;
 }
@@ -49,6 +57,7 @@ export interface StepTypeMap {
   paywall: FunnelPaywallStep;
   "social-proof": FunnelSocialProofStep;
   "personal-summary": FunnelPersonalSummaryStep;
+  "activation-status": FunnelActivationStatusStep;
 }
 
 // ── Registry ─────────────────────────────────────────────────

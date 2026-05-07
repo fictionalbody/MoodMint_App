@@ -49,10 +49,12 @@ async function buildCheckoutInterceptor(
   selectedPlanId: string | undefined,
   plans: PaywallPlan[],
   email: string | undefined,
+  activationId: string | undefined,
   openCheckout: (params: OpenCheckoutParams) => Promise<void>,
   discountId?: string,
 ): Promise<void> {
   if (!selectedPlanId) throw new Error("No plan selected");
+  if (!activationId) throw new Error("Missing onboarding activation");
 
   const plan = plans.find((p) => p.id === selectedPlanId);
   if (!plan) throw new Error(`Plan not found: ${selectedPlanId}`);
@@ -60,10 +62,13 @@ async function buildCheckoutInterceptor(
   const priceId = plan.providerPriceId;
   if (!priceId) throw new Error(`Missing providerPriceId for plan: ${plan.id}`);
 
+  const customData: Record<string, string> = { activationId };
+  if (email) customData.email = email;
+
   await openCheckout({
     priceId,
     email,
-    customData: email ? { email } : undefined,
+    customData,
     discountId,
   });
 }
@@ -91,19 +96,21 @@ const PLAN_NO_PRICE_ID: PaywallPlan = {
 
 const ALL_PLANS: PaywallPlan[] = [YEARLY_PLAN, MONTHLY_PLAN];
 
+const ACTIVATION_ID = "aaaaaaaa-bbbb-4ccc-dddd-eeeeeeeeeeee";
+
 // ── Validation: missing selectedPlanId ────────────────────────────────────────
 
 describe("paywall interceptor — no plan selected", () => {
   it("throws 'No plan selected' when selectedPlanId is undefined", async () => {
     const openCheckout = vi.fn();
     await expect(
-      buildCheckoutInterceptor(undefined, ALL_PLANS, "user@example.com", openCheckout),
+      buildCheckoutInterceptor(undefined, ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout),
     ).rejects.toThrow("No plan selected");
   });
 
   it("does NOT call openCheckout when selectedPlanId is undefined", async () => {
     const openCheckout = vi.fn();
-    await buildCheckoutInterceptor(undefined, ALL_PLANS, "user@example.com", openCheckout).catch(
+    await buildCheckoutInterceptor(undefined, ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout).catch(
       () => {},
     );
     expect(openCheckout).not.toHaveBeenCalled();
@@ -112,8 +119,24 @@ describe("paywall interceptor — no plan selected", () => {
   it("throws 'No plan selected' when selectedPlanId is empty string", async () => {
     const openCheckout = vi.fn();
     await expect(
-      buildCheckoutInterceptor("", ALL_PLANS, "user@example.com", openCheckout),
+      buildCheckoutInterceptor("", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout),
     ).rejects.toThrow("No plan selected");
+  });
+});
+
+describe("paywall interceptor — missing activation", () => {
+  it("throws 'Missing onboarding activation' when activationId is undefined", async () => {
+    const openCheckout = vi.fn();
+    await expect(
+      buildCheckoutInterceptor(
+        "yearly",
+        ALL_PLANS,
+        "user@example.com",
+        undefined,
+        openCheckout,
+      ),
+    ).rejects.toThrow("Missing onboarding activation");
+    expect(openCheckout).not.toHaveBeenCalled();
   });
 });
 
@@ -123,13 +146,13 @@ describe("paywall interceptor — plan not found in list", () => {
   it("throws 'Plan not found: <id>' when selectedPlanId does not match any plan", async () => {
     const openCheckout = vi.fn();
     await expect(
-      buildCheckoutInterceptor("unknown_plan", ALL_PLANS, "user@example.com", openCheckout),
+      buildCheckoutInterceptor("unknown_plan", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout),
     ).rejects.toThrow("Plan not found: unknown_plan");
   });
 
   it("does NOT call openCheckout when plan is not found", async () => {
     const openCheckout = vi.fn();
-    await buildCheckoutInterceptor("ghost", ALL_PLANS, "user@example.com", openCheckout).catch(
+    await buildCheckoutInterceptor("ghost", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout).catch(
       () => {},
     );
     expect(openCheckout).not.toHaveBeenCalled();
@@ -146,6 +169,7 @@ describe("paywall interceptor — missing providerPriceId", () => {
         PLAN_NO_PRICE_ID.id,
         [PLAN_NO_PRICE_ID],
         "user@example.com",
+        ACTIVATION_ID,
         openCheckout,
       ),
     ).rejects.toThrow("Missing providerPriceId for plan: trial");
@@ -157,6 +181,7 @@ describe("paywall interceptor — missing providerPriceId", () => {
       PLAN_NO_PRICE_ID.id,
       [PLAN_NO_PRICE_ID],
       "user@example.com",
+      ACTIVATION_ID,
       openCheckout,
     ).catch(() => {});
     expect(openCheckout).not.toHaveBeenCalled();
@@ -169,13 +194,13 @@ describe("paywall interceptor — optional email", () => {
   it("opens checkout when email is undefined", async () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-    await buildCheckoutInterceptor("yearly", ALL_PLANS, undefined, openCheckout);
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, undefined, ACTIVATION_ID, openCheckout);
 
     expect(openCheckout).toHaveBeenCalledWith(
       expect.objectContaining({
         priceId: "pri_yearly_123",
         email: undefined,
-        customData: undefined,
+        customData: { activationId: ACTIVATION_ID },
       }),
     );
   });
@@ -183,13 +208,13 @@ describe("paywall interceptor — optional email", () => {
   it("opens checkout when email is an empty string", async () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-    await buildCheckoutInterceptor("yearly", ALL_PLANS, "", openCheckout);
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, "", ACTIVATION_ID, openCheckout);
 
     expect(openCheckout).toHaveBeenCalledWith(
       expect.objectContaining({
         priceId: "pri_yearly_123",
         email: "",
-        customData: undefined,
+        customData: { activationId: ACTIVATION_ID },
       }),
     );
   });
@@ -201,7 +226,7 @@ describe("paywall interceptor — successful checkout call", () => {
   it("calls openCheckout with the correct priceId and email", async () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-    await buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", openCheckout);
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout);
 
     expect(openCheckout).toHaveBeenCalledOnce();
     expect(openCheckout).toHaveBeenCalledWith(
@@ -215,11 +240,14 @@ describe("paywall interceptor — successful checkout call", () => {
   it("passes email as customData.email to openCheckout", async () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-    await buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", openCheckout);
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout);
 
     expect(openCheckout).toHaveBeenCalledWith(
       expect.objectContaining({
-        customData: { email: "user@example.com" },
+        customData: {
+          activationId: ACTIVATION_ID,
+          email: "user@example.com",
+        },
       }),
     );
   });
@@ -231,6 +259,7 @@ describe("paywall interceptor — successful checkout call", () => {
       "yearly",
       ALL_PLANS,
       "user@example.com",
+      ACTIVATION_ID,
       openCheckout,
       "dsc_promo_abc",
     );
@@ -245,7 +274,7 @@ describe("paywall interceptor — successful checkout call", () => {
   it("passes undefined discountId when not provided", async () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-    await buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", openCheckout);
+    await buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout);
 
     expect(openCheckout).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -257,7 +286,7 @@ describe("paywall interceptor — successful checkout call", () => {
   it("works with the monthly plan selecting its providerPriceId", async () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
-    await buildCheckoutInterceptor("monthly", ALL_PLANS, "buyer@test.org", openCheckout);
+    await buildCheckoutInterceptor("monthly", ALL_PLANS, "buyer@test.org", ACTIVATION_ID, openCheckout);
 
     expect(openCheckout).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -271,7 +300,7 @@ describe("paywall interceptor — successful checkout call", () => {
     const openCheckout = vi.fn().mockResolvedValue(undefined);
 
     await expect(
-      buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", openCheckout),
+      buildCheckoutInterceptor("yearly", ALL_PLANS, "user@example.com", ACTIVATION_ID, openCheckout),
     ).resolves.toBeUndefined();
   });
 });

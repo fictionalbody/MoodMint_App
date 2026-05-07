@@ -1,3 +1,4 @@
+export * from "./onboarding-activation-status-step/onboarding-activation-status-step.comp";
 export * from "./onboarding-options-step";
 export * from "./stepper";
 export * from "./onboarding-init-step";

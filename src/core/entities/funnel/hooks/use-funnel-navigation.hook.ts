@@ -1,32 +1,28 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import type {
-  FunnelFlowConfig,
-  FunnelFormData,
-  FunnelInputData,
-  FunnelOptionType,
-  UtmParams,
-} from "../types/funnel.types";
+import type { FunnelFlowConfig, FunnelOptionType } from "../types/funnel.types";
+import type { FunnelStoreState } from "../stores/funnel.store";
 import { isOptionStep } from "../types/funnel.guards";
 import { FunnelAnalytics } from "../services/analytics.service";
 import { useFunnelAnalytics } from "./use-funnel-analytics.hook";
 
 interface UseFunnelNavigationParams {
   config: FunnelFlowConfig;
-  store: {
-    currentIndex: number;
-    formData: FunnelFormData;
-    inputData: FunnelInputData;
-    isCompleted: boolean;
-    utm: UtmParams;
-    funnelStartedAt: string | null;
-    flowName: string;
-    setCurrentIndex: (i: number) => void;
-    updateFormData: (stepId: string, values: Record<string, boolean>) => void;
-    updateInputData: (stepId: string, value: string) => void;
-    complete: () => void;
-    reset: () => void;
-  };
+  store: Pick<
+    FunnelStoreState,
+    | "currentIndex"
+    | "formData"
+    | "inputData"
+    | "isCompleted"
+    | "utm"
+    | "funnelStartedAt"
+    | "flowName"
+    | "setCurrentIndex"
+    | "updateFormData"
+    | "updateInputData"
+    | "complete"
+    | "reset"
+  >;
   /** Delay in ms before auto-advancing on single-select options. Default: 200 */
   autoAdvanceDelay?: number;
   /** Called instead of store.complete() when the last step is completed. */
