@@ -50,7 +50,7 @@ export interface ResponseUserEntriesDto {
   firstName: string;
   lastName: string;
   email: string;
-  role: "admin" | "user" | "user_premium" | "guest";
+  role: "admin" | "user" | "guest";
   moods: MoodDto[];
   emotions: UserEmotionDto[];
   feelings: UserFeelingDto[];
@@ -60,7 +60,7 @@ export interface UpdateUserDto {
   firstName?: string;
   lastName?: string;
   email?: string;
-  role?: "admin" | "user" | "user_premium" | "guest";
+  role?: "admin" | "user" | "guest";
 }
 
 export interface CreateMoodDto {
@@ -96,16 +96,53 @@ export interface UpdateMoodDto {
   rating: number;
 }
 
+export interface SubscriberDto {
+  userId: string;
+  status: "active" | "trialing" | "past_due" | "paused" | "canceled";
+  /** ISO date when subscription will be canceled, if scheduled */
+  cancelAt: string | null;
+  createdAt: string;
+}
+
+export interface ManageSubscriptionResponseDto {
+  url: string;
+}
+
+export interface CreateOnboardingActivationDto {
+  /** @example "user@example.com" */
+  email: string;
+  /** @example {"goal":"reduce stress","frequency":"daily"} */
+  onboardingChoices: Record<string, any>;
+}
+
+export interface OnboardingActivationResponseDto {
+  activationId: string;
+  email: string;
+  status: "created" | "paid" | "claimed" | "superseded";
+  /** @format date-time */
+  paidAt?: string;
+  /** @format date-time */
+  claimedAt?: string;
+  /** @format date-time */
+  supersededAt?: string;
+  /** @format date-time */
+  accessEmailSentAt?: string;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  updatedAt: string;
+}
+
+export interface AuthResponseDto {
+  access_token: string;
+}
+
 export interface RegisterUserDto {
   firstName: string;
   lastName: string;
   password: string;
   email: string;
   confirmUrl: string;
-}
-
-export interface AuthResponseDto {
-  access_token: string;
 }
 
 export interface LoginUserDto {
@@ -269,18 +306,6 @@ export interface BestWorstFeelingsDto {
   worst?: BestWorstFeelingDto;
 }
 
-export interface SubscriberDto {
-  id: string;
-  paddleSubscriptionId: string;
-  status: string;
-  /** @format date-time */
-  createdAt: string;
-}
-
-export interface ManageSubscriptionResponseDto {
-  url: string;
-}
-
 export interface GenerateOnboardingFeedbackDto {
   /**
    * User onboarding answers — stepId to selected value(s)
@@ -323,34 +348,4 @@ export interface AiResponseDto {
   personalInsight: PersonalInsightDto;
   /** Exactly 3 comparison rows: now vs goal state */
   comparisonItems?: ComparisonItemDto[];
-}
-
-/** @see mood-phant-api OnboardingActivationStatus */
-export type OnboardingActivationStatusDto =
-  | "created"
-  | "paid"
-  | "claimed"
-  | "superseded";
-
-export interface CreateOnboardingActivationDto {
-  email: string;
-  onboardingChoices: Record<string, unknown>;
-}
-
-export interface OnboardingActivationResponseDto {
-  activationId: string;
-  email: string;
-  status: OnboardingActivationStatusDto;
-  /** @format date-time */
-  paidAt?: string;
-  /** @format date-time */
-  claimedAt?: string;
-  /** @format date-time */
-  supersededAt?: string;
-  /** @format date-time */
-  accessEmailSentAt?: string;
-  /** @format date-time */
-  createdAt: string;
-  /** @format date-time */
-  updatedAt: string;
 }

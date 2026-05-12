@@ -62,32 +62,33 @@ export const OnboardingPlanStep: React.FC<OnboardingPlanStepProps> = ({
   const subtitle = description?.replace("{goalMonth}", getGoalMonthLabel());
 
   return (
-    <Flex vertical gap="large" className={classes.root}>
+    <div>
       {title && <OnboardingStepHeader title={title} subtitle={subtitle} />}
+      <Flex vertical gap="large" className={classes.root}>
+        <OnboardingPlanStepChart
+          barRadius={barRadius}
+          barColors={barColors}
+          goalDotColor={goalDotColor}
+          startMonth={startMonth}
+          endMonth={endMonth}
+        />
 
-      <OnboardingPlanStepChart
-        barRadius={barRadius}
-        barColors={barColors}
-        goalDotColor={goalDotColor}
-        startMonth={startMonth}
-        endMonth={endMonth}
-      />
-
-      <Row gutter={[16, 16]}>
-        {PLAN_WEEKS.map((week) => (
-          <Col span={12} key={week.label}>
-            <Card size="small">
-              <Title
-                level={5}
-                className={`${classes.weekTitle} ${classes[week.titleClassName]}`}
-              >
-                {week.label}
-              </Title>
-              <Text>{week.text}</Text>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-    </Flex>
+        <Row gutter={[16, 16]}>
+          {PLAN_WEEKS.map((week) => (
+            <Col span={12} key={week.label}>
+              <Card size="small">
+                <Title
+                  level={5}
+                  className={`${classes.weekTitle} ${classes[week.titleClassName]}`}
+                >
+                  {week.label}
+                </Title>
+                <Text>{week.text}</Text>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </Flex>
+    </div>
   );
 };

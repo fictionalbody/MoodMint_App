@@ -7,6 +7,7 @@ import {
 
 import { APP_URLS } from "@/configs";
 import { PrivateRouter } from "./PrivateRouter";
+import { SubscriptionRouter } from "./SubscriptionRouter";
 
 const isServer = typeof window === "undefined";
 
@@ -73,7 +74,11 @@ const config = [
             lazy: () =>
               import("@/pages/today").then((m) => ({
                 Component: () => (
-                  <PrivateRouter>{<m.TodayPage />}</PrivateRouter>
+                  <PrivateRouter>
+                    <SubscriptionRouter>
+                      <m.TodayPage />
+                    </SubscriptionRouter>
+                  </PrivateRouter>
                 ),
               })),
           },
@@ -91,7 +96,11 @@ const config = [
             lazy: () =>
               import("@/pages/assessments").then((m) => ({
                 Component: () => (
-                  <PrivateRouter>{<m.AssessmentsPage />}</PrivateRouter>
+                  <PrivateRouter>
+                    <SubscriptionRouter>
+                      <m.AssessmentsPage />
+                    </SubscriptionRouter>
+                  </PrivateRouter>
                 ),
               })),
           },
@@ -100,7 +109,11 @@ const config = [
             lazy: () =>
               import("@/pages/assessments").then((m) => ({
                 Component: () => (
-                  <PrivateRouter>{<m.AssessmentPage />}</PrivateRouter>
+                  <PrivateRouter>
+                    <SubscriptionRouter>
+                      <m.AssessmentPage />
+                    </SubscriptionRouter>
+                  </PrivateRouter>
                 ),
               })),
           },
@@ -109,7 +122,11 @@ const config = [
             lazy: () =>
               import("@/pages/progress").then((m) => ({
                 Component: () => (
-                  <PrivateRouter>{<m.ProgressPage />}</PrivateRouter>
+                  <PrivateRouter>
+                    <SubscriptionRouter>
+                      <m.ProgressPage />
+                    </SubscriptionRouter>
+                  </PrivateRouter>
                 ),
               })),
           },

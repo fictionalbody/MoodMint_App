@@ -1,5 +1,5 @@
 import { Layout, theme } from "antd";
-import { Outlet, useNavigation } from "react-router-dom";
+import { Outlet, ScrollRestoration, useNavigation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 
 import LoadingBar from "react-top-loading-bar";
@@ -21,6 +21,7 @@ export const RootLayout: React.FC = () => {
 
   return (
     <Layout className={classes.layoutRoot}>
+      <ScrollRestoration />
       <LoadingBar color={token.colorPrimary} ref={progressRef} height={2} />
       <Outlet />
     </Layout>

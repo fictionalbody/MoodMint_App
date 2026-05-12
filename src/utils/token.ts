@@ -4,6 +4,7 @@ const LOCAL_STORAGE_TOKEN_KEY = "jwt";
 
 type Payload = JwtPayload & {
   fullName: string;
+  email: string;
 };
 
 export const login = (token: string) => {

@@ -198,6 +198,101 @@ export class Api<
   /**
    * No description
    *
+   * @tags Subscribers
+   * @name SubscribersControllerHandleWebhook
+   * @request POST:/api/v1.0/subscribers/webhook
+   */
+  subscribersControllerHandleWebhook = (params: RequestParams = {}) =>
+    this.request<void, any>({
+      path: `/api/v1.0/subscribers/webhook`,
+      method: "POST",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Subscribers
+   * @name GetMySubscription
+   * @request GET:/api/v1.0/subscribers/me
+   * @secure
+   */
+  getMySubscription = (params: RequestParams = {}) =>
+    this.request<SubscriberDto, any>({
+      path: `/api/v1.0/subscribers/me`,
+      method: "GET",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Subscribers
+   * @name ManageSubscription
+   * @request POST:/api/v1.0/subscribers/manage
+   * @secure
+   */
+  manageSubscription = (params: RequestParams = {}) =>
+    this.request<ManageSubscriptionResponseDto, any>({
+      path: `/api/v1.0/subscribers/manage`,
+      method: "POST",
+      secure: true,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Onboarding Activations
+   * @name CreateOnboardingActivation
+   * @request POST:/api/v1.0/onboarding-activations
+   */
+  createOnboardingActivation = (
+    data: CreateOnboardingActivationDto,
+    params: RequestParams = {},
+  ) =>
+    this.request<OnboardingActivationResponseDto, any>({
+      path: `/api/v1.0/onboarding-activations`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Onboarding Activations
+   * @name GetOnboardingActivationStatus
+   * @request GET:/api/v1.0/onboarding-activations/{id}
+   */
+  getOnboardingActivationStatus = (id: string, params: RequestParams = {}) =>
+    this.request<OnboardingActivationResponseDto, any>({
+      path: `/api/v1.0/onboarding-activations/${id}`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Onboarding Activations
+   * @name CreateOnboardingActivationAuthSession
+   * @request POST:/api/v1.0/onboarding-activations/{id}/auth-session
+   */
+  createOnboardingActivationAuthSession = (
+    id: string,
+    params: RequestParams = {},
+  ) =>
+    this.request<AuthResponseDto, any>({
+      path: `/api/v1.0/onboarding-activations/${id}/auth-session`,
+      method: "POST",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
    * @tags Auth
    * @name Register
    * @request POST:/api/v1.0/auth/register
@@ -723,51 +818,6 @@ export class Api<
   /**
    * No description
    *
-   * @tags Subscribers
-   * @name SubscribersControllerHandleWebhook
-   * @request POST:/api/v1.0/subscribers/webhook
-   */
-  subscribersControllerHandleWebhook = (params: RequestParams = {}) =>
-    this.request<void, any>({
-      path: `/api/v1.0/subscribers/webhook`,
-      method: "POST",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags Subscribers
-   * @name GetMySubscription
-   * @request GET:/api/v1.0/subscribers/me
-   * @secure
-   */
-  getMySubscription = (params: RequestParams = {}) =>
-    this.request<SubscriberDto, any>({
-      path: `/api/v1.0/subscribers/me`,
-      method: "GET",
-      secure: true,
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
-   * @tags Subscribers
-   * @name ManageSubscription
-   * @request POST:/api/v1.0/subscribers/manage
-   * @secure
-   */
-  manageSubscription = (params: RequestParams = {}) =>
-    this.request<ManageSubscriptionResponseDto, any>({
-      path: `/api/v1.0/subscribers/manage`,
-      method: "POST",
-      secure: true,
-      format: "json",
-      ...params,
-    });
-  /**
-   * No description
-   *
    * @tags AI
    * @name GenerateOnboardingFeedback
    * @request POST:/api/v1.0/ai/onboarding-feedback
@@ -780,51 +830,6 @@ export class Api<
       path: `/api/v1.0/ai/onboarding-feedback`,
       method: "POST",
       body: data,
-      type: ContentType.Json,
-      format: "json",
-      ...params,
-    });
-
-  /**
-   * @tags Onboarding Activations
-   * @request POST:/api/v1.0/onboarding-activations
-   */
-  createOnboardingActivation = (
-    data: CreateOnboardingActivationDto,
-    params: RequestParams = {},
-  ) =>
-    this.request<OnboardingActivationResponseDto, { code?: string }>({
-      path: `/api/v1.0/onboarding-activations`,
-      method: "POST",
-      body: data,
-      type: ContentType.Json,
-      format: "json",
-      ...params,
-    });
-
-  /**
-   * @tags Onboarding Activations
-   * @request GET:/api/v1.0/onboarding-activations/{id}
-   */
-  getOnboardingActivationStatus = (id: string, params: RequestParams = {}) =>
-    this.request<OnboardingActivationResponseDto, any>({
-      path: `/api/v1.0/onboarding-activations/${id}`,
-      method: "GET",
-      format: "json",
-      ...params,
-    });
-
-  /**
-   * @tags Onboarding Activations
-   * @request POST:/api/v1.0/onboarding-activations/{id}/auth-session
-   */
-  createOnboardingActivationAuthSession = (
-    id: string,
-    params: RequestParams = {},
-  ) =>
-    this.request<AuthResponseDto, any>({
-      path: `/api/v1.0/onboarding-activations/${id}/auth-session`,
-      method: "POST",
       type: ContentType.Json,
       format: "json",
       ...params,

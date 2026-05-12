@@ -12,11 +12,11 @@ import {
   useOnboardingFeedbackQuery,
 } from "@/core/entities/ai";
 import { usePaddlePricesQuery } from "@/core/entities/products";
+import { PlansList, type PlanItem } from "@/components/plans-list";
 import { ComparisonCard } from "./comparison-card";
 import { buildComparisonScore } from "./comparison-card/model/comparison-score";
 import { FeaturesCard } from "./features-card";
 import { usePaywallCheckout } from "./hooks/use-paywall-checkout.hook";
-import { PlansList } from "./plans-list";
 import { OnboardingStepHeader } from "../onboarding-step-header";
 
 interface PaywallStepProps {
@@ -73,6 +73,26 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
     setOnBeforeContinue,
   });
 
+  const planItems = useMemo(
+    (): PlanItem[] =>
+      plans.map((plan) => {
+        const priceInfo = prices[plan.providerPriceId];
+        const isYearly = plan.interval === "yearly";
+        return {
+          id: plan.id,
+          label: plan.name ?? priceInfo?.priceName ?? plan.interval,
+          price: plan.price ?? priceInfo?.price ?? "—",
+          interval: priceInfo?.billingInterval ?? (isYearly ? "year" : "month"),
+          originalPrice: priceInfo?.originalPrice ?? null,
+          description: isYearly ? (priceInfo?.priceDescription ?? null) : null,
+          badge: plan.badge ?? null,
+          isSelected: selectedPlanId === plan.id,
+          onSelect: () => onSelectPlan(plan.id),
+        };
+      }),
+    [plans, prices, selectedPlanId, onSelectPlan],
+  );
+
   const comparisonItems = feedbackData?.comparisonItems;
   const comparisonScore = useMemo(
     () => buildComparisonScore(feedbackData?.metrics),
@@ -105,23 +125,17 @@ export const OnboardingPaywallStep: React.FC<PaywallStepProps> = ({
       <OnboardingStepHeader title={title} subtitle={description} />
 
       <PlansList
-        plans={plans}
-        prices={prices}
-        selectedPlanId={selectedPlanId}
-        onSelectPlan={onSelectPlan}
-        isLoading={pending || pricesLoading}
-        onClick={handleClick}
+        plans={planItems}
+        loading={pending || pricesLoading}
+        onSubmit={handleClick}
       />
 
       <ComparisonCard items={comparisonItems} score={comparisonScore} />
 
       <PlansList
-        plans={plans}
-        prices={prices}
-        selectedPlanId={selectedPlanId}
-        onSelectPlan={onSelectPlan}
-        isLoading={pending || pricesLoading}
-        onClick={handleClick}
+        plans={planItems}
+        loading={pending || pricesLoading}
+        onSubmit={handleClick}
       />
       <FeaturesCard />
     </Flex>

@@ -55,7 +55,7 @@ export default defineConfig(() => {
               type: "image/png",
             },
             {
-              src: "icon-512x512.png",
+              src: "pwa-icon-512.png",
               sizes: "512x512",
               type: "image/png",
             },

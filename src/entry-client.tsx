@@ -1,5 +1,6 @@
 import "reset-css";
 import "./global.css";
+import "./core/shared/pwa-install";
 
 import {
   AntDThemeProvider,

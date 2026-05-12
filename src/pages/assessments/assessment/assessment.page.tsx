@@ -47,7 +47,7 @@ export const AssessmentPage: React.FC = () => {
   const calculateResult = () => {
     const totalScore = answers.reduce((sum, value) => sum + value, 0);
     return assessment.resultLogic.ranges.find(
-      (range) => totalScore >= range.min && totalScore <= range.max
+      (range) => totalScore >= range.min && totalScore <= range.max,
     );
   };
 
@@ -93,15 +93,17 @@ export const AssessmentPage: React.FC = () => {
           </Text>
           <Progress
             percent={Math.round(
-              (currentStep / assessment.questions.length) * 100
+              (currentStep / assessment.questions.length) * 100,
             )}
             showInfo={false}
             size={"small"}
           />
         </Flex>
         <div>
-          <Space direction="vertical">
-            <h2>{currentQuestion.text}</h2>
+          <Space orientation="vertical">
+            <Title level={4} style={{ fontWeight: 700 }}>
+              {currentQuestion.text}
+            </Title>
             <Form
               form={form}
               onFinish={(values) => handleNext(values.answer)}

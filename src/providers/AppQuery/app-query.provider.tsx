@@ -1,6 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 
 import { useGlobalStyles } from "@/global.styles";
+
+const isRateLimited = (error: unknown) =>
+  (error as AxiosError)?.response?.status === 429;
+
+const isNetworkError = (error: unknown) =>
+  (error as AxiosError)?.isAxiosError === true &&
+  (error as AxiosError)?.response == null;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -8,6 +16,18 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       staleTime: Infinity,
       gcTime: Infinity,
+      retry: (failureCount, error) => {
+        if (isRateLimited(error)) return false;
+        if (isNetworkError(error)) return false;
+        return failureCount < 3;
+      },
+    },
+    mutations: {
+      retry: (failureCount, error) => {
+        if (isRateLimited(error)) return false;
+        if (isNetworkError(error)) return false;
+        return failureCount < 3;
+      },
     },
   },
 });

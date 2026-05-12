@@ -1,7 +1,7 @@
 import { Divider, Typography } from "antd";
 import { useStyles } from "./terms.page.styles";
 
-const { Title, Paragraph, Text, Link } = Typography;
+const { Title, Paragraph, Text } = Typography;
 
 export const TermsPage: React.FC = () => {
   const classes = useStyles();
@@ -22,16 +22,8 @@ export const TermsPage: React.FC = () => {
           or uses the Service (the &ldquo;User&rdquo; / &ldquo;you&rdquo;).
         </Paragraph>
         <Paragraph>
-          MoodPhant is available at{" "}
-          <Link
-            href="https://moodphant.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://moodphant.com
-          </Link>{" "}
-          and related subdomains (the &ldquo;Website&rdquo; / the
-          &ldquo;App&rdquo;).
+          MoodPhant is available at https://moodphant.com and related subdomains
+          (the &ldquo;Website&rdquo; / the &ldquo;App&rdquo;).
         </Paragraph>
         <Paragraph>
           By accessing or using the Service, you confirm that you have read,
@@ -100,10 +92,8 @@ export const TermsPage: React.FC = () => {
           <li>Provide accurate and complete information during registration</li>
           <li>Keep your account credentials confidential</li>
           <li>
-            Notify us immediately of any unauthorized use of your account at{" "}
-            <Link href="mailto:support@moodphant.com">
-              support@moodphant.com
-            </Link>
+            Notify us immediately of any unauthorized use of your account at
+            support@moodphant.com
           </li>
           <li>
             Take responsibility for all activity that occurs under your account
@@ -249,35 +239,18 @@ export const TermsPage: React.FC = () => {
         <Title level={4}>7.4 Payment Processing</Title>
         <Paragraph>
           All payments are processed by{" "}
-          <Text strong>
-            Paddle (
-            <Link
-              href="https://paddle.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              https://paddle.com
-            </Link>
-            )
-          </Text>
-          , our authorized reseller and merchant of record. By subscribing, you
-          agree to Paddle&apos;s applicable terms of service. We do not store
-          your payment card details.
+          <Text strong>Paddle (https://paddle.com)</Text>, our authorized
+          reseller and merchant of record. By subscribing, you agree to
+          Paddle&apos;s applicable terms of service. We do not store your
+          payment card details.
         </Paragraph>
 
         <Title level={4}>7.5 Subscription Management and Cancellation</Title>
         <Paragraph>
           You may manage and cancel your subscription at any time through the{" "}
-          <Text strong>Paddle Customer Portal</Text> at{" "}
-          <Link
-            href="https://customer.paddle.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://customer.paddle.com
-          </Link>
-          . A link to the portal will also be available in your account
-          settings.
+          <Text strong>Paddle Customer Portal</Text> at
+          https://customer.paddle.com. A link to the portal will also be
+          available in your account settings.
         </Paragraph>
         <Paragraph>
           Cancellation takes effect at the end of the current billing period.
@@ -301,8 +274,7 @@ export const TermsPage: React.FC = () => {
           the immediate supply of the Service and acknowledge that you thereby
           lose your right of withdrawal pursuant to Article 16(m) of the EU
           Consumer Rights Directive. If you have not yet accessed the Service
-          and wish to withdraw, please contact us at{" "}
-          <Link href="mailto:support@moodphant.com">support@moodphant.com</Link>{" "}
+          and wish to withdraw, please contact us at support@moodphant.com
           within 14 days of purchase.
         </Paragraph>
 
@@ -417,10 +389,10 @@ export const TermsPage: React.FC = () => {
 
         <Title level={4}>13.2 Termination by You</Title>
         <Paragraph>
-          You may terminate your account at any time by contacting us at{" "}
-          <Link href="mailto:support@moodphant.com">support@moodphant.com</Link>
-          . Upon receiving your request, we will delete your account and
-          associated personal data in accordance with our Privacy Policy.
+          You may terminate your account at any time by contacting us at
+          support@moodphant.com. Upon receiving your request, we will delete
+          your account and associated personal data in accordance with our
+          Privacy Policy.
         </Paragraph>
         <Paragraph>
           Please note that terminating your account does not automatically
@@ -499,17 +471,9 @@ export const TermsPage: React.FC = () => {
         <Paragraph>
           <Text strong>MoodPhant</Text>
           <br />
-          Email:{" "}
-          <Link href="mailto:support@moodphant.com">support@moodphant.com</Link>
+          Email: support@moodphant.com
           <br />
-          Website:{" "}
-          <Link
-            href="https://moodphant.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://moodphant.com
-          </Link>
+          Website: https://moodphant.com
         </Paragraph>
       </Typography>
     </div>

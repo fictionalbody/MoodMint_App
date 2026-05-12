@@ -1,0 +1,2 @@
+export const PAYMENT_POLL_INTERVAL_MS = 2500;
+export const PAYMENT_POLL_WINDOW_MS = 5 * 60 * 1000;

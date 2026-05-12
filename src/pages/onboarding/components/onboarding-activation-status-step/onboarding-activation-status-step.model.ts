@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 
 import type { OnboardingActivationResponseDto } from "@/generated-base-api/data-contracts";
+import { shouldShowPollTimeoutUi } from "@/core/shared/payment-verification";
 
 import { ACTIVATION_STATUS_STEP_COPY } from "./onboarding-activation-status-step.copy";
 import type { ActivationStatusStepView } from "./onboarding-activation-status-step.types";
@@ -25,12 +26,9 @@ export function shouldShowActivationPollTimeoutUi(options: {
   isFetching: boolean;
   data: OnboardingActivationResponseDto | undefined;
 }): boolean {
-  const { isError, pollExpired, isFetching, data } = options;
-  const stillAwaitingWebhook =
-    data === undefined || data.status === "created";
-  return (
-    isError || (pollExpired && stillAwaitingWebhook && !isFetching)
-  );
+  const { data, ...rest } = options;
+  const isTerminalStatus = data !== undefined && data.status !== "created";
+  return shouldShowPollTimeoutUi({ ...rest, isTerminalStatus });
 }
 
 export interface ResolveActivationStatusStepViewInput {
@@ -47,16 +45,16 @@ export function resolveActivationStatusStepView(
   const emailLine = input.lockedEmail ?? input.data?.email ?? "";
 
   if (!input.activationId) {
-    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.defaultMessage };
+    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.defaultMessage, canChangeEmail: true };
   }
   if (input.authError) {
-    return { kind: "error", message: input.authError };
+    return { kind: "error", message: input.authError, canChangeEmail: false };
   }
   if (input.data?.status === "claimed") {
-    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.claimedMessage };
+    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.claimedMessage, canChangeEmail: true };
   }
   if (input.data?.status === "superseded") {
-    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.supersededMessage };
+    return { kind: "error", message: ACTIVATION_STATUS_STEP_COPY.error.supersededMessage, canChangeEmail: false };
   }
   if (input.showPollTimeout) {
     return { kind: "timeout" };

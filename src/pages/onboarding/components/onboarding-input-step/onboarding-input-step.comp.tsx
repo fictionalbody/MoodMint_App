@@ -19,6 +19,7 @@ interface InputStepProps {
   onChange: (value: string) => void;
   validation?: FunnelInputStep["validation"];
   setOnBeforeContinue?: (fn: (() => Promise<void>) | null) => void;
+  footer?: React.ReactNode;
 }
 
 export const OnboardingInputStep: React.FC<InputStepProps> = ({
@@ -30,6 +31,7 @@ export const OnboardingInputStep: React.FC<InputStepProps> = ({
   onChange,
   validation,
   setOnBeforeContinue,
+  footer,
 }) => {
   const classes = useStyles();
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -81,6 +83,7 @@ export const OnboardingInputStep: React.FC<InputStepProps> = ({
             {errorText}
           </Typography.Text>
         ) : null}
+        {footer}
       </Flex>
     </div>
   );

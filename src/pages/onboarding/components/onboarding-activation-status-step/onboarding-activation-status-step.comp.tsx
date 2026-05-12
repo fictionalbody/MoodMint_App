@@ -4,12 +4,17 @@ import type { OnboardingActivationStatusStepProps } from "./onboarding-activatio
 
 export type { OnboardingActivationStatusStepProps };
 
+// export type PaymentPollView =
+//   | { kind: "awaiting_payment"; emailLine: string }
+//   | { kind: "paid"; emailLine: string }
+//   | { kind: "error"; message: string }
+//   | { kind: "timeout" };
+
 export function OnboardingActivationStatusStep(
   props: OnboardingActivationStatusStepProps,
 ) {
   const { view, stepHeader, actions } =
     useOnboardingActivationStatusStep(props);
-  console.log("view", view);
   return (
     <OnboardingActivationStatusStepView
       view={view}

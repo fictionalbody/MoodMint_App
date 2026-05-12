@@ -26,17 +26,6 @@ export const useStyles = createUseStyles((theme) => ({
   planDescription: {
     color: theme.colorTextLabel,
   },
-
-  planDiscountPill: {
-    display: "inline-block",
-    background: theme.colorPrimary,
-    color: theme.colorSecondaryText,
-    fontSize: theme.fontSizeSM,
-    fontWeight: 700,
-    padding: [2, theme.paddingXS],
-    borderRadius: 20,
-    marginBottom: theme.marginXXS,
-  },
   consentText: {
     fontSize: theme.fontSizeSM,
     color: theme.colorTextDescription,

@@ -3,14 +3,16 @@ import { Button, Divider, Flex, Typography } from "antd";
 import React, { useEffect, useState } from "react";
 
 import { APP_URLS } from "@/configs";
-import { ChangePasswordForm } from "./components";
 import { authMutations } from "@/core/shared/auth";
 import { baseAPI } from "@/core/api";
 import { useNavigate } from "react-router-dom";
+import { SubscriptionSection } from "./components";
+import { useStyles } from "./profile.page.styles";
 
-const { Title } = Typography;
+const { Text } = Typography;
 
 export const ProfilePage: React.FC = () => {
+  const classes = useStyles();
   const [isSubscribed, setIsSubscribed] = useState(false);
   const navigate = useNavigate();
   const { isSuccess: logoutIsSuccess, mutate: logoutMutation } =
@@ -47,7 +49,7 @@ export const ProfilePage: React.FC = () => {
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(
-          import.meta.env.VITE_VAPID_KEY!
+          import.meta.env.VITE_VAPID_KEY!,
         ),
       });
 
@@ -68,7 +70,15 @@ export const ProfilePage: React.FC = () => {
   return (
     <div>
       <Divider>
-        <Title level={4}>Notifications</Title>
+        <Text type="secondary" className={classes.dividerLabel}>
+          Subscription
+        </Text>
+      </Divider>
+      <SubscriptionSection />
+      <Divider>
+        <Text type="secondary" className={classes.dividerLabel}>
+          Notifications
+        </Text>
       </Divider>
       <Flex justify="center" gap={16}>
         <Button
@@ -79,11 +89,9 @@ export const ProfilePage: React.FC = () => {
         </Button>
       </Flex>
       <Divider>
-        <Title level={4}>Change password</Title>
-      </Divider>
-      <ChangePasswordForm />
-      <Divider>
-        <Title level={4}>Session</Title>
+        <Text type="secondary" className={classes.dividerLabel}>
+          Session
+        </Text>
       </Divider>
       <Flex justify="center" gap={16}>
         <Button onClick={() => logoutMutation()} danger>
@@ -94,7 +102,7 @@ export const ProfilePage: React.FC = () => {
   );
 };
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);

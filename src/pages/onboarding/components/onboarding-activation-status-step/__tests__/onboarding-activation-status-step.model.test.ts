@@ -119,7 +119,7 @@ describe("onboarding-activation-status-step.model", () => {
   });
 
   describe("resolveActivationStatusStepView", () => {
-    it("returns error when activationId absent", () => {
+    it("returns error when activationId absent — canChangeEmail true", () => {
       expect(
         resolveActivationStatusStepView({
           activationId: null,
@@ -130,10 +130,11 @@ describe("onboarding-activation-status-step.model", () => {
       ).toEqual({
         kind: "error",
         message: ACTIVATION_STATUS_STEP_COPY.error.defaultMessage,
+        canChangeEmail: true,
       });
     });
 
-    it("returns error with auth message when authError set", () => {
+    it("returns error with auth message when authError set — canChangeEmail false (user already paid)", () => {
       expect(
         resolveActivationStatusStepView({
           activationId: "a1",
@@ -141,10 +142,10 @@ describe("onboarding-activation-status-step.model", () => {
           data: { status: "paid" } as OnboardingActivationResponseDto,
           showPollTimeout: false,
         }),
-      ).toEqual({ kind: "error", message: "boom" });
+      ).toEqual({ kind: "error", message: "boom", canChangeEmail: false });
     });
 
-    it("returns error with claimed message for claimed status", () => {
+    it("returns error with claimed message for claimed status — canChangeEmail true", () => {
       expect(
         resolveActivationStatusStepView({
           activationId: "a1",
@@ -155,10 +156,11 @@ describe("onboarding-activation-status-step.model", () => {
       ).toEqual({
         kind: "error",
         message: ACTIVATION_STATUS_STEP_COPY.error.claimedMessage,
+        canChangeEmail: true,
       });
     });
 
-    it("returns error with superseded message for superseded status", () => {
+    it("returns error with superseded message for superseded status — canChangeEmail false", () => {
       expect(
         resolveActivationStatusStepView({
           activationId: "a1",
@@ -169,6 +171,7 @@ describe("onboarding-activation-status-step.model", () => {
       ).toEqual({
         kind: "error",
         message: ACTIVATION_STATUS_STEP_COPY.error.supersededMessage,
+        canChangeEmail: false,
       });
     });
 

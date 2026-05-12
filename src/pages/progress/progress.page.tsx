@@ -1,5 +1,4 @@
 import { Card, Col, Flex, Row, Typography } from "antd";
-import { EMPTY_ARRAY, EMPTY_OBJECT } from "@/core/constants";
 import { MoodStatsBar, MoodSwingsChart } from "@/core/entities/mood";
 import { useEffect, useMemo, useState } from "react";
 import { useMoodData, useMoodStats } from "./hooks";
@@ -81,24 +80,23 @@ export const ProgressPage = () => {
             <MoodStatsBar data={moodBarData} />
           </Card>
         </Col>
-        {isSuccessEmotions && !frequentEmotions?.length ? null : (
+        {isSuccessEmotions && !!frequentEmotions?.length && (
           <Col span={24}>
             <FrequentEmotionsCard
-              data={frequentEmotions ?? EMPTY_ARRAY}
-              loading={!isSuccessEmotions || isLoadingEmotions}
+              data={frequentEmotions}
+              loading={isLoadingEmotions}
             />
           </Col>
         )}
         {isSuccessFeelings &&
-        !bestWorstFeelings.best &&
-        !bestWorstFeelings.worst ? null : (
-          <Col span={24}>
-            <BestWorstFeelingsCard
-              data={bestWorstFeelings ?? EMPTY_OBJECT}
-              loading={!isSuccessFeelings || isLoadingFeelings}
-            />
-          </Col>
-        )}
+          (bestWorstFeelings.best || bestWorstFeelings.worst) && (
+            <Col span={24}>
+              <BestWorstFeelingsCard
+                data={bestWorstFeelings}
+                loading={isLoadingFeelings}
+              />
+            </Col>
+          )}
       </Row>
     </>
   );

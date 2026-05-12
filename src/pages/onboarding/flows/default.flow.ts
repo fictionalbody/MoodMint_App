@@ -535,8 +535,6 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       type: "input",
       inputType: "email",
       title: "Enter your email to see your\nPersonal Summary",
-      description:
-        "Use an address you can access: we will create your account with it and send subscription access instructions there.",
       placeholder: "Enter your email",
       validation: {
         required: true,
@@ -595,9 +593,7 @@ export const DEFAULT_ONBOARDING_FLOW: FunnelFlowConfig = {
       id: "activation-status",
       type: "activation-status",
       title: "Subscription activation",
-      description:
-        "Waiting for payment confirmation. You will receive an email at your address.",
     },
-    { id: "instruction", type: "screen" },
+    { id: "instruction", type: "screen", hideContinueButton: true },
   ],
 };

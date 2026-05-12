@@ -20,7 +20,7 @@ export const GOAL_LABEL_BUBBLE_RX = 6;
 export const GOAL_LABEL_BUBBLE_GAP = 6;
 
 /** Max height of the illustrative bar chart area (px). */
-export const PLAN_STEP_BAR_CHART_MAX_HEIGHT_PX = 300;
+export const PLAN_STEP_BAR_CHART_MAX_HEIGHT_PX = 280;
 
 /** Gap between bars (Recharts `barGap`). */
 export const PLAN_STEP_BAR_GAP = "10%";

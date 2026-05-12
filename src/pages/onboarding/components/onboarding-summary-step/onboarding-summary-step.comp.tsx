@@ -73,12 +73,21 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
   const getSubmission = useOnboardingFunnelStore((s) => s.getSubmissionObject);
 
   const activationOnce = useRef(false);
+  const retryCountRef = useRef(0);
+  const lastEmailRef = useRef("");
+  const [retrySignal, setRetrySignal] = useState(0);
+  const MAX_RETRIES = 3;
 
+  // Use lastEmailRef to distinguish real email changes from StrictMode double-runs,
+  // which would otherwise reset the guard mid-mount and cause a second mutation fire.
   useEffect(() => {
+    if (lastEmailRef.current === normalizedEmail) return;
+    lastEmailRef.current = normalizedEmail;
     activationOnce.current = false;
+    retryCountRef.current = 0;
   }, [normalizedEmail]);
 
-  const { mutate, isPending } = useMutation({
+  const { mutate } = useMutation({
     mutationFn: async () => {
       const sub = getSubmission(flowConfig);
       const onboardingChoices = {
@@ -102,14 +111,23 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
           "email_already_exists"
       ) {
         activationOnce.current = false;
+        retryCountRef.current = 0;
         clearOnboardingActivation();
         setOnboardingEmailConflict(true);
         jumpToStepById("email");
         return;
       }
-      message.error(
-        "We couldn't prepare checkout. Please check your connection and try again.",
-      );
+      const isNetworkError =
+        isAxiosError(err) && err.response == null;
+      if (!isNetworkError && retryCountRef.current < MAX_RETRIES) {
+        retryCountRef.current += 1;
+        activationOnce.current = false;
+        setRetrySignal((s) => s + 1);
+      } else {
+        message.error(
+          "We couldn't prepare checkout. Please check your connection and try again.",
+        );
+      }
     },
   });
 
@@ -118,18 +136,10 @@ export const OnboardingSummaryStep: React.FC<Props> = ({
     if (!emailOk) return;
     if (activationId && lockedEmail === normalizedEmail) return;
     if (activationOnce.current) return;
-    if (isPending) return;
+    if (retryCountRef.current >= MAX_RETRIES) return;
     activationOnce.current = true;
     mutate();
-  }, [
-    showResult,
-    emailOk,
-    normalizedEmail,
-    activationId,
-    lockedEmail,
-    isPending,
-    mutate,
-  ]);
+  }, [showResult, emailOk, normalizedEmail, activationId, lockedEmail, mutate, retrySignal]);
 
   useEffect(() => {
     setContinueButtonLoading(!showResult || (emailOk && !activationId));

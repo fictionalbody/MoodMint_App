@@ -2,7 +2,7 @@ import { Divider, Table, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { useStyles } from "./privacy.page.styles";
 
-const { Title, Paragraph, Text, Link } = Typography;
+const { Title, Paragraph, Text } = Typography;
 
 const boldRender = (val: string) => <Text strong>{val}</Text>;
 
@@ -177,11 +177,7 @@ const cols5: TableColumnsType<ProviderRow> = [
   {
     title: "Privacy Link",
     key: "link",
-    render: (_: unknown, row: ProviderRow) => (
-      <Link href={row.url} target="_blank" rel="noopener noreferrer">
-        {row.linkText}
-      </Link>
-    ),
+    render: (_: unknown, row: ProviderRow) => <Text>{row.linkText}</Text>,
   },
 ];
 
@@ -339,16 +335,9 @@ export const PrivacyPage: React.FC = () => {
         </Paragraph>
         <Paragraph>
           MoodPhant is a wellness Progressive Web App available at{" "}
-          <Link
-            href="https://moodphant.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://moodphant.com
-          </Link>
-          , operated by an individual entrepreneur registered in Ukraine
-          (&ldquo;MoodPhant&rdquo; / &ldquo;we&rdquo; / &ldquo;us&rdquo; /
-          &ldquo;our&rdquo;).
+          https://moodphant.com, operated by an individual entrepreneur
+          registered in Ukraine (&ldquo;MoodPhant&rdquo; / &ldquo;we&rdquo; /
+          &ldquo;us&rdquo; / &ldquo;our&rdquo;).
         </Paragraph>
         <Paragraph>
           By using the Service, you confirm that you have read and understood
@@ -367,17 +356,9 @@ export const PrivacyPage: React.FC = () => {
           Operated by <Text strong>Andrii Moskalenko</Text>, individual
           entrepreneur, Ukraine
           <br />
-          Email:{" "}
-          <Link href="mailto:support@moodphant.com">support@moodphant.com</Link>
+          Email: support@moodphant.com
           <br />
-          Website:{" "}
-          <Link
-            href="https://moodphant.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://moodphant.com
-          </Link>
+          Website: https://moodphant.com
         </Paragraph>
 
         <Divider />
@@ -438,15 +419,8 @@ export const PrivacyPage: React.FC = () => {
           under our agreement.
         </Paragraph>
         <Paragraph>
-          For more information, see{" "}
-          <Link
-            href="https://policies.google.com/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Google&apos;s Privacy Policy
-          </Link>
-          .
+          For more information, see Google&apos;s Privacy Policy at
+          policies.google.com/privacy.
         </Paragraph>
 
         <Divider />
@@ -523,10 +497,8 @@ export const PrivacyPage: React.FC = () => {
         </ul>
         <Paragraph>
           To exercise any of these rights, contact us at{" "}
-          <Link href="mailto:support@moodphant.com">
-            <Text strong>support@moodphant.com</Text>
-          </Link>
-          . We will respond within <Text strong>30 days</Text>.
+          <Text strong>support@moodphant.com</Text>. We will respond within{" "}
+          <Text strong>30 days</Text>.
         </Paragraph>
 
         <Divider />
@@ -614,10 +586,8 @@ export const PrivacyPage: React.FC = () => {
         </ul>
         <Paragraph>
           To submit a CCPA request, contact us at{" "}
-          <Link href="mailto:support@moodphant.com">
-            <Text strong>support@moodphant.com</Text>
-          </Link>{" "}
-          with the subject line &ldquo;California Privacy Rights Request&rdquo;.
+          <Text strong>support@moodphant.com</Text> with the subject line
+          &ldquo;California Privacy Rights Request&rdquo;.
         </Paragraph>
 
         <Divider />
@@ -632,9 +602,7 @@ export const PrivacyPage: React.FC = () => {
         </Paragraph>
         <Paragraph>
           If you believe a person under 18 has provided us with personal data,
-          please contact us at{" "}
-          <Link href="mailto:support@moodphant.com">support@moodphant.com</Link>
-          .
+          please contact us at support@moodphant.com.
         </Paragraph>
 
         <Divider />
@@ -665,26 +633,14 @@ export const PrivacyPage: React.FC = () => {
         <Title level={2}>13. How to Delete Your Account</Title>
         <Paragraph>
           To request deletion of your account and personal data, please contact
-          us at{" "}
-          <Link href="mailto:support@moodphant.com">
-            <Text strong>support@moodphant.com</Text>
-          </Link>{" "}
-          with the subject line &ldquo;Account Deletion Request&rdquo;. We will
-          process your request and confirm deletion within{" "}
-          <Text strong>30 days</Text>.
+          us at <Text strong>support@moodphant.com</Text> with the subject line
+          &ldquo;Account Deletion Request&rdquo;. We will process your request
+          and confirm deletion within <Text strong>30 days</Text>.
         </Paragraph>
         <Paragraph>
           Please note that deleting your account does not cancel an active
           subscription. You must cancel your subscription separately through the
-          Paddle Customer Portal at{" "}
-          <Link
-            href="https://customer.paddle.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://customer.paddle.com
-          </Link>
-          .
+          Paddle Customer Portal at https://customer.paddle.com.
         </Paragraph>
 
         <Divider />
@@ -718,17 +674,9 @@ export const PrivacyPage: React.FC = () => {
         <Paragraph>
           <Text strong>MoodPhant</Text>
           <br />
-          Email:{" "}
-          <Link href="mailto:support@moodphant.com">support@moodphant.com</Link>
+          Email: support@moodphant.com
           <br />
-          Website:{" "}
-          <Link
-            href="https://moodphant.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            https://moodphant.com
-          </Link>
+          Website: https://moodphant.com
         </Paragraph>
       </Typography>
     </div>

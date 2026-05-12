@@ -6,13 +6,12 @@ export const useOnboardingPlanStepChartStyles = createUseStyles(
     chartCard: {
       display: "flex",
       flexDirection: "column",
-      alignItems: "stretch",
-      // backgroundColor: theme.colorBgMask,
+      // alignItems: "stretch",
     },
     barChartWrap: {
       width: "100%",
-      maxHeight: PLAN_STEP_BAR_CHART_MAX_HEIGHT_PX,
-      aspectRatio: 1,
+      height: PLAN_STEP_BAR_CHART_MAX_HEIGHT_PX,
+      // aspectRatio: 1,
     },
     barChart: {
       width: "100%",

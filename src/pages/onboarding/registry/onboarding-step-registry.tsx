@@ -11,6 +11,7 @@ import type {
 } from "@/core/entities/funnel";
 import { resolveCheckoutEmailFromInputs } from "@/utils/email-format";
 import {
+  EmailPrivacyNotice,
   OnboardingActivationStatusStep,
   OnboardingAiFeedback,
   OnboardingInitStep,
@@ -183,6 +184,9 @@ export function initOnboardingRenderers(): void {
           onChange={ctx.onChangeInput(fieldKey)}
           validation={step.validation}
           setOnBeforeContinue={ctx.setOnBeforeContinue}
+          footer={
+            step.inputType === "email" ? <EmailPrivacyNotice /> : undefined
+          }
         />
       </div>
     );

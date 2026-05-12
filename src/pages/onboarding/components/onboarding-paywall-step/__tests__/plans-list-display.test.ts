@@ -1,23 +1,22 @@
 /**
  * @vitest-environment node
  *
- * Tests for PlansList display logic (post-consent-text refactor).
+ * Tests for PlansList display logic.
  *
  * Strategy: extract the pure functions and constants that drive component
- * rendering and verify them in isolation — the same approach used by the
- * paywall interceptor tests.
+ * rendering and verify them in isolation.
  *
- *   1. sortedPlans      — yearly interval sorts to the top
- *   2. BUTTON_LABEL     — the CTA button always reads "GET MY PLAN"
+ *   1. sortedPlans      — yearly interval ("year") sorts to the top
+ *   2. BUTTON_LABEL     — the CTA button default reads "GET MY PLAN"
  *   3. consentText      — paragraph rendered below the button
  *   4. consentLinkTexts — "Terms of Service" and "Privacy Policy" links present
- *   5. PlansListProps   — trialText was removed from the interface
+ *   5. PlansListProps   — unified interface with PlanItem[]
  *   6. consentLinkHrefs — links point to APP_URLS.terms and APP_URLS.privacy
  */
 
 import { describe, it, expect } from "vitest";
 import { APP_URLS } from "@/configs";
-import type { PaywallPlan } from "@/core/entities/funnel";
+import type { PlanItem } from "@/components/plans-list";
 
 // ── Constants mirroring the component's static content ───────────────────────
 
@@ -30,10 +29,10 @@ const CONSENT_LINK_TEXTS = ["Terms of Service", "Privacy Policy"] as const;
 
 // ── Pure mirror of the component's useMemo sort ───────────────────────────────
 
-function sortedPlans(plans: PaywallPlan[]): PaywallPlan[] {
+function sortedPlans(plans: PlanItem[]): PlanItem[] {
   return [...plans].sort((a, b) => {
-    if (a.interval === "yearly") return -1;
-    if (b.interval === "yearly") return 1;
+    if (a.interval === "year") return -1;
+    if (b.interval === "year") return 1;
     return 0;
   });
 }
@@ -41,33 +40,37 @@ function sortedPlans(plans: PaywallPlan[]): PaywallPlan[] {
 // ── Expected shape of PlansListProps (mirrors the component interface) ─────────
 
 interface PlansListPropsShape {
-  plans: PaywallPlan[];
-  prices: Record<string, unknown>;
-  selectedPlanId?: string;
-  onSelectPlan: (planId: string) => void;
-  isLoading: boolean;
-  onClick: () => void;
+  plans: PlanItem[];
+  loading: boolean;
+  buttonLabel?: string;
+  showConsent?: boolean;
+  onSubmit: () => void;
 }
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-const YEARLY_PLAN: PaywallPlan = {
+const YEARLY_PLAN: PlanItem = {
   id: "yearly",
-  interval: "yearly",
-  providerPriceId: "pri_yearly_123",
-  price: "$59.99/yr",
+  label: "Yearly",
+  price: "$59.99",
+  interval: "year",
+  isSelected: false,
+  onSelect: () => {},
 };
 
-const MONTHLY_PLAN: PaywallPlan = {
+const MONTHLY_PLAN: PlanItem = {
   id: "monthly",
-  interval: "monthly",
-  providerPriceId: "pri_monthly_456",
+  label: "Monthly",
+  price: "$9.99",
+  interval: "month",
+  isSelected: false,
+  onSelect: () => {},
 };
 
 // ── BUTTON_LABEL ──────────────────────────────────────────────────────────────
 
 describe("PlansList — CTA button label", () => {
-  it("renders 'GET MY PLAN' as the button text", () => {
+  it("renders 'GET MY PLAN' as the default button text", () => {
     expect(BUTTON_LABEL).toBe("GET MY PLAN");
   });
 
@@ -118,12 +121,12 @@ describe("PlansList — consent links", () => {
 describe("PlansList — plan sort order (yearly first)", () => {
   it("places the yearly plan first when it comes after monthly in the input", () => {
     const result = sortedPlans([MONTHLY_PLAN, YEARLY_PLAN]);
-    expect(result[0].interval).toBe("yearly");
+    expect(result[0].interval).toBe("year");
   });
 
   it("keeps the yearly plan first when it is already first in the input", () => {
     const result = sortedPlans([YEARLY_PLAN, MONTHLY_PLAN]);
-    expect(result[0].interval).toBe("yearly");
+    expect(result[0].interval).toBe("year");
   });
 
   it("returns all plans unchanged when there are no yearly plans", () => {
@@ -144,31 +147,34 @@ describe("PlansList — plan sort order (yearly first)", () => {
   });
 });
 
-// ── trialText removed from PlansListProps ─────────────────────────────────────
+// ── PlansListProps interface ──────────────────────────────────────────────────
 
-describe("PlansList — trialText prop removed", () => {
-  it("PlansListProps does not include 'trialText' as an accepted key", () => {
+describe("PlansList — unified props interface", () => {
+  it("PlansListProps does not include legacy paywall-only keys", () => {
     const acceptedKeys: (keyof PlansListPropsShape)[] = [
       "plans",
-      "prices",
-      "selectedPlanId",
-      "onSelectPlan",
-      "isLoading",
-      "onClick",
+      "loading",
+      "buttonLabel",
+      "showConsent",
+      "onSubmit",
     ];
+    expect(acceptedKeys).not.toContain("prices");
+    expect(acceptedKeys).not.toContain("selectedPlanId");
+    expect(acceptedKeys).not.toContain("onSelectPlan");
+    expect(acceptedKeys).not.toContain("isLoading");
+    expect(acceptedKeys).not.toContain("onClick");
     expect(acceptedKeys).not.toContain("trialText");
   });
 
   it("PlansListProps has exactly the expected set of props", () => {
     const acceptedKeys: (keyof PlansListPropsShape)[] = [
       "plans",
-      "prices",
-      "selectedPlanId",
-      "onSelectPlan",
-      "isLoading",
-      "onClick",
+      "loading",
+      "buttonLabel",
+      "showConsent",
+      "onSubmit",
     ];
-    expect(acceptedKeys).toHaveLength(6);
+    expect(acceptedKeys).toHaveLength(5);
   });
 });
 
